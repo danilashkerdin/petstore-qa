@@ -211,6 +211,37 @@ jobs:
           echo "❌ breaking changes without an info.version bump ($head_version) — bump the version or make the change non-breaking" >> "$GITHUB_STEP_SUMMARY"
           exit 1
 
+  # ------------------------------------------------------------------ release gate as code (verdict + badge)
+  release-gate:
+    name: release-gate (exit criteria of the strategy)
+    needs: [api-tests, mutation]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - run: uv sync --frozen --all-groups
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: "{gate-results,mutation-report}"
+          path: downloaded
+      - name: Evaluate (FAIL describes the service, not the tests)
+        run: |
+          uv run --frozen python scripts/release_gate.py \
+            --junit downloaded/gate-results/reports/junit-gate.xml \
+            --coverage downloaded/gate-results/reports/api-coverage.json \
+            --mutation downloaded/mutation-report/reports/mutation.json \
+            --reports reports | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: release-gate
+          path: reports/
+          retention-days: 14
+
   # ------------------------------------------------------------------ Allure report with history → GitHub Pages
   allure-report:
     name: Allure report → GitHub Pages
@@ -230,7 +261,7 @@ jobs:
           git worktree add history gh-pages || true
       - uses: actions/download-artifact@v8
         with:
-          pattern: "*-results"
+          pattern: "{*-results,release-gate}"
           path: downloaded
         continue-on-error: true
       - uses: actions/setup-java@v6
@@ -263,6 +294,7 @@ jobs:
           cp -r allure-report/. publish/
           cp -r allure-report/history publish/history
           cp -r allure-report "publish/runs/${GITHUB_RUN_NUMBER}"
+          cp downloaded/release-gate/reports/badge.json publish/release-gate.json 2>/dev/null || true
       - name: Publish to gh-pages
         uses: peaceiris/actions-gh-pages@v4
         with:

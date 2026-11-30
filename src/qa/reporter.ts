@@ -3,11 +3,11 @@ import type { FullConfig } from '@playwright/test';
 import type { FullResult, Reporter, Suite, TestCase, TestResult } from 'playwright/types/testReporter';
 import { coverageMarkdown, mergeCoverage, type CoverageReport } from './coverage.js';
 import { IMAGE, runSeed, settings } from './config.js';
-import { EXPECTED_SHA256, specBytes } from './contract/spec.js';
-import { sha256Hex } from './contract/spec.js';
+import { EXPECTED_SHA256, sha256Hex, specBytes } from './contract/spec.js';
+import { readJson } from './cli.js';
 
-/** Writes the merged API coverage report and enforces ``PETSTORE_REQUIRE_API_COVERAGE=1`` (CI gate). */
 /**
+ * Custom reporter:
  * - merged API coverage report + ``PETSTORE_REQUIRE_API_COVERAGE=1`` enforcement (CI gate);
  *   the ``gate`` project owns ``reports/api-coverage.*``, any other project writes
  *   ``reports/api-coverage-<project>.*`` so a later isolated/nightly run never masks the gate's figure
@@ -73,7 +73,7 @@ export default class QaReporter implements Reporter {
     const parts: CoverageReport[] = [];
     for (const f of existsSync('reports') ? readdirSync('reports') : []) {
       if (/^api-coverage-\d+\.json$/.test(f)) {
-        parts.push(JSON.parse(readFileSync(`reports/${f}`, 'utf8')) as CoverageReport);
+        parts.push(readJson<CoverageReport>(`reports/${f}`));
         rmSync(`reports/${f}`);
       }
     }

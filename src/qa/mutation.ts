@@ -31,16 +31,14 @@ const contentType = (r: Served): string =>
   Object.entries(r.headers).find(([k]) => k.toLowerCase() === CT)?.[1] ?? '';
 const isJson = (r: Served): boolean => contentType(r).split(';')[0]?.trim() === 'application/json';
 const isSuccess = (r: Served): boolean => r.status >= 200 && r.status < 300;
-const setHeader = (r: Served, name: string, value: string): void => {
-  r.headers = Object.fromEntries(
-    Object.entries(r.headers).filter(([k]) => k.toLowerCase() !== name.toLowerCase()),
-  );
-  r.headers[name] = value;
-};
 const dropHeader = (r: Served, name: string): void => {
   r.headers = Object.fromEntries(
     Object.entries(r.headers).filter(([k]) => k.toLowerCase() !== name.toLowerCase()),
   );
+};
+const setHeader = (r: Served, name: string, value: string): void => {
+  dropHeader(r, name);
+  r.headers[name] = value;
 };
 
 /** Apply ``edit`` to the body object (or the first element of an array body) and re-serialize. */

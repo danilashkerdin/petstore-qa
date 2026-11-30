@@ -1,18 +1,9 @@
-import { assertConforms } from '../../../src/qa/contract/index.js';
-import type { PetstoreClient } from '../../../src/qa/client.js';
+import { delta, inventory } from '../../../src/qa/fixtures.js';
 import { cases, expect } from '../../../src/qa/test.js';
 
 const t = cases({ level: 'L2', requirement: 'RQ-INV-GET', risks: ['R-02'] });
 
 /** I-1 (docs/03 §5): inventory = Σ quantity of orders per status — asserted as deltas, never totals. */
-const inventory = async (api: PetstoreClient): Promise<Record<string, number>> => {
-  const r = await api.getInventory();
-  expect(r.status).toBe(200);
-  assertConforms(r, 'get', '/store/inventory');
-  return r.json();
-};
-const delta = (before: Record<string, number>, after: Record<string, number>, status: string): number =>
-  (after[status] ?? 0) - (before[status] ?? 0);
 
 t.test('TC-INV-001', 'Inventory: map status → integer with the enum keys', 'P0', async ({ api }) => {
   const inv = await inventory(api);

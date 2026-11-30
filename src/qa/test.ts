@@ -1,8 +1,8 @@
 import { test as base, expect } from './fixtures.js';
 import * as allure from 'allure-js-commons';
 import { settings } from './config.js';
-import { defect, issueUrl } from './defects.js';
-import { requirements, riskIds } from './traceability.js';
+import { PRIORITIES, defect, issueUrl } from './defects.js';
+import { areaOf, requirements, riskIds } from './traceability.js';
 
 export type Level = 'L0' | 'L1' | 'L2' | 'L3' | 'Nightly';
 export type Priority = 'P0' | 'P1' | 'P2' | 'P3';
@@ -32,7 +32,6 @@ export interface CaseOptions {
 type TestBody = Parameters<typeof base>[2];
 
 const ID_RE = /^TC-[A-Z0-9]+(-[A-Z0-9]+)*-\d{3}$/;
-const PRIORITIES: Priority[] = ['P0', 'P1', 'P2', 'P3'];
 const SEVERITY: Record<Priority, string> = { P0: 'blocker', P1: 'critical', P2: 'normal', P3: 'minor' };
 const LEVEL_NAME: Record<Level, string> = {
   L0: 'L0 Smoke',
@@ -40,17 +39,6 @@ const LEVEL_NAME: Record<Level, string> = {
   L2: 'L2 Functional',
   L3: 'L3 Integration',
   Nightly: 'Nightly',
-};
-const AREA: Record<string, string> = {
-  l0_smoke: 'Smoke',
-  l1_contract: 'Contract',
-  l3_integration: 'Integration',
-  security: 'Security',
-  isolated: 'Isolated',
-  nightly: 'Nightly',
-  pet: 'Pet',
-  store: 'Store',
-  user: 'User',
 };
 
 /** Spec file of the ``cases()`` caller (``testInfo.file`` points to this wrapper, not to the spec). */
@@ -60,14 +48,6 @@ function callerSpecFile(): string {
     if (m?.[1]) return m[1];
   }
   return '';
-}
-
-/** Area (Allure suite) from the test file path: ``tests/l2_functional/pet/x.spec.ts`` → ``Pet``. */
-export function areaOf(file: string): string {
-  const parts = file.split(/[\\/]/);
-  const i = parts.lastIndexOf('tests');
-  const top = parts[i + 1] ?? '';
-  return AREA[top] ?? AREA[parts[i + 2] ?? ''] ?? 'Other';
 }
 
 function validate(

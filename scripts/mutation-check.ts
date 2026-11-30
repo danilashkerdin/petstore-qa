@@ -5,7 +5,8 @@
  */
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { readJson } from '../src/qa/cli.js';
 import { CONTROL, MUTATIONS, mutationProxy } from '../src/qa/mutation.js';
 import { settings } from '../src/qa/config.js';
 
@@ -43,7 +44,7 @@ async function runSuite(baseUrl: string): Promise<{ tests: number; failed: numbe
   } catch {
     // failures are expected for mutations; the JSON report carries the details
   }
-  const report = JSON.parse(readFileSync('reports/mutation-run.json', 'utf8')) as { suites: Suite[] };
+  const report = readJson<{ suites: Suite[] }>('reports/mutation-run.json');
   const failed: string[] = [];
   let tests = 0;
   const walk = (suites: Suite[], path: string): void => {

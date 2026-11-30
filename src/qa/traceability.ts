@@ -90,3 +90,23 @@ export function riskTitles(): Map<string, string> {
   const text = readFileSync(`${REPO_ROOT}docs/03-risk-assessment.md`, 'utf8');
   return new Map([...text.matchAll(/^\|\s*(R-\d{2})\s*\|\s*([^|]+?)\s*\|/gm)].map((m) => [m[1]!, m[2]!]));
 }
+
+/** Area (Allure suite, catalog section) by test directory: ``tests/l2_functional/pet`` → ``Pet``. */
+const AREA: Record<string, string> = {
+  l0_smoke: 'Smoke',
+  l1_contract: 'Contract',
+  l3_integration: 'Integration',
+  security: 'Security',
+  isolated: 'Isolated',
+  nightly: 'Nightly',
+  pet: 'Pet',
+  store: 'Store',
+  user: 'User',
+};
+
+/** Works for paths with and without the ``tests/`` prefix (Allure gets absolute ones, the catalog relative). */
+export function areaOf(file: string): string {
+  const parts = file.split(/[\\/]/);
+  const i = parts.lastIndexOf('tests');
+  return AREA[parts[i + 1] ?? ''] ?? AREA[parts[i + 2] ?? ''] ?? 'Other';
+}

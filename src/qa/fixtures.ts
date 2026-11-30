@@ -1,6 +1,7 @@
-import { test as base, request as pwRequest } from '@playwright/test';
+import { expect, request as pwRequest, test as base } from '@playwright/test';
 import * as allure from 'allure-js-commons';
 import { settings } from './config.js';
+import { assertConforms } from './contract/index.js';
 import { coverage } from './coverage.js';
 import { PetstoreClient, type ApiResponse } from './client.js';
 import { RunIds } from './ids.js';
@@ -124,3 +125,18 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
 });
 
 export { expect } from '@playwright/test';
+
+/** Inventory as a plain map, after checking that the response conforms to the contract. */
+export const inventory = async (api: PetstoreClient): Promise<Record<string, number>> => {
+  const r = await api.getInventory();
+  expect(r.status).toBe(200);
+  assertConforms(r, 'get', '/store/inventory');
+  return r.json();
+};
+
+/** Change of one status counter between two snapshots (I-1: the inventory sums order quantities). */
+export const delta = (
+  before: Record<string, number>,
+  after: Record<string, number>,
+  status: string,
+): number => (after[status] ?? 0) - (before[status] ?? 0);

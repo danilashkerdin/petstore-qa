@@ -19,16 +19,12 @@ import {
   type BaselineEntry,
   type CheckName,
 } from '../src/qa/fuzz.js';
-
-const arg = (name: string, fallback: string): string => {
-  const i = process.argv.indexOf(name);
-  return i >= 0 ? (process.argv[i + 1] ?? fallback) : fallback;
-};
+import { arg } from '../src/qa/cli.js';
 
 const baseline = loadBaseline();
 const diff = await fuzzAgainstBaseline({
-  runs: Number(arg('--runs', String(baseline.runs))),
-  seed: Number(arg('--seed', String(baseline.seed))),
+  runs: Number(arg('--runs') ?? baseline.runs),
+  seed: Number(arg('--seed') ?? baseline.seed),
 }).catch((error: unknown) => {
   console.error(`fuzz aborted: ${error instanceof Error ? error.message : 'unknown error'}`);
   process.exit(2);
@@ -51,7 +47,7 @@ writeFileSync(
 console.log(formatDiff(diff));
 
 if (process.argv.includes('--update-baseline')) {
-  const runs = Number(arg('--runs', String(diff.baseline.runs)));
+  const runs = Number(arg('--runs') ?? diff.baseline.runs);
   const previous = new Map(diff.baseline.findings.map((e) => [findingKey(e), e]));
   const findings: BaselineEntry[] = [...diff.run.findings.keys()].sort().map((key) => {
     const [check, operation] = split(key);

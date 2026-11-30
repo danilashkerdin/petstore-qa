@@ -1,14 +1,9 @@
 import { XML_TYPE } from '../../src/qa/contract/index.js';
-import type { PetstoreClient } from '../../src/qa/client.js';
 import { makeUser } from '../../src/qa/models.js';
+import { delta, inventory } from '../../src/qa/fixtures.js';
 import { cases, expect } from '../../src/qa/test.js';
 
 const t = cases({ level: 'L3', requirement: 'RQ-INV-GET', risks: ['R-02'] });
-
-const inventory = async (api: PetstoreClient): Promise<Record<string, number>> =>
-  (await api.getInventory()).json();
-const delta = (before: Record<string, number>, after: Record<string, number>, s: string): number =>
-  (after[s] ?? 0) - (before[s] ?? 0);
 
 t.testWith(
   'TC-INT-001',

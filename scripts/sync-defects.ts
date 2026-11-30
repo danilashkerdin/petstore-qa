@@ -8,7 +8,7 @@
  * issue number back into the card's ``issue:`` field. Requires the ``gh`` CLI. Labels are created on demand.
  */
 import { execFileSync } from 'node:child_process';
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { DEFECTS_DIR, loadDefects, type Defect } from '../src/qa/defects.js';
 import { settings } from '../src/qa/config.js';
 
@@ -100,9 +100,8 @@ function bodyFor(c: Defect): string {
 
 function writeIssue(c: Defect, number: number): void {
   const path = `${DEFECTS_DIR}/${c.file}`;
-  writeFileSync(path, readFileSyncText(path).replace(/^issue: \d+$/m, `issue: ${number}`));
+  writeFileSync(path, readFileSync(path, 'utf8').replace(/^issue: \d+$/m, `issue: ${number}`));
 }
-const readFileSyncText = (p: string): string => execFileSync('cat', [p], { encoding: 'utf8' });
 
 const cards = loadDefects();
 console.log(`${cards.size} defect cards`);

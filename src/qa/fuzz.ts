@@ -12,7 +12,6 @@
  * Findings are normalised to ``(check, METHOD path)`` and diffed against ``fuzz/baseline.json``
  * by ``scripts/fuzz.ts``. Run on a throw-away container: the requests mutate state.
  */
-import { readFileSync } from 'node:fs';
 import * as fc from 'fast-check';
 import {
   operations,
@@ -26,6 +25,7 @@ import {
 import { schemas, violations } from './contract/oracle.js';
 import { pointerEscape } from './contract/schemas.js';
 import { JSON_TYPE, mediaType } from './http.js';
+import { readJson } from './cli.js';
 import { settings } from './config.js';
 import { ApiResponse, encode, type Body } from './client.js';
 
@@ -391,7 +391,7 @@ export interface Baseline {
   findings: BaselineEntry[];
 }
 export const BASELINE_PATH = `${REPO_ROOT}fuzz/baseline.json`;
-export const loadBaseline = (): Baseline => JSON.parse(readFileSync(BASELINE_PATH, 'utf8')) as Baseline;
+export const loadBaseline = (): Baseline => readJson<Baseline>(BASELINE_PATH);
 
 export interface BaselineDiff {
   run: FuzzRun;

@@ -5,11 +5,12 @@
  *       [--mutation reports/mutation.json] [--load reports/k6-summary.json] [--strict] [--reports reports]
  *
  * Checks (n/a when the input is absent): p0-defects, gate-tests, api-coverage, docs-fresh, mutation, load.
- * Exit code: 0 when the report was produced (also on FAIL), 1 on FAIL with ``--strict``.
+ * Exit code: 0 when the report was produced (also on FAIL), 1 on FAIL with ``--strict``, 2 when an input cannot be read.
  * Also writes a shields.io endpoint badge (badge.json) for the README.
  */
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { arg, readJson } from '../src/qa/cli.js';
 import { loadDefects } from '../src/qa/defects.js';
 
 const HANDLED = new Set(['fixed', 'closed', 'accepted-risk']);
@@ -22,20 +23,27 @@ interface Check {
   details: string;
 }
 
-const arg = (name: string): string | undefined => {
-  const i = process.argv.indexOf(name);
-  return i >= 0 ? process.argv[i + 1] : undefined;
-};
+/** A JSON input; a file that cannot be read is a pipeline problem, not a verdict → exit 2. */
+function input<T>(path: string | undefined, flag: string): T | undefined {
+  if (!path) return undefined;
+  try {
+    return readJson<T>(path);
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : 'unknown error';
+    console.error(
+      `cannot read --${flag} ${path}: ${reason} — is the job that produces it green, and is its artifact uploaded?`,
+    );
+    process.exit(2);
+  }
+}
 
 /** [total, failed] from a Playwright JSON report (expected failures count as passed). */
 function fromPlaywrightJson(path?: string): [number, number] {
-  if (!path) return [0, 0];
-  const stats = (
-    JSON.parse(readFileSync(path, 'utf8')) as {
-      stats: { expected: number; unexpected: number; flaky: number };
-    }
-  ).stats;
-  return [stats.expected + stats.unexpected + stats.flaky, stats.unexpected + stats.flaky];
+  const stats = input<{ stats: { expected: number; unexpected: number; flaky: number } }>(
+    path,
+    'gate',
+  )?.stats;
+  return stats ? [stats.expected + stats.unexpected + stats.flaky, stats.unexpected + stats.flaky] : [0, 0];
 }
 
 const check = (id: string, title: string, ok: boolean | undefined, details: string): Check => ({
@@ -52,18 +60,9 @@ function evaluate(): Check[] {
     .sort();
   const gatePath = arg('--gate');
   const [cases, failed] = fromPlaywrightJson(gatePath);
-  const coveragePath = arg('--coverage');
-  const cov = coveragePath
-    ? (JSON.parse(readFileSync(coveragePath, 'utf8')) as { covered: number; totalOperations: number })
-    : undefined;
-  const mutationPath = arg('--mutation');
-  const mutation = mutationPath
-    ? (JSON.parse(readFileSync(mutationPath, 'utf8')) as { name: string; killed: boolean }[])
-    : undefined;
-  const loadPath = arg('--load');
-  const load = loadPath
-    ? (JSON.parse(readFileSync(loadPath, 'utf8')) as { thresholds?: Record<string, { ok: boolean }> })
-    : undefined;
+  const cov = input<{ covered: number; totalOperations: number }>(arg('--coverage'), 'coverage');
+  const mutation = input<{ name: string; killed: boolean }[]>(arg('--mutation'), 'mutation');
+  const load = input<{ thresholds?: Record<string, { ok: boolean }> }>(arg('--load'), 'load');
   let docsOk: boolean | undefined;
   try {
     execFileSync('npx', ['tsx', 'scripts/generate-docs.ts', '--check'], { stdio: 'ignore' });

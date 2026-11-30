@@ -1,0 +1,21 @@
+→ PUT http://localhost:8080/api/v3/user/qa_u_73620778_722
+access-control-allow-headers: Content-Type, api_key, Authorization
+access-control-allow-methods: GET, POST, DELETE, PUT
+access-control-allow-origin: *
+access-control-expose-headers: Content-Disposition
+content-length: 210
+content-type: application/json
+date: Mon, 30 Nov 2026 14:49:57 GMT
+server: Jetty(9.4.9.v20180320)
+
+← 200 · 210 bytes
+access-control-allow-headers: Content-Type, api_key, Authorization
+access-control-allow-methods: GET, POST, DELETE, PUT
+access-control-allow-origin: *
+access-control-expose-headers: Content-Disposition
+content-length: 210
+content-type: application/json
+date: Mon, 30 Nov 2026 14:49:57 GMT
+server: Jetty(9.4.9.v20180320)
+
+{"id":736207780723,"username":"qa_renamed_73620778_724","firstName":"QA","lastName":"User","email":"qa_u_73620778_722@example.com","password":"correct-horse-battery-staple","phone":"+1-555-9999","userStatus":1}

@@ -1,0 +1,21 @@
+→ GET http://localhost:8080/api/v3/pet/findByStatus?status=john%40email.com%27+OR+%271%27%3D%271
+access-control-allow-headers: Content-Type, api_key, Authorization
+access-control-allow-methods: GET, POST, DELETE, PUT
+access-control-allow-origin: *
+access-control-expose-headers: Content-Disposition
+content-length: 155
+content-type: application/json
+date: Mon, 30 Nov 2026 15:29:18 GMT
+server: Jetty(9.4.9.v20180320)
+
+← 400 · 155 bytes
+access-control-allow-headers: Content-Type, api_key, Authorization
+access-control-allow-methods: GET, POST, DELETE, PUT
+access-control-allow-origin: *
+access-control-expose-headers: Content-Disposition
+content-length: 155
+content-type: application/json
+date: Mon, 30 Nov 2026 15:29:18 GMT
+server: Jetty(9.4.9.v20180320)
+
+{"code":400,"message":"Input error: query parameter `status value `john@email.com' OR '1'='1` is not in the allowable values `[available, pending, sold]`"}

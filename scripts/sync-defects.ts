@@ -100,7 +100,12 @@ function bodyFor(c: Defect): string {
 
 function writeIssue(c: Defect, number: number): void {
   const path = `${DEFECTS_DIR}/${c.file}`;
-  writeFileSync(path, readFileSync(path, 'utf8').replace(/^issue: \d+$/m, `issue: ${number}`));
+  const text = readFileSync(path, 'utf8');
+  // a new card has no `issue:` line yet → add it right after `found_by:`
+  const withIssue = /^issue: \d*$/m.test(text)
+    ? text.replace(/^issue: \d*$/m, `issue: ${number}`)
+    : text.replace(/^(found_by:.*)$/m, `$1\nissue: ${number}`);
+  writeFileSync(path, withIssue);
 }
 
 const cards = loadDefects();
@@ -127,8 +132,17 @@ for (const c of cards.values()) {
       console.log(`  = would update #${number} for ${c.id}`);
       continue;
     }
-    gh('issue', 'edit', String(number), '--title', title, '--body', bodyFor(c));
-    for (const label of labels) gh('issue', 'edit', String(number), '--add-label', label);
+    gh(
+      'issue',
+      'edit',
+      String(number),
+      '--title',
+      title,
+      '--body',
+      bodyFor(c),
+      '--add-label',
+      labels.join(','),
+    );
     console.log(`  = ${c.id} → #${number} updated`);
     if (c.issue !== number) {
       writeIssue(c, number);

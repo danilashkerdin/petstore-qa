@@ -8,6 +8,7 @@ status: open
 zone: Z3
 requirements: [RQ-PET-FBS, RQ-PET-FBT, RQ-ROB-5XX]
 found_by: [TC-PRF-002]
+issue: 56
 ---
 
 # DEF-036 · Pet list operations under concurrent writes: ConcurrentModificationException → sporadic 500 on reads

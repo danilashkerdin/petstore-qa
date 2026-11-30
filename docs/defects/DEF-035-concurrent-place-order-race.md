@@ -8,6 +8,7 @@ status: open
 zone: Z1
 requirements: [RQ-ORD-PLC, RQ-ROB-5XX]
 found_by: [TC-PRF-001]
+issue: 55
 ---
 
 # DEF-035 · placeOrder under concurrent writes: race in the order store → sporadic 500

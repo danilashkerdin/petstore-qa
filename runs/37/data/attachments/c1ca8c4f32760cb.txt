@@ -1,0 +1,25 @@
+→ GET http://localhost:8080/api/v3/user/login?username=qa_u_40318030_429&password=correct-horse-battery-staple
+access-control-allow-headers: Content-Type, api_key, Authorization
+access-control-allow-methods: GET, POST, DELETE, PUT
+access-control-allow-origin: *
+access-control-expose-headers: Content-Disposition
+content-length: 43
+content-type: application/xml
+date: Mon, 30 Nov 2026 15:07:22 GMT
+server: Jetty(9.4.9.v20180320)
+x-expires-after: Mon Nov 30 16:07:22 GMT 2026
+x-rate-limit: 5000
+
+← 200 · 43 bytes
+access-control-allow-headers: Content-Type, api_key, Authorization
+access-control-allow-methods: GET, POST, DELETE, PUT
+access-control-allow-origin: *
+access-control-expose-headers: Content-Disposition
+content-length: 43
+content-type: application/xml
+date: Mon, 30 Nov 2026 15:07:22 GMT
+server: Jetty(9.4.9.v20180320)
+x-expires-after: Mon Nov 30 16:07:22 GMT 2026
+x-rate-limit: 5000
+
+Logged in user session: 3542482141758230528

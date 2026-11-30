@@ -1,0 +1,21 @@
+→ GET http://localhost:8080/api/v3/pet/findByStatus?status=pending
+access-control-allow-headers: Content-Type, api_key, Authorization
+access-control-allow-methods: GET, POST, DELETE, PUT
+access-control-allow-origin: *
+access-control-expose-headers: Content-Disposition
+content-length: 443
+content-type: application/json
+date: Mon, 30 Nov 2026 18:16:14 GMT
+server: Jetty(9.4.9.v20180320)
+
+← 200 · 443 bytes
+access-control-allow-headers: Content-Type, api_key, Authorization
+access-control-allow-methods: GET, POST, DELETE, PUT
+access-control-allow-origin: *
+access-control-expose-headers: Content-Disposition
+content-length: 443
+content-type: application/json
+date: Mon, 30 Nov 2026 18:16:14 GMT
+server: Jetty(9.4.9.v20180320)
+
+[{"id":3,"category":{"id":2,"name":"Cats"},"name":"Cat 3","photoUrls":["url1","url2"],"tags":[{"id":1,"name":"tag3"},{"id":2,"name":"tag4"}],"status":"pending"},{"id":6,"category":{"id":1,"name":"Dogs"},"name":"Dog 3","photoUrls":["url1","url2"],"tags":[{"id":1,"name":"tag3"},{"id":2,"name":"tag4"}],"status":"pending"},{"id":303181300489,"name":"pet-30318130-490","photoUrls":["https://example.com/doggie.jpg"],"tags":[],"status":"pending"}]

@@ -1,0 +1,10 @@
+→ TRACE http://localhost:8080/api/v3/pet/1
+content-length: 0
+date: Mon, 30 Nov 2026 15:50:14 GMT
+server: Jetty(9.4.9.v20180320)
+
+← 403 · 0 bytes
+content-length: 0
+date: Mon, 30 Nov 2026 15:50:14 GMT
+server: Jetty(9.4.9.v20180320)
+

@@ -1,0 +1,20 @@
+→ REQUEST
+GET http://localhost:8080/api/v3/pet/findByStatus?status=sold HTTP/1.1 · 0 bytes
+host: localhost:8080
+accept-encoding: gzip, deflate, br
+connection: keep-alive
+user-agent: python-httpx/0.29.0
+accept: application/json
+
+← RESPONSE (4 ms)
+HTTP/HTTP/1.1 200 · 283 bytes
+date: Mon, 30 Nov 2026 08:48:57 GMT
+access-control-allow-origin: *
+access-control-allow-methods: GET, POST, DELETE, PUT
+access-control-allow-headers: Content-Type, api_key, Authorization
+access-control-expose-headers: Content-Disposition
+content-type: application/json
+content-length: 283
+server: Jetty(9.4.9.v20180320)
+
+[{"id":5,"category":{"id":1,"name":"Dogs"},"name":"Dog 2","photoUrls":["url1","url2"],"tags":[{"id":1,"name":"tag2"},{"id":2,"name":"tag3"}],"status":"sold"},{"id":950570640002,"name":"pet-95057064-3-updated","photoUrls":["https://example.com/doggie.jpg"],"tags":[],"status":"sold"}]

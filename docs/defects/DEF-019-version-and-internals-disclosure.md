@@ -8,7 +8,7 @@ status: open
 zone: Z4
 requirements: [RQ-SEC-DATA]
 found_by: [TC-SEC-DISC-001, TC-SEC-DISC-002, TC-SEC-DISC-003]
-issue: 0
+issue: 25
 ---
 
 # DEF-019 · Server/framework versions and Java class names are disclosed

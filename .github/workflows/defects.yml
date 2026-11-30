@@ -1,0 +1,28 @@
+name: Defects sync
+
+# Re-sync GitHub Issues from docs/defects/*.md (idempotent). Card → Issue; issue numbers are
+# already stored in the cards, so no commit back is needed.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "docs/defects/**"
+
+permissions:
+  contents: read
+issues: write
+
+jobs:
+  sync:
+    name: sync cards → issues
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - run: uv sync --frozen
+      - run: uv run --frozen python scripts/sync_defects.py
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

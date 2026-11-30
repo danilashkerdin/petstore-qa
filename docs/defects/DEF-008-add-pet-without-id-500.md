@@ -8,7 +8,7 @@ status: open
 zone: Z3
 requirements: [RQ-PET-ADD, RQ-PET-UPD, RQ-ROB-5XX]
 found_by: [TC-PET-ADD-009, TC-PET-UPD-007]
-issue: 0
+issue: 14
 ---
 
 # DEF-008 · addPet/updatePet with id omitted or null answers 500

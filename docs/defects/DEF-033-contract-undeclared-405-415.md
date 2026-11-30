@@ -8,7 +8,7 @@ status: open
 zone: Z4
 requirements: [RQ-HTTP-SEM]
 found_by: [TC-CON-015, TC-CON-016]
-issue: 0
+issue: 39
 ---
 
 # DEF-033 · Contract: no operation declares 405 for unsupported methods or 415 for unsupported media types

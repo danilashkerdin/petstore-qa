@@ -8,7 +8,7 @@ status: open
 zone: Z3
 requirements: [RQ-PET-FRM]
 found_by: [TC-PET-FRM-002]
-issue: 0
+issue: 16
 ---
 
 # DEF-010 · updatePetWithForm with only name clears the pet's status

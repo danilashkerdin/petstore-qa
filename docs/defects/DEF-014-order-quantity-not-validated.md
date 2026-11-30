@@ -8,7 +8,7 @@ status: open
 zone: Z1
 requirements: [RQ-ORD-PLC, RQ-INV-GET]
 found_by: [TC-ORD-PLC-007]
-issue: 0
+issue: 20
 ---
 
 # DEF-014 · Order.quantity accepts negative values; inventory sums overflow int32

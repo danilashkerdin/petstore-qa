@@ -8,7 +8,7 @@ status: open
 zone: Z2
 requirements: [RQ-USR-LOG]
 found_by: [TC-CON-011]
-issue: 0
+issue: 31
 ---
 
 # DEF-025 · login X-Expires-After is not an RFC 3339 date-time

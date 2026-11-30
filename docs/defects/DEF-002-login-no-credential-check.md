@@ -8,7 +8,7 @@ status: open
 zone: Z2
 requirements: [RQ-USR-LOG, RQ-SEC-AUTHN]
 found_by: [TC-USR-LOG-002, TC-USR-LOG-003, TC-USR-LOG-004, TC-SEC-AUTHN-001, TC-SEC-AUTHN-002]
-issue: 0
+issue: 8
 ---
 
 # DEF-002 · login issues a session for any credentials, including none

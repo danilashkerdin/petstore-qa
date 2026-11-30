@@ -8,7 +8,7 @@ status: open
 zone: Z3
 requirements: [RQ-PET-FBS, RQ-PET-FBT]
 found_by: [TC-PET-FBT-007, TC-PET-FBS-006]
-issue: 0
+issue: 36
 ---
 
 # DEF-030 · Contract: descriptions promise comma-separated values, parameter serialization forbids them

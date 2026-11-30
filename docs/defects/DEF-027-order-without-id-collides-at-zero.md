@@ -8,7 +8,7 @@ status: open
 zone: Z1
 requirements: [RQ-ORD-PLC]
 found_by: [TC-ORD-PLC-013]
-issue: 0
+issue: 33
 ---
 
 # DEF-027 · Orders created without id all get id 0 and overwrite each other

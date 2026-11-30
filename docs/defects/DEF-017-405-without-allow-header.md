@@ -8,7 +8,7 @@ status: open
 zone: Z4
 requirements: [RQ-HTTP-SEM]
 found_by: [TC-CON-016]
-issue: 0
+issue: 23
 ---
 
 # DEF-017 · 405 responses do not carry the Allow header

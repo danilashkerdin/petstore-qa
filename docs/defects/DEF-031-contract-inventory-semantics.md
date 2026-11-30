@@ -8,7 +8,7 @@ status: open
 zone: Z1
 requirements: [RQ-INV-GET]
 found_by: [TC-INV-003, TC-INT-001]
-issue: 0
+issue: 37
 ---
 
 # DEF-031 · Contract: getInventory promises pet inventories, implementation counts order quantities

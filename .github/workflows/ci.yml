@@ -217,6 +217,46 @@ jobs:
           retention-days: 14
           if-no-files-found: warn
 
+  # ------------------------------------------------------------------ image scan (informational)
+  image-scan:
+    name: image-scan (Trivy: HIGH/CRITICAL CVEs, root user)
+    runs-on: ubuntu-latest
+    env:
+      PETSTORE_IMAGE: swaggerapi/petstore3@sha256:7013040e865d642be5ddafd113116710acdb16addb0c4c59d29f0a6d68d2aa93
+    steps:
+      - uses: actions/checkout@v7
+      - name: Trivy — OS and library vulnerabilities (HIGH/CRITICAL, fixed only)
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: ${{ env.PETSTORE_IMAGE }}
+          format: json
+          output: trivy.json
+          exit-code: "0"
+          ignore-unfixed: true
+          vuln-type: os,library
+          severity: HIGH,CRITICAL
+      - name: Summary
+        run: |
+          docker pull -q "$PETSTORE_IMAGE" >/dev/null
+          user="$(docker inspect --format '{{.Config.User}}' "$PETSTORE_IMAGE")"
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          data = json.load(open("trivy.json"))
+          rows = []
+          for result in data.get("Results", []):
+              for v in result.get("Vulnerabilities", []) or []:
+                  rows.append((v["Severity"], v["VulnerabilityID"], v["PkgName"], v.get("InstalledVersion", "")))
+          order = {"CRITICAL": 0, "HIGH": 1}
+          rows.sort(key=lambda r: order.get(r[0], 9))
+          print("## Image scan (Trivy, fixed-only HIGH/CRITICAL)
+")
+          print(f"Vulnerabilities: **{len(rows)}** (CRITICAL {sum(r[0]=='CRITICAL' for r in rows)}, HIGH {sum(r[0]=='HIGH' for r in rows)})")
+          print(f"\nRuns as user: `{user or '(unset → root)'}`\n")
+          print("| Severity | ID | Package | Installed |\n|---|---|---|---|")
+          for r in rows[:40]:
+              print(f"| {r[0]} | {r[1]} | {r[2]} | {r[3]} |")
+          PY
+
   # ------------------------------------------------------------------ semantic contract diff for PRs
   contract-diff:
     name: contract-diff (oasdiff, breaking changes)

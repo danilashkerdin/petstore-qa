@@ -62,8 +62,8 @@
 | «Отравляющие» входы (пользователь без `username`, заказ без `status`, `id: 1.5`) | `tests/isolated` — отдельный контейнер |
 | Фаззинг (Schemathesis, baseline) и нагрузка (Locust, пороги) | `tests/nightly`, `load/` |
 
-Вне скоупа: Swagger UI как UI (только заголовки статического контента), сборка образа и его уязвимости,
-ручной pentest.
+Вне скоупа: Swagger UI как UI (только заголовки статического контента), сборка образа, ручной pentest.
+Сам образ сканируется Trivy (CI job `image-scan`, informational) и OWASP ZAP (`zap-baseline`) — как вход для владельца сервиса.
 
 ## 6. Окружения
 

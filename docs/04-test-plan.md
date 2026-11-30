@@ -55,7 +55,7 @@ Allure severity: P0→`blocker`, P1→`critical`, P2→`normal`, P3→`minor`.
 | `l2_functional/pet` | add/update/get/delete, findByStatus, findByTags, form-update, uploadImage: эквивалентные классы id, int64, enum, попарное `name×status` | Эквивалентность, границы, pairwise |
 | `l2_functional/store` | inventory дельтами (I-1); placeOrder JSON/XML/form, int32 `quantity`, int64 `petId`, без id; get/delete order | Границы, переходы состояний |
 | `l2_functional/user` | create (спецсимволы в username), createWithList, login/logout (таблица решений), get/update/delete, rename (I-2) | Таблица решений, эквивалентность |
-| `l3_integration` | Каталог → заказ → инвентарь; жизненные циклы через media types; батч пользователей; независимость заказов; согласованность поиска; серия заказов | E2E, ожидаемые значения |
+| `l3_integration` | Каталог → заказ → инвентарь; жизненные циклы через media types; батч пользователей; независимость заказов; согласованность поиска; **stateful-инвариант inventory (Hypothesis: случайные place/replace/delete, после каждого шага `inventory == Σ quantity`)** | E2E, ожидаемые значения, stateful property-based |
 | `security` | authz (7), authn edge cases, инъекции (XXE/SQLi/XSS/traversal/NoSQL), disclosure, headers/CORS, robustness (malformed/null/oversized → не 5xx) | OWASP-чеклист, error guessing |
 | `isolated` | user-store poison (DEF-001), inventory poison (DEF-004/007), required/enum питомцев (DEF-005/006), приведение `id` на seed (DEF-009); seed-проверки I-1/tag1 | Error guessing |
 | `nightly` + `load/` | TC-FZZ-001 Schemathesis vs baseline (seed зафиксирован); Locust 70/15/10/5, 20 пользователей, 2 мин, пороги p95 < 500 мс / ошибки < 1 % / ≥ 50 rps | Property-based, нагрузка |

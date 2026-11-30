@@ -2,7 +2,7 @@
 
 # 06. Каталог тест-кейсов
 
-Всего кейсов: **326** (с учётом параметризации).
+Всего кейсов: **327** (с учётом параметризации).
 
 ## L0 — 10
 
@@ -367,7 +367,7 @@
 | `TC-USR-UPD-004` | Renaming via body username moves the record (I-2) | P3 | `RQ-USR-UPD` | R-20 | — | — |
 | `TC-USR-UPD-005` | Password is not echoed in the update response | P1 | `RQ-SEC-DATA` | R-12 | — | DEF-015 |
 
-## L3 — 8
+## L3 — 9
 
 ### Integration
 
@@ -381,6 +381,7 @@
 | `TC-INT-006` | Search follows status updates (new in, old out) | P1 | `RQ-PET-FBS` | R-14 | — | — |
 | `TC-INT-007` | Inventory after five mixed orders equals the sum of the deltas | P1 | `RQ-INV-GET` | R-02, R-15 | — | — |
 | `TC-INT-008` | Renaming a user keeps the data attached to the new name (I-2) | P3 | `RQ-USR-UPD` | R-20 | — | — |
+| `TC-INT-009` | Inventory always equals Σ quantity of live orders (stateful, I-1) | P1 | `RQ-INV-GET` | R-02, R-15 | — | — |
 
 ## Nightly — 1
 

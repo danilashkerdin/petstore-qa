@@ -90,7 +90,7 @@ def _format_http(head: str, msg: httpx.Request | httpx.Response) -> str:
 
 
 def _properties_escape(value: str) -> str:
-    """Escape for Java ``.properties``: backslash, spaces (keys), newlines, non-ASCII (``\\uXXXX``)."""
+    """Escape for Java ``.properties``: backslash, spaces (keys), newlines, non-ASCII."""
     out = value.replace("\\", "\\\\").replace("\n", "\\n").replace(" ", "\\ ")
     return "".join(ch if ord(ch) < 128 else f"\\u{ord(ch):04x}" for ch in out)
 
@@ -181,7 +181,10 @@ class AllureReporter:
             "Attempt": os.environ.get("GITHUB_RUN_ATTEMPT", "1"),
             "Python": platform.python_version(),
         }
-        lines = [f"{_properties_escape(key)}={_properties_escape(str(value))}" for key, value in env.items()]
+        lines = [
+            f"{_properties_escape(key)}={_properties_escape(str(value))}"
+            for key, value in env.items()
+        ]
         (results_dir / "environment.properties").write_text(
             "\n".join(lines) + "\n", encoding="ascii"
         )

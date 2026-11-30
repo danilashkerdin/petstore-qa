@@ -8,7 +8,7 @@ status: open
 zone: Z1
 requirements: [RQ-ORD-DEL, RQ-USR-DEL, RQ-PET-DEL]
 found_by: [TC-PET-DEL-002, TC-ORD-DEL-002, TC-USR-DEL-002]
-issue: 0
+issue: 17
 ---
 
 # DEF-011 · DELETE of a non-existent pet/order/user returns 200

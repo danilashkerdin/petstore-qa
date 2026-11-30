@@ -8,7 +8,7 @@ status: open
 zone: Z1
 requirements: [RQ-ORD-GET, RQ-ORD-DEL]
 found_by: [TC-ORD-GET-002, TC-ORD-DEL-001]
-issue: 0
+issue: 40
 ---
 
 # DEF-034 · Contract: order descriptions contain stale constraints on ids that the implementation does not have

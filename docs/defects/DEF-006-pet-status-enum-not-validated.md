@@ -8,7 +8,7 @@ status: open
 zone: Z3
 requirements: [RQ-PET-ADD, RQ-PET-UPD, RQ-PET-FRM]
 found_by: [TC-PSN-010, TC-PSN-012, TC-PSN-013]
-issue: 0
+issue: 12
 ---
 
 # DEF-006 · Pet.status accepts values outside the enum on add, update and form update

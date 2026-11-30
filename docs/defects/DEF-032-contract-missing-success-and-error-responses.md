@@ -8,7 +8,7 @@ status: open
 zone: Z4
 requirements: [RQ-ORD-DEL, RQ-USR-DEL, RQ-PET-DEL, RQ-PET-FRM, RQ-USR-LGO]
 found_by: [TC-CON-010]
-issue: 0
+issue: 38
 ---
 
 # DEF-032 · Contract: DELETE operations and updatePetWithForm declare no success response; logout declares no body

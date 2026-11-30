@@ -8,7 +8,7 @@ status: open
 zone: Z3
 requirements: [RQ-PET-FRM]
 found_by: [TC-PET-FRM-003, TC-CON-010]
-issue: 0
+issue: 29
 ---
 
 # DEF-023 · updatePetWithForm requires name although both parameters are optional; 200 is not declared

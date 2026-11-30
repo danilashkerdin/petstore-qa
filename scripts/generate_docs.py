@@ -311,7 +311,8 @@ def _defects() -> list[str]:
         "|---|-----------|----------|---|-----|--------|-------|-----------------|",
     ]
     for c in cards:
-        issue = f"#{c.issue}" if c.issue else "—"
+        github = "https://github.com/danilashkerdin/petstore-qa"
+        issue = f"[#{c.issue}]({github}/issues/{c.issue})" if c.issue else "—"
         found = ", ".join(f"`{t}`" for t in c.found_by) or "—"
         lines.append(
             _row(

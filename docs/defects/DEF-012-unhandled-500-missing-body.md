@@ -8,7 +8,7 @@ status: open
 zone: Z5
 requirements: [RQ-ROB-5XX, RQ-USR-CRT, RQ-USR-UPD, RQ-USR-LST, RQ-ORD-PLC, RQ-PET-UPL]
 found_by: [TC-CON-012, TC-CON-013, TC-CON-014, TC-ORD-PLC-011, TC-PET-UPL-005]
-issue: 0
+issue: 18
 ---
 
 # DEF-012 · Unhandled 500 on missing/null body and on form content type for user endpoints

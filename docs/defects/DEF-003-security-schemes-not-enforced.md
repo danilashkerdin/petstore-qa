@@ -8,7 +8,7 @@ status: open
 zone: Z2
 requirements: [RQ-SEC-AUTHZ, RQ-PET-ADD, RQ-PET-DEL, RQ-INV-GET, RQ-USR-CRT, RQ-USR-UPD, RQ-USR-DEL]
 found_by: [TC-SEC-AUTHZ-001, TC-SEC-AUTHZ-002, TC-SEC-AUTHZ-003, TC-SEC-AUTHZ-004, TC-SEC-AUTHZ-005, TC-SEC-AUTHZ-006, TC-SEC-AUTHZ-007]
-issue: 0
+issue: 9
 ---
 
 # DEF-003 · Declared security schemes (petstore_auth, api_key) are not enforced

@@ -8,7 +8,7 @@ status: open
 zone: Z1
 requirements: [RQ-ORD-PLC, RQ-INV-GET]
 found_by: [TC-PSN-007, TC-PSN-014]
-issue: 0
+issue: 13
 ---
 
 # DEF-007 · Order.status accepts values outside the enum and pollutes inventory

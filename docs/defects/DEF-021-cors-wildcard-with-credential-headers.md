@@ -8,7 +8,7 @@ status: open
 zone: Z4
 requirements: [RQ-SEC-HDR]
 found_by: [TC-SEC-HDR-003]
-issue: 0
+issue: 27
 ---
 
 # DEF-021 · CORS allows any origin with api_key/Authorization headers

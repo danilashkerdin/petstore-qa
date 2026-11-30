@@ -8,7 +8,7 @@ status: open
 zone: Z1
 requirements: [RQ-INV-GET, RQ-ORD-PLC, RQ-STATE-INT]
 found_by: [TC-PSN-006]
-issue: 0
+issue: 10
 ---
 
 # DEF-004 · An order without status makes GET /store/inventory return 500 for everyone

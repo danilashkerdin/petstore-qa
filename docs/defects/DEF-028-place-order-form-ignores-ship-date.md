@@ -8,7 +8,7 @@ status: open
 zone: Z1
 requirements: [RQ-ORD-PLC]
 found_by: [TC-ORD-PLC-012]
-issue: 0
+issue: 34
 ---
 
 # DEF-028 · placeOrder via form ignores the supplied shipDate

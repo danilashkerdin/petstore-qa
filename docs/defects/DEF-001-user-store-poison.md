@@ -8,7 +8,7 @@ status: open
 zone: Z2
 requirements: [RQ-USR-CRT, RQ-USR-LST, RQ-USR-UPD, RQ-STATE-INT]
 found_by: [TC-PSN-001, TC-PSN-002, TC-PSN-003, TC-PSN-004, TC-PSN-005]
-issue: 0
+issue: 7
 ---
 
 # DEF-001 · User store is permanently broken by a user without username

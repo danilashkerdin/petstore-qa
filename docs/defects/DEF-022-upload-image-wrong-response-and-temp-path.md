@@ -8,7 +8,7 @@ status: open
 zone: Z3
 requirements: [RQ-PET-UPL, RQ-SEC-DATA]
 found_by: [TC-PET-UPL-002]
-issue: 0
+issue: 28
 ---
 
 # DEF-022 · uploadImage returns Pet instead of ApiResponse and leaks a server temp path

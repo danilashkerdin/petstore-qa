@@ -6,37 +6,37 @@
 
 | ID | Заголовок | Severity | P | Тип | Статус | Issue | Найдено тестами |
 |---|-----------|----------|---|-----|--------|-------|-----------------|
-| `DEF-001` | User store is permanently broken by a user without username | `blocker` | P0 | `implementation` | open | — | `TC-PSN-001`, `TC-PSN-002`, `TC-PSN-003`, `TC-PSN-004`, `TC-PSN-005` |
-| `DEF-002` | login issues a session for any credentials, including none | `critical` | P0 | `implementation` | open | — | `TC-USR-LOG-002`, `TC-USR-LOG-003`, `TC-USR-LOG-004`, `TC-SEC-AUTHN-001`, `TC-SEC-AUTHN-002` |
-| `DEF-003` | Declared security schemes (petstore_auth, api_key) are not enforced | `critical` | P0 | `implementation` | open | — | `TC-SEC-AUTHZ-001`, `TC-SEC-AUTHZ-002`, `TC-SEC-AUTHZ-003`, `TC-SEC-AUTHZ-004`, `TC-SEC-AUTHZ-005`, `TC-SEC-AUTHZ-006`, `TC-SEC-AUTHZ-007` |
-| `DEF-004` | An order without status makes GET /store/inventory return 500 for everyone | `critical` | P0 | `implementation` | open | — | `TC-PSN-006` |
-| `DEF-005` | Pet required fields (name, photoUrls) are not validated on add/update | `major` | P1 | `implementation` | open | — | `TC-PSN-008`, `TC-PSN-009`, `TC-PSN-011` |
-| `DEF-006` | Pet.status accepts values outside the enum on add, update and form update | `major` | P1 | `implementation` | open | — | `TC-PSN-010`, `TC-PSN-012`, `TC-PSN-013` |
-| `DEF-007` | Order.status accepts values outside the enum and pollutes inventory | `major` | P1 | `implementation` | open | — | `TC-PSN-007`, `TC-PSN-014` |
-| `DEF-008` | addPet/updatePet with id omitted or null answers 500 | `major` | P1 | `implementation` | open | — | `TC-PET-ADD-009`, `TC-PET-UPD-007` |
-| `DEF-009` | Pet id is coerced leniently (1.5 → 1, "7" → 7) and silently overwrites existing pets | `major` | P1 | `implementation` | open | — | `TC-SED-001`, `TC-SED-002` |
-| `DEF-010` | updatePetWithForm with only name clears the pet's status | `major` | P1 | `implementation` | open | — | `TC-PET-FRM-002` |
-| `DEF-011` | DELETE of a non-existent pet/order/user returns 200 | `major` | P1 | `implementation` | open | — | `TC-PET-DEL-002`, `TC-ORD-DEL-002`, `TC-USR-DEL-002` |
-| `DEF-012` | Unhandled 500 on missing/null body and on form content type for user endpoints | `major` | P1 | `implementation` | open | — | `TC-CON-012`, `TC-CON-013`, `TC-CON-014`, `TC-ORD-PLC-011`, `TC-PET-UPL-005` |
-| `DEF-013` | findByStatus uses only the first status value; validation also checks only the first | `major` | P1 | `implementation` | open | — | `TC-PET-FBS-002`, `TC-PET-FBS-005` |
-| `DEF-014` | Order.quantity accepts negative values; inventory sums overflow int32 | `major` | P2 | `implementation` | open | — | `TC-ORD-PLC-007` |
-| `DEF-015` | User password is returned in clear text in all user responses | `major` | P1 | `contract` | open | — | `TC-USR-CRT-008`, `TC-USR-GET-004`, `TC-USR-UPD-007`, `TC-USR-LST-005` |
-| `DEF-016` | Plain-text bodies are served with Content-Type: application/json | `major` | P1 | `implementation` | open | — | `TC-CON-010`, `TC-CON-022` |
-| `DEF-017` | 405 responses do not carry the Allow header | `minor` | P2 | `implementation` | open | — | `TC-CON-016` |
-| `DEF-018` | Plain-text messages served as application/xml are not well-formed XML | `minor` | P2 | `implementation` | open | — | `TC-CON-010`, `TC-CON-023` |
-| `DEF-019` | Server/framework versions and Java class names are disclosed | `minor` | P2 | `implementation` | open | — | `TC-SEC-DISC-001`, `TC-SEC-DISC-002`, `TC-SEC-DISC-003` |
-| `DEF-020` | No security headers on API responses and Swagger UI | `minor` | P2 | `implementation` | open | — | `TC-SEC-HDR-001`, `TC-SEC-HDR-002` |
-| `DEF-021` | CORS allows any origin with api_key/Authorization headers | `minor` | P2 | `implementation` | open | — | `TC-SEC-HDR-003` |
-| `DEF-022` | uploadImage returns Pet instead of ApiResponse and leaks a server temp path | `minor` | P2 | `implementation` | open | — | `TC-PET-UPL-002` |
-| `DEF-023` | updatePetWithForm requires name although both parameters are optional; 200 is not declared | `minor` | P2 | `implementation` | open | — | `TC-PET-FRM-003`, `TC-CON-010` |
-| `DEF-024` | findByTags with several tags returns duplicate pets | `minor` | P2 | `implementation` | open | — | `TC-PET-FBT-003` |
-| `DEF-025` | login X-Expires-After is not an RFC 3339 date-time | `minor` | P2 | `implementation` | open | — | `TC-CON-011` |
-| `DEF-026` | findByStatus without the status parameter returns 400 instead of using the declared default | `minor` | P2 | `implementation` | open | — | `TC-PET-FBS-004` |
-| `DEF-027` | Orders created without id all get id 0 and overwrite each other | `minor` | P3 | `implementation` | open | — | `TC-ORD-PLC-013` |
-| `DEF-028` | placeOrder via form ignores the supplied shipDate | `minor` | P3 | `implementation` | open | — | `TC-ORD-PLC-012` |
-| `DEF-029` | Contract: createWithList declares a single User as response, implementation returns an array | `minor` | P3 | `contract` | open | — | `TC-CON-010` |
-| `DEF-030` | Contract: descriptions promise comma-separated values, parameter serialization forbids them | `minor` | P3 | `contract` | open | — | `TC-PET-FBT-007`, `TC-PET-FBS-006` |
-| `DEF-031` | Contract: getInventory promises pet inventories, implementation counts order quantities | `minor` | P3 | `contract` | open | — | `TC-INV-003`, `TC-INT-001` |
-| `DEF-032` | Contract: DELETE operations and updatePetWithForm declare no success response; logout declares no body | `minor` | P3 | `contract` | open | — | `TC-CON-010` |
-| `DEF-033` | Contract: no operation declares 405 for unsupported methods or 415 for unsupported media types | `minor` | P3 | `contract` | open | — | `TC-CON-015`, `TC-CON-016` |
-| `DEF-034` | Contract: order descriptions contain stale constraints on ids that the implementation does not have | `minor` | P3 | `contract` | open | — | `TC-ORD-GET-002`, `TC-ORD-DEL-001` |
+| `DEF-001` | User store is permanently broken by a user without username | `blocker` | P0 | `implementation` | open | [#7](https://github.com/danilashkerdin/petstore-qa/issues/7) | `TC-PSN-001`, `TC-PSN-002`, `TC-PSN-003`, `TC-PSN-004`, `TC-PSN-005` |
+| `DEF-002` | login issues a session for any credentials, including none | `critical` | P0 | `implementation` | open | [#8](https://github.com/danilashkerdin/petstore-qa/issues/8) | `TC-USR-LOG-002`, `TC-USR-LOG-003`, `TC-USR-LOG-004`, `TC-SEC-AUTHN-001`, `TC-SEC-AUTHN-002` |
+| `DEF-003` | Declared security schemes (petstore_auth, api_key) are not enforced | `critical` | P0 | `implementation` | open | [#9](https://github.com/danilashkerdin/petstore-qa/issues/9) | `TC-SEC-AUTHZ-001`, `TC-SEC-AUTHZ-002`, `TC-SEC-AUTHZ-003`, `TC-SEC-AUTHZ-004`, `TC-SEC-AUTHZ-005`, `TC-SEC-AUTHZ-006`, `TC-SEC-AUTHZ-007` |
+| `DEF-004` | An order without status makes GET /store/inventory return 500 for everyone | `critical` | P0 | `implementation` | open | [#10](https://github.com/danilashkerdin/petstore-qa/issues/10) | `TC-PSN-006` |
+| `DEF-005` | Pet required fields (name, photoUrls) are not validated on add/update | `major` | P1 | `implementation` | open | [#11](https://github.com/danilashkerdin/petstore-qa/issues/11) | `TC-PSN-008`, `TC-PSN-009`, `TC-PSN-011` |
+| `DEF-006` | Pet.status accepts values outside the enum on add, update and form update | `major` | P1 | `implementation` | open | [#12](https://github.com/danilashkerdin/petstore-qa/issues/12) | `TC-PSN-010`, `TC-PSN-012`, `TC-PSN-013` |
+| `DEF-007` | Order.status accepts values outside the enum and pollutes inventory | `major` | P1 | `implementation` | open | [#13](https://github.com/danilashkerdin/petstore-qa/issues/13) | `TC-PSN-007`, `TC-PSN-014` |
+| `DEF-008` | addPet/updatePet with id omitted or null answers 500 | `major` | P1 | `implementation` | open | [#14](https://github.com/danilashkerdin/petstore-qa/issues/14) | `TC-PET-ADD-009`, `TC-PET-UPD-007` |
+| `DEF-009` | Pet id is coerced leniently (1.5 → 1, "7" → 7) and silently overwrites existing pets | `major` | P1 | `implementation` | open | [#15](https://github.com/danilashkerdin/petstore-qa/issues/15) | `TC-SED-001`, `TC-SED-002` |
+| `DEF-010` | updatePetWithForm with only name clears the pet's status | `major` | P1 | `implementation` | open | [#16](https://github.com/danilashkerdin/petstore-qa/issues/16) | `TC-PET-FRM-002` |
+| `DEF-011` | DELETE of a non-existent pet/order/user returns 200 | `major` | P1 | `implementation` | open | [#17](https://github.com/danilashkerdin/petstore-qa/issues/17) | `TC-PET-DEL-002`, `TC-ORD-DEL-002`, `TC-USR-DEL-002` |
+| `DEF-012` | Unhandled 500 on missing/null body and on form content type for user endpoints | `major` | P1 | `implementation` | open | [#18](https://github.com/danilashkerdin/petstore-qa/issues/18) | `TC-CON-012`, `TC-CON-013`, `TC-CON-014`, `TC-ORD-PLC-011`, `TC-PET-UPL-005` |
+| `DEF-013` | findByStatus uses only the first status value; validation also checks only the first | `major` | P1 | `implementation` | open | [#19](https://github.com/danilashkerdin/petstore-qa/issues/19) | `TC-PET-FBS-002`, `TC-PET-FBS-005` |
+| `DEF-014` | Order.quantity accepts negative values; inventory sums overflow int32 | `major` | P2 | `implementation` | open | [#20](https://github.com/danilashkerdin/petstore-qa/issues/20) | `TC-ORD-PLC-007` |
+| `DEF-015` | User password is returned in clear text in all user responses | `major` | P1 | `contract` | open | [#21](https://github.com/danilashkerdin/petstore-qa/issues/21) | `TC-USR-CRT-008`, `TC-USR-GET-004`, `TC-USR-UPD-007`, `TC-USR-LST-005` |
+| `DEF-016` | Plain-text bodies are served with Content-Type: application/json | `major` | P1 | `implementation` | open | [#22](https://github.com/danilashkerdin/petstore-qa/issues/22) | `TC-CON-010`, `TC-CON-022` |
+| `DEF-017` | 405 responses do not carry the Allow header | `minor` | P2 | `implementation` | open | [#23](https://github.com/danilashkerdin/petstore-qa/issues/23) | `TC-CON-016` |
+| `DEF-018` | Plain-text messages served as application/xml are not well-formed XML | `minor` | P2 | `implementation` | open | [#24](https://github.com/danilashkerdin/petstore-qa/issues/24) | `TC-CON-010`, `TC-CON-023` |
+| `DEF-019` | Server/framework versions and Java class names are disclosed | `minor` | P2 | `implementation` | open | [#25](https://github.com/danilashkerdin/petstore-qa/issues/25) | `TC-SEC-DISC-001`, `TC-SEC-DISC-002`, `TC-SEC-DISC-003` |
+| `DEF-020` | No security headers on API responses and Swagger UI | `minor` | P2 | `implementation` | open | [#26](https://github.com/danilashkerdin/petstore-qa/issues/26) | `TC-SEC-HDR-001`, `TC-SEC-HDR-002` |
+| `DEF-021` | CORS allows any origin with api_key/Authorization headers | `minor` | P2 | `implementation` | open | [#27](https://github.com/danilashkerdin/petstore-qa/issues/27) | `TC-SEC-HDR-003` |
+| `DEF-022` | uploadImage returns Pet instead of ApiResponse and leaks a server temp path | `minor` | P2 | `implementation` | open | [#28](https://github.com/danilashkerdin/petstore-qa/issues/28) | `TC-PET-UPL-002` |
+| `DEF-023` | updatePetWithForm requires name although both parameters are optional; 200 is not declared | `minor` | P2 | `implementation` | open | [#29](https://github.com/danilashkerdin/petstore-qa/issues/29) | `TC-PET-FRM-003`, `TC-CON-010` |
+| `DEF-024` | findByTags with several tags returns duplicate pets | `minor` | P2 | `implementation` | open | [#30](https://github.com/danilashkerdin/petstore-qa/issues/30) | `TC-PET-FBT-003` |
+| `DEF-025` | login X-Expires-After is not an RFC 3339 date-time | `minor` | P2 | `implementation` | open | [#31](https://github.com/danilashkerdin/petstore-qa/issues/31) | `TC-CON-011` |
+| `DEF-026` | findByStatus without the status parameter returns 400 instead of using the declared default | `minor` | P2 | `implementation` | open | [#32](https://github.com/danilashkerdin/petstore-qa/issues/32) | `TC-PET-FBS-004` |
+| `DEF-027` | Orders created without id all get id 0 and overwrite each other | `minor` | P3 | `implementation` | open | [#33](https://github.com/danilashkerdin/petstore-qa/issues/33) | `TC-ORD-PLC-013` |
+| `DEF-028` | placeOrder via form ignores the supplied shipDate | `minor` | P3 | `implementation` | open | [#34](https://github.com/danilashkerdin/petstore-qa/issues/34) | `TC-ORD-PLC-012` |
+| `DEF-029` | Contract: createWithList declares a single User as response, implementation returns an array | `minor` | P3 | `contract` | open | [#35](https://github.com/danilashkerdin/petstore-qa/issues/35) | `TC-CON-010` |
+| `DEF-030` | Contract: descriptions promise comma-separated values, parameter serialization forbids them | `minor` | P3 | `contract` | open | [#36](https://github.com/danilashkerdin/petstore-qa/issues/36) | `TC-PET-FBT-007`, `TC-PET-FBS-006` |
+| `DEF-031` | Contract: getInventory promises pet inventories, implementation counts order quantities | `minor` | P3 | `contract` | open | [#37](https://github.com/danilashkerdin/petstore-qa/issues/37) | `TC-INV-003`, `TC-INT-001` |
+| `DEF-032` | Contract: DELETE operations and updatePetWithForm declare no success response; logout declares no body | `minor` | P3 | `contract` | open | [#38](https://github.com/danilashkerdin/petstore-qa/issues/38) | `TC-CON-010` |
+| `DEF-033` | Contract: no operation declares 405 for unsupported methods or 415 for unsupported media types | `minor` | P3 | `contract` | open | [#39](https://github.com/danilashkerdin/petstore-qa/issues/39) | `TC-CON-015`, `TC-CON-016` |
+| `DEF-034` | Contract: order descriptions contain stale constraints on ids that the implementation does not have | `minor` | P3 | `contract` | open | [#40](https://github.com/danilashkerdin/petstore-qa/issues/40) | `TC-ORD-GET-002`, `TC-ORD-DEL-001` |

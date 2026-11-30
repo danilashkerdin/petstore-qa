@@ -8,7 +8,7 @@ status: open
 zone: Z3
 requirements: [RQ-PET-ADD, RQ-PET-UPD]
 found_by: [TC-PSN-008, TC-PSN-009, TC-PSN-011]
-issue: 0
+issue: 11
 ---
 
 # DEF-005 · Pet required fields (name, photoUrls) are not validated on add/update

@@ -8,7 +8,7 @@ status: open
 zone: Z2
 requirements: [RQ-USR-LST]
 found_by: [TC-CON-010]
-issue: 0
+issue: 35
 ---
 
 # DEF-029 · Contract: createWithList declares a single User as response, implementation returns an array

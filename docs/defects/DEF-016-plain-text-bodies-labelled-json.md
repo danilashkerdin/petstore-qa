@@ -8,7 +8,7 @@ status: open
 zone: Z4
 requirements: [RQ-HTTP-SEM]
 found_by: [TC-CON-010, TC-CON-022]
-issue: 0
+issue: 22
 ---
 
 # DEF-016 · Plain-text bodies are served with Content-Type: application/json

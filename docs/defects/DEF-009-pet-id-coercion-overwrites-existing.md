@@ -8,7 +8,7 @@ status: open
 zone: Z3
 requirements: [RQ-PET-ADD, RQ-STATE-INT]
 found_by: [TC-SED-001, TC-SED-002]
-issue: 0
+issue: 15
 ---
 
 # DEF-009 · Pet id is coerced leniently (1.5 → 1, \"7\" → 7) and silently overwrites existing pets

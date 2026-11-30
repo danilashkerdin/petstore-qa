@@ -8,7 +8,7 @@ status: open
 zone: Z3
 requirements: [RQ-PET-FBT]
 found_by: [TC-PET-FBT-003]
-issue: 0
+issue: 30
 ---
 
 # DEF-024 · findByTags with several tags returns duplicate pets

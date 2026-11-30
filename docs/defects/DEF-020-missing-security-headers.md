@@ -8,7 +8,7 @@ status: open
 zone: Z4
 requirements: [RQ-SEC-HDR]
 found_by: [TC-SEC-HDR-001, TC-SEC-HDR-002]
-issue: 0
+issue: 26
 ---
 
 # DEF-020 · No security headers on API responses and Swagger UI

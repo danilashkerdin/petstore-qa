@@ -8,7 +8,7 @@ status: open
 zone: Z3
 requirements: [RQ-PET-FBS]
 found_by: [TC-PET-FBS-002, TC-PET-FBS-005]
-issue: 0
+issue: 19
 ---
 
 # DEF-013 · findByStatus uses only the first status value; validation also checks only the first

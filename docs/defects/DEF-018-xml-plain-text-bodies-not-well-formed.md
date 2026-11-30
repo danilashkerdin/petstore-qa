@@ -8,7 +8,7 @@ status: open
 zone: Z4
 requirements: [RQ-HTTP-SEM]
 found_by: [TC-CON-010, TC-CON-023]
-issue: 0
+issue: 24
 ---
 
 # DEF-018 · Plain-text messages served as application/xml are not well-formed XML

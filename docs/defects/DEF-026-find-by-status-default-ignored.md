@@ -8,7 +8,7 @@ status: open
 zone: Z3
 requirements: [RQ-PET-FBS]
 found_by: [TC-PET-FBS-004]
-issue: 0
+issue: 32
 ---
 
 # DEF-026 · findByStatus without the status parameter returns 400 instead of using the declared default

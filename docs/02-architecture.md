@@ -50,15 +50,23 @@ flowchart TB
     C -.->|HTTP| API[(Swagger Petstore v3<br/>docker, digest pinned)]
 ```
 
+Модули по одной ответственности (SRP); зависимости направлены к абстракциям (DIP); новое поведение
+добавляется точкой расширения, а не правкой существующего кода (OCP):
+
 | Модуль | Ответственность | Ключевые решения |
 |--------|-----------------|------------------|
 | `config.py` | `Settings` (pydantic-settings): `base_url`, `timeout`, `run_seed`, `github_repo` | Всё через env `PETSTORE_*` — CI и локаль идентичны |
-| `ids.py` | `RunIds` — генератор уникальных `int64` id и `username` на прогон | Seed случайный на прогон или фиксируется `PETSTORE_RUN_SEED` для воспроизведения |
-| `models.py` | `make_pet()` / `make_order()` / `make_user()` → `dict`; pydantic-модели `Pet`/`Order`/`User` для чтения ответов | Билдеры возвращают `dict`, чтобы негативные тесты могли *убрать* поле, а не передать `null` |
-| `contract.py` | Загрузка и валидация спеки; `violations(response, method, path) → list[str]` | Схемы берутся из контракта, не переопределяются в коде ([ADR-001](adr/ADR-001-contract-as-oracle.md)) |
-| `client.py` | `PetstoreClient` — метод на операцию + `request()` для сырых запросов; `accept`/`content_type`/`headers` прокидываются | Тесты всегда получают сырой `httpx.Response` — ничего не скрывается |
-| `plugins.py` | pytest-плагин (entry point `pytest11`): ровно один уровень на тест; метаданные → Allure; `known_bug` → `xfail(strict=True)` | «Анонимных» тестов нет — ошибка на этапе setup |
-| `case_meta.py` | `@case(id, title, priority, requirement, risks, defects=())` | Декоратор хранит метаданные на функции; плагин читает их при сборке |
+| `ids.py` | `RunIds` — уникальные `int64` id и `username` на прогон | Seed случайный на прогон или `PETSTORE_RUN_SEED` для воспроизведения |
+| `models.py` | `make_pet()` / `make_order()` / `make_user()` → `dict`; lenient-модели `Pet`/`Order`/`User` для чтения ответов | Билдеры возвращают `dict`, чтобы негативные тесты могли *убрать* поле, а не передать `null` |
+| `media.py`, `codec.py`, `xml_codec.py` | Media types и кодирование тел: стратегия-реестр encoder'ов по media type; XML-диалект сервиса | Новый media type = один `register_encoder(...)`, клиент не меняется |
+| `client.py` | `PetstoreClient` — 19 методов-операций поверх одного `_send`; `request()` для транспортных тестов | Тесты всегда получают сырой `httpx.Response`; path-параметры percent-encode'ятся; ничего не скрывается |
+| `contract/` | `spec` (снимок, `Operation`), `schemas` (jsonschema + `$ref` через `definitions`, XML), `oracle` (`violations`), `http` (RFC 9110) | Схемы берутся из контракта, не переопределяются в коде ([ADR-001](adr/ADR-001-contract-as-oracle.md)); фасад `petstore_qa.contract` стабилен для тестов |
+| `coverage.py` | Покрытие по операциям контракта: реестр вызовов, отчёт JSON/MD, флаг `PETSTORE_REQUIRE_API_COVERAGE` | Сопоставление пути с шаблонами контракта; CI падает при < 19/19 |
+| `case_meta.py`, `rules.py`, `plugins.py` | `@case(...)` / `@known_bug(...)`; чистые функции правил; wiring хуков | «Анонимных» тестов нет: ошибка на этапе сбора; `known_bug` → `xfail(strict=True)` |
+| `reporting.py` | `Reporter` protocol + Allure-реализация: вложения request→response, метки, `environment.properties` | Клиент и плагин зависят от protocol, а не от Allure (DIP) |
+| `defects.py`, `traceability.py` | Карточки `DEF-…` → `Defect`; реестр `RQ-…`/`R-…` | Единственный источник для Issues, ссылок в Allure и генерируемых документов |
+| `testing.py` | Фикстуры: session client с health-check, `ids`, реестр `cleanup`, фабрики pet/order/user | Фабрики создают исключительно свои записи (ADR-003) |
+| `fuzz.py` | Запуск Schemathesis CLI, нормализация находок `(code, operation)`, diff с baseline | Nightly падает только на новых находках ([ADR-008](adr/ADR-008-fuzz-baseline-diff.md)) |
 
 ## 3. Поток одного теста
 
@@ -163,7 +171,7 @@ flowchart LR
 
 ```
 petstore-qa/
-├── contract/openapi.json          # замороженный оракул, sha256 в src/petstore_qa/contract.py
+├── contract/openapi.json          # замороженный оракул, sha256 в src/petstore_qa/contract/spec.py
 ├── docs/
 │   ├── 01-test-strategy.md        # зачем и что считаем правильным
 │   ├── 02-architecture.md         # этот документ
@@ -176,17 +184,18 @@ petstore-qa/
 │   └── defects/                   # карточки DEF-NNN — источник для Issues
 ├── src/petstore_qa/               # фреймворк (см. §2)
 ├── tests/
-│   ├── conftest.py                # фикстуры: settings, ids, client, factories
+│   ├── conftest.py                # pytest_plugins = ["petstore_qa.testing"]
 │   ├── l0_smoke/  l1_contract/  l2_functional/{pet,store,user}/
 │   ├── l3_integration/  security/  isolated/  nightly/
-├── load/locustfile.py             # нагрузочный профиль
-├── fuzz/baseline.json             # известные находки фаззинга (diff)
+├── load/locustfile.py             # нагрузочный профиль; thresholds.json
+├── fuzz/baseline.json             # известные находки фаззинга → DEF/трактовки
 ├── scripts/generate_docs.py       # генерация 05/06/07 (+ --check)
-├── scripts/sync_defects.py        # карточки → GitHub Issues
-├── scripts/check_load_thresholds.py
+├── scripts/sync_defects.py        # карточки → GitHub Issues (идемпотентно)
+├── scripts/fuzz_diff.py           # CLI-двойник TC-FZZ-001, --update-baseline
+├── scripts/check_load_thresholds.py, ci_summary.py
 ├── docker-compose.yml             # локальный сервис по digest
 ├── Makefile                       # точки входа
-└── .github/workflows/ci.yml, nightly.yml, defects.yml
+└── .github/workflows/ci.yml, nightly.yml
 ```
 
 ## 8. Нефункциональные требования к самой тестовой системе

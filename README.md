@@ -15,7 +15,7 @@ GitHub Actions против реального контейнера с изме�
 на GitHub Pages; дефекты — как код.
 
 <p align="center">
-  <img src="docs/assets/allure-overview.jpeg" alt="Allure Overview" width="49%">
+  <img src="docs/assets/allure-overview.png" alt="Allure Overview" width="49%">
   <img src="docs/assets/allure-suites.png" alt="Allure Suites" width="49%">
 </p>
 <p align="center"><sub>Allure-отчёт последнего прогона — <a href="https://danilashkerdin.github.io/petstore-qa/">danilashkerdin.github.io/petstore-qa</a>: 325 кейсов, история трендов, suite по уровням пирамиды, известные дефекты (skipped) отдельно от новых падений.</sub></p>
@@ -138,3 +138,8 @@ make ci-local    # lint · typecheck · docs-check · coverage
 | 04    | [Тест-план](docs/04-test-plan.md)                                                                              | пирамида, наборы, техники, каденс, критерии                |
 | 05–07 | [Матрица](docs/05-traceability-matrix.md) · [Каталог](docs/06-test-catalog.md) · [Дефекты](docs/07-defects.md) | генерируются                                               |
 | ADR   | [Решения](docs/adr/)                                                                                           | почему именно так                                          |
+
+## Лицензия
+
+MIT — [LICENSE](LICENSE). Единственное стороннее содержимое — `contract/openapi.json`, определение API из
+[swagger-api/swagger-petstore](https://github.com/swagger-api/swagger-petstore) (Apache 2.0); оно подпадает под свою лицензию.

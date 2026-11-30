@@ -3,10 +3,11 @@
   "version": "2.0.0",
   "description": "Quality engineering for Swagger Petstore v3 \u2014 contract, functional, integration, security, mutation, fuzz and load testing on TypeScript + Playwright, with Allure reporting",
   "private": true,
-  "type": "module",
+  "license": "MIT",
   "engines": {
     "node": ">=22"
   },
+  "type": "module",
   "scripts": {
     "test": "playwright test --project=gate",
     "test:isolated": "playwright test --project=isolated",

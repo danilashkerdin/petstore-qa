@@ -1,0 +1,21 @@
+→ PATCH http://localhost:8080/api/v3/pet/157255190078
+access-control-allow-headers: Content-Type, api_key, Authorization
+access-control-allow-methods: GET, POST, DELETE, PUT
+access-control-allow-origin: *
+access-control-expose-headers: Content-Disposition
+content-length: 52
+content-type: application/json
+date: Mon, 30 Nov 2026 18:20:13 GMT
+server: Jetty(9.4.9.v20180320)
+
+← 405 · 52 bytes
+access-control-allow-headers: Content-Type, api_key, Authorization
+access-control-allow-methods: GET, POST, DELETE, PUT
+access-control-allow-origin: *
+access-control-expose-headers: Content-Disposition
+content-length: 52
+content-type: application/json
+date: Mon, 30 Nov 2026 18:20:13 GMT
+server: Jetty(9.4.9.v20180320)
+
+{"code":405,"message":"HTTP 405 Method Not Allowed"}

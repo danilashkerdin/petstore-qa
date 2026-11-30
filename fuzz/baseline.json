@@ -8,6 +8,24 @@
     {
       "code": "ST101",
       "title": "Server error",
+      "operation": "DELETE /user/{username}",
+      "defects": [
+        "DEF-001"
+      ],
+      "note": "cascade: 500 after a user without username was stored"
+    },
+    {
+      "code": "ST101",
+      "title": "Server error",
+      "operation": "GET /user/{username}",
+      "defects": [
+        "DEF-001"
+      ],
+      "note": "cascade: 500 after a user without username was stored"
+    },
+    {
+      "code": "ST101",
+      "title": "Server error",
       "operation": "POST /pet",
       "defects": [
         "DEF-008"
@@ -109,6 +127,15 @@
         "DEF-033"
       ],
       "note": "200 not declared"
+    },
+    {
+      "code": "ST103",
+      "title": "Undocumented status code",
+      "operation": "GET /user/{username}",
+      "defects": [
+        "DEF-001"
+      ],
+      "note": "cascade: 500 is not declared"
     },
     {
       "code": "ST103",

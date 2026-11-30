@@ -64,6 +64,8 @@ def run_schemathesis(
         "--report=json",
         f"--report-json-path={report}",
         f"--report-allure-path={allure_dir}",
+        # make the executed example set independent of machine speed: no "too slow" early stops
+        "--suppress-health-check=too_slow,data_too_large,large_base_example",
     ]
     if seed is not None:
         cmd.append(f"--seed={seed}")

@@ -58,7 +58,7 @@ Allure severity: P0→`blocker`, P1→`critical`, P2→`normal`, P3→`minor`.
 | `l3_integration` | Каталог → заказ → инвентарь; жизненные циклы через media types; батч пользователей; независимость заказов; согласованность поиска; **stateful-инвариант inventory (Hypothesis: случайные place/replace/delete, после каждого шага `inventory == Σ quantity`)** | E2E, ожидаемые значения, stateful property-based |
 | `security` | authz (7), authn edge cases, инъекции (XXE/SQLi/XSS/traversal/NoSQL), disclosure, headers/CORS, robustness (malformed/null/oversized → не 5xx) | OWASP-чеклист, error guessing |
 | `isolated` | user-store poison (DEF-001), inventory poison (DEF-004/007), required/enum питомцев (DEF-005/006), приведение `id` на seed (DEF-009); seed-проверки I-1/tag1 | Error guessing |
-| `nightly` + `load/` | TC-FZZ-001 Schemathesis vs baseline (seed зафиксирован); Locust 70/15/10/5, 20 пользователей, 2 мин, пороги p95 < 500 мс / ошибки < 1 % / ≥ 50 rps | Property-based, нагрузка |
+| `nightly` + `load/` | TC-FZZ-001 Schemathesis vs baseline (seed зафиксирован); Locust 70/15/10/5, 20 пользователей, 2 мин: жёсткие пороги (p95 < 500 мс / ошибки < 1 % / ≥ 50 rps) + perf budget относительно `load/baseline.json` (p95 ≤ 3×+10 мс референса, throughput ≥ ½) | Property-based, нагрузка |
 
 ## 4. Техники тест-дизайна
 

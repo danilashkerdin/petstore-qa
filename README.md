@@ -66,7 +66,7 @@ src/petstore_qa/          config · ids · models · media · codec · xml_codec
                           coverage · reporting · rules · plugins · case_meta · defects · traceability · fuzz · testing
 tests/                    l0_smoke · l1_contract · l2_functional/{pet,store,user}
                           l3_integration · security · isolated · nightly
-load/  fuzz/              Locust-профиль и пороги · Schemathesis baseline
+load/  fuzz/              Locust-профиль, пороги и perf budget · Schemathesis baseline
 scripts/                  generate_docs · sync_defects · fuzz_diff · check_load_thresholds · ci_summary
 .github/workflows/        ci.yml · nightly.yml · defects.yml
 ```

@@ -1,0 +1,11 @@
+{
+  "_comment": "Reference Locust results from a GitHub-hosted amd64 runner (nightly, 20 users, 2 min). check_load_thresholds.py fails when p95 of any request exceeds baseline p95 * 3 + 10 ms or throughput drops below half of the reference. Regenerate: python scripts/check_load_thresholds.py --update-baseline <load_stats.csv>.",
+  "p95_ms": {
+    "GET /pet/findByStatus": 2,
+    "GET /pet/{id}": 2,
+    "POST /pet": 2,
+    "POST /store/order": 2,
+    "Aggregated": 2
+  },
+  "rps": 66.06641113373082
+}

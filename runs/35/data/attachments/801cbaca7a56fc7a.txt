@@ -1,0 +1,21 @@
+→ GET http://localhost:8080/api/v3/pet/findByStatus?status=available
+access-control-allow-headers: Content-Type, api_key, Authorization
+access-control-allow-methods: GET, POST, DELETE, PUT
+access-control-allow-origin: *
+access-control-expose-headers: Content-Disposition
+content-length: 2518
+content-type: application/xml
+date: Mon, 30 Nov 2026 14:58:18 GMT
+server: Jetty(9.4.9.v20180320)
+
+← 200 · 2518 bytes
+access-control-allow-headers: Content-Type, api_key, Authorization
+access-control-allow-methods: GET, POST, DELETE, PUT
+access-control-allow-origin: *
+access-control-expose-headers: Content-Disposition
+content-length: 2518
+content-type: application/xml
+date: Mon, 30 Nov 2026 14:58:18 GMT
+server: Jetty(9.4.9.v20180320)
+
+<ArrayList><item><id>1</id><category><id>2</id><name>Cats</name></category><name>Cat 1</name><photoUrls><photoUrl>url1</photoUrl><photoUrl>url2</photoUrl></photoUrls><tags><tag><id>1</id><name>tag1</name></tag><tag><id>2</id><name>tag2</name></tag></tags><status>available</status></item><item><id>2</id><category><id>2</id><name>Cats</name></category><name>Cat 2</name><photoUrls><photoUrl>url1</photoUrl><photoUrl>url2</photoUrl></photoUrls><tags><tag><id>1</id><name>tag2</name></tag><tag><id>2</id><name>tag3</name></tag></tags><status>available</status></item><item><id>4</id><category><id>1</id><name>Dogs</name></category><name>Dog 1</name><photoUrls><photoUrl>url1</photoUrl><photoUrl>url2</photoUrl></photoUrls><tags><tag><id>1</id><name>tag1</name></tag><tag><id>2</id><name>tag2</name></tag></tags><status>available</status></item><item><id>7</id><category><id>4</id><name>Lions</name></category><name>Lion 1</name><photoUrls><photoUrl>url1</photoUrl><photoUrl>url2</photoUrl></photoUrls><tags><tag><id>1</id><name>tag1</name></tag><tag><id>2</id><name>tag2</name></tag></tags><status>available</status></item><item><id>8</id><category><id>4</id><name>Lions</name></category><name>Lion 2</name><photoUrls><photoUrl>url1</photoUrl><photoUrl>url2</photoUrl></photoUrls><tags><tag><id>1</id><name>tag2</name></tag><tag><id>2</id><name>tag3</name></tag></tags><status>available</status></item><item><id>9</id><category><id>4</id><name>Lions</name></category><name>Lion 3</name><photoUrls><photoUrl>url1</photoUrl><photoUrl>url2</photoUrl></photoUrls><tags><tag><id>1</id><name>tag3</name></tag><tag><id>2</id><name>tag4</name></tag></tags><status>available</status></item><item><id>10</id><category><id>3</id><name>Rabbits</name></category><name>Rabbit 1</name><photoUrls><photoUrl>url1</photoUrl><photoUrl>url2</photoUrl></photoUrls><tags><tag><id>1</id><name>tag3</name></tag><tag><id>2</id><name>tag4</name></tag></tags><status>available</status></item><item><id>847357570314</id><category/><name>pet-84735757-315</name><photoUrls><photoUrl>https://example.com/doggie.jpg</photoUrl></photoUrls><tags/><status>available</status></item><item><id>847357570321</id><category/><name>pet-84735757-322</name><photoUrls><photoUrl>https://example.com/doggie.jpg</photoUrl></photoUrls><tags/><status>available</status></item><item><id>847357570340</id><category/><name>pet-84735757-341</name><photoUrls><photoUrl>https://example.com/doggie.jpg</photoUrl></photoUrls><tags/><status>available</status></item></ArrayList>

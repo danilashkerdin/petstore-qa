@@ -1,0 +1,21 @@
+→ GET http://localhost:8080/api/v3/pet/847357570699
+access-control-allow-headers: Content-Type, api_key, Authorization
+access-control-allow-methods: GET, POST, DELETE, PUT
+access-control-allow-origin: *
+access-control-expose-headers: Content-Disposition
+content-length: 221
+content-type: application/xml
+date: Mon, 30 Nov 2026 14:58:23 GMT
+server: Jetty(9.4.9.v20180320)
+
+← 200 · 221 bytes
+access-control-allow-headers: Content-Type, api_key, Authorization
+access-control-allow-methods: GET, POST, DELETE, PUT
+access-control-allow-origin: *
+access-control-expose-headers: Content-Disposition
+content-length: 221
+content-type: application/xml
+date: Mon, 30 Nov 2026 14:58:23 GMT
+server: Jetty(9.4.9.v20180320)
+
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Pet><id>847357570699</id><name>pet-84735757-700</name><photoUrls><photoUrl>https://example.com/doggie.jpg</photoUrl></photoUrls><status>pending</status><tags/></Pet>

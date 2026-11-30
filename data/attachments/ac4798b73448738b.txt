@@ -1,0 +1,21 @@
+→ GET http://localhost:8080/api/v3/user/qa_u_79556871_722
+access-control-allow-headers: Content-Type, api_key, Authorization
+access-control-allow-methods: GET, POST, DELETE, PUT
+access-control-allow-origin: *
+access-control-expose-headers: Content-Disposition
+content-length: 14
+content-type: application/json
+date: Mon, 30 Nov 2026 14:41:02 GMT
+server: Jetty(9.4.9.v20180320)
+
+← 404 · 14 bytes
+access-control-allow-headers: Content-Type, api_key, Authorization
+access-control-allow-methods: GET, POST, DELETE, PUT
+access-control-allow-origin: *
+access-control-expose-headers: Content-Disposition
+content-length: 14
+content-type: application/json
+date: Mon, 30 Nov 2026 14:41:02 GMT
+server: Jetty(9.4.9.v20180320)
+
+User not found

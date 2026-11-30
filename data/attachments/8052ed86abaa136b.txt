@@ -1,0 +1,21 @@
+→ POST http://localhost:8080/api/v3/store/order
+access-control-allow-headers: Content-Type, api_key, Authorization
+access-control-allow-methods: GET, POST, DELETE, PUT
+access-control-allow-origin: *
+access-control-expose-headers: Content-Disposition
+content-length: 88
+content-type: application/json
+date: Mon, 30 Nov 2026 14:40:55 GMT
+server: Jetty(9.4.9.v20180320)
+
+← 200 · 88 bytes
+access-control-allow-headers: Content-Type, api_key, Authorization
+access-control-allow-methods: GET, POST, DELETE, PUT
+access-control-allow-origin: *
+access-control-expose-headers: Content-Disposition
+content-length: 88
+content-type: application/json
+date: Mon, 30 Nov 2026 14:40:55 GMT
+server: Jetty(9.4.9.v20180320)
+
+{"id":795568710086,"petId":795568710084,"quantity":1,"status":"placed","complete":false}

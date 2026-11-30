@@ -1,0 +1,21 @@
+→ GET http://localhost:8080/api/v3/user/qa_u_91521101_14
+access-control-allow-headers: Content-Type, api_key, Authorization
+access-control-allow-methods: GET, POST, DELETE, PUT
+access-control-allow-origin: *
+access-control-expose-headers: Content-Disposition
+content-length: 64
+content-type: application/json
+date: Mon, 30 Nov 2026 17:17:38 GMT
+server: Jetty(9.4.9.v20180320)
+
+← 200 · 64 bytes
+access-control-allow-headers: Content-Type, api_key, Authorization
+access-control-allow-methods: GET, POST, DELETE, PUT
+access-control-allow-origin: *
+access-control-expose-headers: Content-Disposition
+content-length: 64
+content-type: application/json
+date: Mon, 30 Nov 2026 17:17:38 GMT
+server: Jetty(9.4.9.v20180320)
+
+{"id":915211010016,"username":"qa_u_91521101_14","userStatus":0}

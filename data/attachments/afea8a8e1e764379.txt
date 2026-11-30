@@ -1,0 +1,21 @@
+→ GET http://localhost:8080/api/v3/store/inventory
+access-control-allow-headers: Content-Type, api_key, Authorization
+access-control-allow-methods: GET, POST, DELETE, PUT
+access-control-allow-origin: *
+access-control-expose-headers: Content-Disposition
+content-length: 43
+content-type: application/json
+date: Mon, 30 Nov 2026 17:17:45 GMT
+server: Jetty(9.4.9.v20180320)
+
+← 200 · 43 bytes
+access-control-allow-headers: Content-Type, api_key, Authorization
+access-control-allow-methods: GET, POST, DELETE, PUT
+access-control-allow-origin: *
+access-control-expose-headers: Content-Disposition
+content-length: 43
+content-type: application/json
+date: Mon, 30 Nov 2026 17:17:45 GMT
+server: Jetty(9.4.9.v20180320)
+
+{"approved":60,"placed":201,"delivered":79}

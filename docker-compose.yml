@@ -11,10 +11,10 @@ services:
     image: swaggerapi/petstore3@sha256:7013040e865d642be5ddafd113116710acdb16addb0c4c59d29f0a6d68d2aa93
     container_name: petstore
     ports:
-      - "8080:8080"
+      - '8080:8080'
     healthcheck:
       # busybox wget is available inside the image (curl is not)
-      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:8080/api/v3/pet/1"]
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://localhost:8080/api/v3/pet/1']
       interval: 2s
       timeout: 3s
       retries: 30

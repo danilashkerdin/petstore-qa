@@ -1,7 +1,8 @@
 {
-  "_comment": "Nightly load smoke (GitHub-hosted amd64 runner, 20 users, 2 min). Fail if any threshold is violated.",
+  "_comment": "Nightly load smoke (GitHub-hosted runner, k6 in Docker). The k6 script enforces p95 and error rate natively; scripts/check-load.ts validates all three against the summary and feeds the release gate.",
+  "vus": 20,
+  "duration": "2m",
   "p95_ms": 500,
   "error_rate_pct": 1.0,
-  "min_rps": 50,
-  "exclude_aggregate_rows": []
+  "min_rps": 50
 }

@@ -7,8 +7,8 @@
 существовали только как текст. Текст не блокирует и не сообщает.
 
 ## Решение
-`scripts/release_gate.py` считает критерии из артефактов (junit гейта, `api-coverage.json`, `mutation.json`,
-карточки дефектов; опционально junit nightly и Locust-статистика) и выдаёт вердикт PASS/FAIL с таблицей.
+`scripts/release-gate.ts` считает критерии из артефактов (JSON-отчёт Playwright для гейта, `api-coverage.json`, `mutation.json`,
+карточки дефектов; опционально сводка нагрузки k6) и выдаёт вердикт PASS/FAIL с таблицей.
 Job `release-gate` в CI пишет таблицу в Step Summary и публикует shields-endpoint `release-gate.json` на
 GitHub Pages — README показывает живой бейдж. `--strict` (локально, `make release-gate`) возвращает exit 1 на FAIL.
 

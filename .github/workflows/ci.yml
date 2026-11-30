@@ -22,33 +22,23 @@ env:
 jobs:
   # ------------------------------------------------------------------ static checks
   static:
-    name: static (ruff, mypy, docs-check, contract pin)
+    name: static (eslint, prettier, tsc, docs-check, contract pin)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v7
+      - uses: actions/setup-node@v7
         with:
-          enable-cache: true
-          cache-dependency-glob: uv.lock
-      - name: Install
-        run: uv sync --frozen --all-groups
-      - name: ruff
-        run: |
-          uv run --frozen ruff check .
-          uv run --frozen ruff format --check .
-      - name: mypy (strict)
-        run: uv run --frozen mypy
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: eslint + prettier
+        run: npm run -s lint
+      - name: tsc
+        run: npm run -s typecheck
       - name: Generated docs are up to date
-        run: uv run --frozen python scripts/generate_docs.py --check
+        run: npm run -s docs:check
       - name: Contract fingerprint matches the pin
-        run: |
-          uv run --frozen python - <<'PY'
-          from petstore_qa import contract
-          actual = contract.sha256_hex(contract.spec_bytes())
-          assert actual == contract.EXPECTED_SHA256, f"contract sha256 {actual} != pinned {contract.EXPECTED_SHA256}"
-          assert not contract.validate_spec(contract.load_spec()), "frozen contract is not a valid OpenAPI 3.0 document"
-          print("contract sha256", actual)
-          PY
+        run: npm run -s contract:check
 
   # ------------------------------------------------------------------ PR gate on a real container
   api-tests:
@@ -64,25 +54,19 @@ jobs:
           --health-interval 2s
           --health-timeout 3s
           --health-retries 60
-    env:
-      PETSTORE_REQUIRE_API_COVERAGE: "1"
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v7
+      - uses: actions/setup-node@v7
         with:
-          enable-cache: true
-          cache-dependency-glob: uv.lock
-      - name: Install
-        run: uv sync --frozen --all-groups
+          node-version: 24
+          cache: npm
+      - run: npm ci
       - name: Service is up and serves the pinned contract
         run: |
           curl -sf "$PETSTORE_BASE_URL/api/v3/pet/1" >/dev/null
           echo "served sha256: $(curl -s "$PETSTORE_BASE_URL/api/v3/openapi.json" | sha256sum | cut -c1-64)"
-      - name: pytest
-        run: |
-          uv run --frozen pytest \
-            -m "not poison and not destructive_to_seed and not nightly_only" \
-            --junitxml=reports/junit-gate.xml
+      - name: Playwright — gate project (API coverage enforced)
+        run: npm run -s gate
       - name: Upload results
         if: always()
         uses: actions/upload-artifact@v7
@@ -110,38 +94,27 @@ jobs:
           --health-retries 60
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v7
+      - uses: actions/setup-node@v7
         with:
-          enable-cache: true
-          cache-dependency-glob: uv.lock
-      - name: Install
-        run: uv sync --frozen --all-groups
-      - name: Collect isolated tests (skip when there are none yet)
-        id: collect
-        run: |
-          count=$(uv run --frozen pytest -m "poison or destructive_to_seed" --collect-only -q -o addopts= -p no:allure_pytest 2>/dev/null | grep -c '::' || true)
-          echo "count=$count" >> "$GITHUB_OUTPUT"
-          echo "isolated tests: $count"
-      - name: pytest
-        if: steps.collect.outputs.count != '0'
-        run: |
-          uv run --frozen pytest -m "poison or destructive_to_seed" \
-            --alluredir=allure-results-isolated --clean-alluredir \
-            --junitxml=reports/junit-isolated.xml
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Playwright — isolated project
+        run: PLAYWRIGHT_JSON_OUTPUT_NAME=reports/isolated.json npm run -s test:isolated
       - name: Upload results
         if: always()
         uses: actions/upload-artifact@v7
         with:
           name: isolated-results
           path: |
-            allure-results-isolated/
+            allure-results/
             reports/
           retention-days: 30
           if-no-files-found: warn
 
-  # ------------------------------------------------------------------ stability: gate ×3 on one container, random test order
+  # ------------------------------------------------------------------ stability: gate ×3 on one container, shuffled spec files
   stability:
-    name: stability (gate ×3 on one container, random order)
+    name: stability (gate ×3 on one container, shuffled spec files)
     runs-on: ubuntu-latest
     services:
       petstore:
@@ -153,29 +126,27 @@ jobs:
           --health-interval 2s
           --health-timeout 3s
           --health-retries 60
-    env:
-      PETSTORE_REQUIRE_API_COVERAGE: "1"
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v7
+      - uses: actions/setup-node@v7
         with:
-          enable-cache: true
-          cache-dependency-glob: uv.lock
-      - run: uv sync --frozen --all-groups
-      - name: Three gate runs, three random orders, one container (no restarts)
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Three gate runs, three shuffled orders, one container (no restarts)
         run: |
           set -e
           for i in 1 2 3; do
             seed=$((GITHUB_RUN_ID * 10 + i))
-            echo "::group::run $i — randomly-seed=$seed"
-            uv run --frozen pytest -m "not poison and not destructive_to_seed and not nightly_only" \
-              -q -p no:allure_pytest -o addopts= --randomly-seed=$seed --junitxml=reports/junit-stability-$i.xml
+            echo "::group::run $i — shuffle seed=$seed"
+            PLAYWRIGHT_JSON_OUTPUT_NAME="reports/stability-$i.json" \
+              npx playwright test --project=gate --shuffle="$seed" --reporter=list,json,./src/qa/reporter.ts
             echo "::endgroup::"
           done
           {
-            echo "## Stability: 3 runs, random order, one container"
+            echo "## Stability: 3 runs, shuffled spec files, one container"
             echo
-            python3 scripts/ci_summary.py reports/junit-stability-1.xml reports/junit-stability-2.xml reports/junit-stability-3.xml --coverage reports/api-coverage.md
+            npm run -s ci:summary -- reports/stability-1.json reports/stability-2.json reports/stability-3.json --coverage reports/api-coverage.md
           } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7
         if: always()
@@ -201,19 +172,22 @@ jobs:
           --health-retries 60
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v7
+      - uses: actions/setup-node@v7
         with:
-          enable-cache: true
-          cache-dependency-glob: uv.lock
-      - run: uv sync --frozen --all-groups
+          node-version: 24
+          cache: npm
+      - run: npm ci
       - name: 8 mutations + transparent control (ADR-009)
-        run: uv run --frozen python scripts/mutation_check.py --reports reports | tee -a "$GITHUB_STEP_SUMMARY"
+        # pipefail: a surviving mutant must fail the job even though its output goes through tee
+        run: |
+          set -o pipefail
+          npm run -s mutation | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Upload report
         if: always()
         uses: actions/upload-artifact@v7
         with:
           name: mutation-report
-          path: reports/mutation.json
+          path: reports/mutation.*
           retention-days: 14
           if-no-files-found: warn
 
@@ -226,6 +200,9 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
       - name: Is the contract snapshot changed?
         id: changed
         run: |
@@ -248,8 +225,8 @@ jobs:
           if [ "$code" -eq 0 ]; then
             echo "✅ no breaking changes" >> "$GITHUB_STEP_SUMMARY"; exit 0
           fi
-          base_version=$(python3 -c "import json;print(json.load(open('/tmp/base.json'))['info']['version'])")
-          head_version=$(python3 -c "import json;print(json.load(open('/tmp/head.json'))['info']['version'])")
+          base_version=$(node -p "require('/tmp/base.json').info.version")
+          head_version=$(node -p "require('/tmp/head.json').info.version")
           if [ "$base_version" != "$head_version" ]; then
             echo "⚠ breaking changes, but info.version bumped ($base_version → $head_version) — allowed" >> "$GITHUB_STEP_SUMMARY"
             exit 0
@@ -265,21 +242,25 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v7
+      - uses: actions/setup-node@v7
         with:
-          enable-cache: true
-          cache-dependency-glob: uv.lock
-      - run: uv sync --frozen --all-groups
+          node-version: 24
+          cache: npm
+      - run: npm ci
       - uses: actions/download-artifact@v8
         with:
-          pattern: "{gate-results,mutation-report}"
+          pattern: '{gate-results,mutation-report}'
           path: downloaded
+      # no --strict here: the verdict describes the *service* (FAIL while blocker/critical defects are open)
+      # upload-artifact drops the common parent of the uploaded paths: `reports/mutation.*` is stored without
+      # its `reports/` folder, while the gate-results artifact keeps `reports/`.
       - name: Evaluate (FAIL describes the service, not the tests)
         run: |
-          uv run --frozen python scripts/release_gate.py \
-            --junit downloaded/gate-results/reports/junit-gate.xml \
+          set -o pipefail
+          npx tsx scripts/release-gate.ts \
+            --gate downloaded/gate-results/reports/gate.json \
             --coverage downloaded/gate-results/reports/api-coverage.json \
-            --mutation downloaded/mutation-report/reports/mutation.json \
+            --mutation downloaded/mutation-report/mutation.json \
             --reports reports | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7
         if: always()
@@ -307,13 +288,18 @@ jobs:
           git worktree add history gh-pages || true
       - uses: actions/download-artifact@v8
         with:
-          pattern: "{*-results,release-gate}"
+          pattern: '{*-results,release-gate}'
           path: downloaded
         continue-on-error: true
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: "21"
+          java-version: '21'
       - name: Install Allure
         run: |
           curl -fsSL "https://github.com/allure-framework/allure2/releases/download/${ALLURE_VERSION}/allure-${ALLURE_VERSION}.tgz" | tar -xz -C "$RUNNER_TEMP"
@@ -323,14 +309,19 @@ jobs:
           mkdir -p alluredir downloaded
           find downloaded -type d -name 'allure-results*' -exec sh -c 'cp -r "$1"/* alluredir/ 2>/dev/null || true' _ {} \;
           cp -r history/history alluredir/history 2>/dev/null || echo "no previous history"
-          ls alluredir | wc -l
+          find alluredir -type f | wc -l
       - name: Generate
         run: allure generate alluredir -o allure-report --clean
-      - name: Job summary (junit + API coverage)
+      - name: Job summary (runs + API coverage)
         run: |
           {
-            python3 scripts/ci_summary.py downloaded/*/reports/junit-*.xml
-            for f in downloaded/*/reports/api-coverage.md; do [ -f "$f" ] && cat "$f"; done
+            npm run -s ci:summary -- \
+              downloaded/gate-results/reports/gate.json \
+              downloaded/isolated-results/reports/isolated.json \
+              downloaded/stability-results/reports/stability-1.json \
+              downloaded/stability-results/reports/stability-2.json \
+              downloaded/stability-results/reports/stability-3.json \
+              --coverage downloaded/gate-results/reports/api-coverage.md
             echo
             echo "📊 Full report: https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/runs/${GITHUB_RUN_NUMBER}/"
           } >> "$GITHUB_STEP_SUMMARY" || true
@@ -347,4 +338,4 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./publish
           keep_files: true
-          commit_message: "allure: run ${{ github.run_number }} (${{ github.sha }})"
+          commit_message: 'allure: run ${{ github.run_number }} (${{ github.sha }})'

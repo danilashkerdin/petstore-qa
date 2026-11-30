@@ -1,0 +1,11 @@
+node_modules
+reports
+allure-results
+allure-report
+allure-results-*
+docs
+load/reports
+load/*.bundle.js
+package-lock.json
+# frozen contract: its sha256 is the pin (ADR-001) — never reformat
+contract

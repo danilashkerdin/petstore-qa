@@ -122,6 +122,8 @@ quadrantChart
 | R-22 | `uploadImage` возвращает не `ApiResponse`, а `Pet` с путём к temp-файлу | Z3 | 5 | 2 | **10** | L1, L2 pet | DEF-022 |
 | R-23 | Форма заказа игнорирует `shipDate` | Z1 | 3 | 2 | **6** | L2 store | DEF-028 |
 | R-24 | `findByStatus` без параметра не использует `default: available` | Z3 | 3 | 2 | **6** | L2 pet | DEF-026 |
+| R-25 | Параллельные `POST /store/order`: гонка в хранилище заказов (`ConcurrentModificationException`) → спорадические 500; при большом объёме — риск полной неработоспособности магазина | Z1 | 4 | 4 | **16** | Nightly | DEF-035 |
+| R-26 | Списки питомцев (`findByStatus`, `findByTags`) при параллельной записи: `ConcurrentModificationException` на итерации → спорадические 500 на чтении | Z3 | 4 | 3 | **12** | Nightly | DEF-036 |
 
 ## 5. Зафиксированные трактовки (контракт неполон или противоречив)
 
@@ -137,6 +139,7 @@ quadrantChart
 | I-6 | `DELETE` успешен | 200 с пустым телом (order, user) или текстом `Pet deleted` (pet) | Контракт не объявляет успех ([DEF-032](defects/DEF-032-contract-missing-success-and-error-responses.md)) |
 | I-7 | Массив в `findByStatus`/`findByTags` | Повторённые параметры (`explode: true`): `status=a&status=b`; запятая — не разделитель | Сериализация по контракту; описание «comma separated» противоречит — [DEF-030](defects/DEF-030-contract-multi-value-serialization-contradiction.md) |
 | I-8 | Seed-данные | Тесты их не читают и не меняют (кроме `destructive_to_seed` в изоляции); форма seed зафиксирована в [01, §1](01-test-strategy.md) | ADR-003 |
+| I-9 | `POST /user/createWithList` с пустым массивом `[]` | 400 `No User provided` — принято (бизнес-валидация); контракт не объявляет ни `minItems: 1`, ни ответ 400 | Наблюдение ([TC-USR-LST-002](06-test-catalog.md)); фаззер помечает это как ST202 и держит в baseline с этой трактовкой |
 
 ## 6. Наблюдения вне статуса дефекта
 

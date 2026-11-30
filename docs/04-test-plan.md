@@ -30,7 +30,7 @@ flowchart TB
 | Security *(ортогонально)* | authn / authz / injection / disclosure / headers / robustness | Контракт `security`, RFC, OWASP | `tests/security` |
 | L3 | Сквозные сценарии; согласованность inventory | Бизнес-правила I-1…I-8 | `tests/l3_integration` |
 | Isolated | «Отравляющие» и деструктивные входы | RQ-STATE-INT | `tests/isolated` (свой контейнер) |
-| Nightly | Schemathesis (baseline), Locust (пороги) | baseline + thresholds | `tests/nightly`, `load/` |
+| Nightly | fast-check (baseline), залпы конкурентности, k6 (пороги) | baseline + thresholds | `tests/nightly`, `load/` |
 
 ## 2. Приоритеты
 
@@ -49,7 +49,7 @@ Allure severity: P0→`blocker`, P1→`critical`, P2→`normal`, P3→`minor`.
 |--------|-----------|---------|
 | `l0_smoke` | Drift контракта; жизненные циклы pet/order/user в JSON и XML; inventory; login/logout; createWithList; uploadImage | Smoke |
 | `l1_contract/test_spec_integrity` | Валидность OAS 3.0, sha256-pin, drift, content-type, форма спеки (19/8/2, security) | Целостность оракула |
-| `…/test_response_conformance` | Happy-path каждой операции × каждый объявленный response media type: статус, `Content-Type`, схема (jsonschema / well-formed XML), заголовки `login` | Data-driven по рецептам |
+| `…/response-conformance.spec.ts` | Happy-path каждой операции × каждый объявленный response media type: статус, `Content-Type`, схема (ajv / well-formed XML), заголовки `login` | Data-driven по рецептам |
 | `…/test_request_conformance` | Объявленные request media types принимаются; необъявленные → 415; отсутствующее/`null` тело → не 5xx | Data-driven |
 | `…/test_http_semantics` | 405+Allow, TRACE, HEAD, OPTIONS, неизвестные маршруты, error envelope, тело соответствует `Content-Type` | Data-driven |
 | `l2_functional/pet` | add/update/get/delete, findByStatus, findByTags, form-update, uploadImage: эквивалентные классы id, int64, enum, попарное `name×status` | Эквивалентность, границы, pairwise |
@@ -58,7 +58,7 @@ Allure severity: P0→`blocker`, P1→`critical`, P2→`normal`, P3→`minor`.
 | `l3_integration` | Каталог → заказ → инвентарь; жизненные циклы через media types; батч пользователей; независимость заказов; согласованность поиска; **stateful-инвариант inventory (Hypothesis: случайные place/replace/delete, после каждого шага `inventory == Σ quantity`)** | E2E, ожидаемые значения, stateful property-based |
 | `security` | authz (7), authn edge cases, инъекции (XXE/SQLi/XSS/traversal/NoSQL), disclosure, headers/CORS, robustness (malformed/null/oversized → не 5xx) | OWASP-чеклист, error guessing |
 | `isolated` | user-store poison (DEF-001), inventory poison (DEF-004/007), required/enum питомцев (DEF-005/006), приведение `id` на seed (DEF-009); seed-проверки I-1/tag1 | Error guessing |
-| `nightly` + `load/` | TC-FZZ-001 Schemathesis vs baseline (seed зафиксирован); Locust 70/15/10/5, 20 пользователей, 2 мин, пороги p95 < 500 мс / ошибки < 1 % / ≥ 50 rps | Property-based, нагрузка |
+| `nightly`, `nightly-poison` + `load/` | TC-FZZ-001 fast-check vs baseline (seed зафиксирован); TC-PRF-001/002 — залпы конкурентности (DEF-035, 036); k6 70/15/10/5, 20 VU, 2 мин, пороги p95 < 500 мс / ошибки < 1 % / ≥ 50 rps | Property-based, нагрузка |
 
 ## 4. Техники тест-дизайна
 
@@ -69,7 +69,7 @@ Allure severity: P0→`blocker`, P1→`critical`, P2→`normal`, P3→`minor`.
 | Таблица решений | `login`: пользователь существует × пароль верен | TC-USR-LOG-001…004 |
 | Переходы состояний | pet / order / user жизненные циклы | TC-INT-002, TC-PET-DEL-001 |
 | Попарное комбинирование | form-update: `name` × `status` | TC-PET-FRM-001…003 |
-| Data-driven по контракту | рецепты × media types × заголовки | `test_response_conformance.py` |
+| Data-driven по контракту | рецепты × media types × заголовки | `response-conformance.spec.ts` |
 | Property-based / фаззинг | входы из схем | TC-FZZ-001 |
 | Error guessing | «отравляющие» входы | `tests/isolated/` |
 
@@ -87,7 +87,7 @@ Allure severity: P0→`blocker`, P1→`critical`, P2→`normal`, P3→`minor`.
 
 **Вход:** `make status` — сервис вверх, sha256 совпадают; `make lint typecheck docs-check` зелёные.
 
-**Выход (гейт PR):** L0 100 %; нет падений вне `xfail`; нет `XPASS`; изолированный job без новых падений; покрытие API 19/19.
+**Выход (гейт PR):** L0 100 %; нет падений вне known-кейсов; нет неожиданных проходов known-кейсов; изолированный job без новых падений; покрытие API 19/19.
 
 **Выход (релизный):** нет открытых `blocker`/`critical` без `accepted-risk`; фаззинг и нагрузка в порогах.
 
@@ -97,7 +97,7 @@ Allure severity: P0→`blocker`, P1→`critical`, P2→`normal`, P3→`minor`.
 
 | Риск | Митигация |
 |------|-----------|
-| Гейт «привыкает» к ~90 xfail | Отчёт отделяет xfail от failed; `XPASS` ломает прогон; тренд виден в истории Allure |
+| Гейт «привыкает» к ~90 known | Отчёт отделяет known от failed; неожиданный проход ломает прогон; тренд виден в истории Allure |
 | Дефекты контракта мешают судить реализацию | Тип `contract` в карточках; L1-кейсы ссылаются на карточку контракта |
-| XML не проверяется структурно | Well-formedness + корень; структурная проверка — в Schemathesis (`content_type_conformance`) |
+| XML не проверяется структурно | Well-formedness + корень; по XSD не проверяется — контракт не содержит схем XML |
 | Нагрузка на shared runner шумит | Мягкие пороги, фиксированный профиль, выводы — по тренду |

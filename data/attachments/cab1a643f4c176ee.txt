@@ -1,0 +1,20 @@
+→ REQUEST
+GET http://localhost:8080/api/v3/user/qa_u_20748191_446 HTTP/1.1 · 0 bytes
+host: localhost:8080
+accept-encoding: gzip, deflate, br
+connection: keep-alive
+user-agent: python-httpx/0.29.0
+accept: application/xml
+
+← RESPONSE (1 ms)
+HTTP/HTTP/1.1 200 · 322 bytes
+date: Mon, 30 Nov 2026 08:44:06 GMT
+access-control-allow-origin: *
+access-control-allow-methods: GET, POST, DELETE, PUT
+access-control-allow-headers: Content-Type, api_key, Authorization
+access-control-expose-headers: Content-Disposition
+content-type: application/xml
+content-length: 322
+server: Jetty(9.4.9.v20180320)
+
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?><User><email>qa_u_20748191_446@example.com</email><firstName>QA</firstName><id>207481910447</id><lastName>User</lastName><password>correct-horse-battery-staple</password><phone>+1-555-0100</phone><userStatus>1</userStatus><username>qa_u_20748191_446</username></User>

@@ -1,0 +1,20 @@
+→ REQUEST
+GET http://localhost:8080/api/v3/user/qa_qa_u_20748191_668_user%2Btag%40example.com HTTP/1.1 · 0 bytes
+host: localhost:8080
+accept-encoding: gzip, deflate, br
+connection: keep-alive
+user-agent: python-httpx/0.29.0
+accept: application/json
+
+← RESPONSE (1 ms)
+HTTP/HTTP/1.1 200 · 252 bytes
+date: Mon, 30 Nov 2026 08:44:07 GMT
+access-control-allow-origin: *
+access-control-allow-methods: GET, POST, DELETE, PUT
+access-control-allow-headers: Content-Type, api_key, Authorization
+access-control-expose-headers: Content-Disposition
+content-type: application/json
+content-length: 252
+server: Jetty(9.4.9.v20180320)
+
+{"id":207481910669,"username":"qa_qa_u_20748191_668_user+tag@example.com","firstName":"QA","lastName":"User","email":"qa_qa_u_20748191_668_user+tag@example.com@example.com","password":"correct-horse-battery-staple","phone":"+1-555-0100","userStatus":1}

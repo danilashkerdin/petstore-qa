@@ -252,13 +252,15 @@ jobs:
           pattern: '{gate-results,mutation-report}'
           path: downloaded
       # no --strict here: the verdict describes the *service* (FAIL while blocker/critical defects are open)
+      # upload-artifact drops the common parent of the uploaded paths: `reports/mutation.*` is stored without
+      # its `reports/` folder, while the gate-results artifact keeps `reports/`.
       - name: Evaluate (FAIL describes the service, not the tests)
         run: |
           set -o pipefail
           npx tsx scripts/release-gate.ts \
             --gate downloaded/gate-results/reports/gate.json \
             --coverage downloaded/gate-results/reports/api-coverage.json \
-            --mutation downloaded/mutation-report/reports/mutation.json \
+            --mutation downloaded/mutation-report/mutation.json \
             --reports reports | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7
         if: always()

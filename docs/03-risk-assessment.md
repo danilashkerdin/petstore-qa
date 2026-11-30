@@ -36,7 +36,7 @@ flowchart LR
 | **Z1 Store & inventory** | `POST /store/order`, `GET/DELETE /store/order/{id}`, `GET /store/inventory` | **Critical** | Прямой бизнес-путь (заказ = выручка). Inventory считается агрегацией по всем заказам — одно «плохое» значение ломает его для всех ([DEF-004](defects/DEF-004-inventory-poison-statusless-order.md), [DEF-014](defects/DEF-014-order-quantity-not-validated.md)) | Позитив, негатив, границы int32/int64, жизненный цикл, агрегация, изолированные poison-сценарии, нагрузка |
 | **Z2 Users & session** | `POST /user`, `createWithList`, `GET/PUT/DELETE /user/{username}`, `login`, `logout` | **Critical** | Безопасность (аутентификация/авторизация) и blocker-уязвимость к состоянию ([DEF-001](defects/DEF-001-user-store-poison.md), [DEF-002](defects/DEF-002-login-no-credential-check.md), [DEF-015](defects/DEF-015-password-returned-in-responses.md)) | Позитив, негатив, спецсимволы в username, security-набор, изолированные poison-сценарии |
 | **Z3 Pet catalog** | `POST/PUT /pet`, `findByStatus`, `findByTags`, `GET/POST/DELETE /pet/{id}`, `uploadImage` | **High** | Основные данные продукта; вход для магазина; валидация отсутствует почти полностью ([DEF-005](defects/DEF-005-pet-required-fields-not-validated.md)–[DEF-010](defects/DEF-010-form-update-name-only-clears-status.md), [DEF-013](defects/DEF-013-find-by-status-ignores-additional-values.md)) | Позитив, негатив, границы, enum, идентификаторы, media types, деструктивные сценарии в изоляции |
-| **Z4 Contract & transport** | Спецификация, media types (JSON/XML/form), content negotiation, заголовки, HTTP-семантика, CORS | **Medium** | Влияет на всех клиентов сразу (генерация SDK, парсинг). Дефекты здесь не роняют сервис, но ломают клиентские библиотеки ([DEF-016](defects/DEF-016-405-without-allow-header.md)–[DEF-020](defects/DEF-020-cors-wildcard-with-credential-headers.md), [DEF-028](defects/DEF-028-contract-create-with-list-response-schema.md)–[DEF-033](defects/DEF-033-contract-stale-order-id-constraints.md)) | Полное L1: все операции × все объявленные media types, заголовки ответов, drift |
+| **Z4 Contract & transport** | Спецификация, media types (JSON/XML/form), content negotiation, заголовки, HTTP-семантика, CORS | **Medium** | Влияет на всех клиентов сразу (генерация SDK, парсинг). Дефекты здесь не роняют сервис, но ломают клиентские библиотеки ([DEF-017](defects/DEF-017-405-without-allow-header.md)–[DEF-021](defects/DEF-021-cors-wildcard-with-credential-headers.md), [DEF-029](defects/DEF-029-contract-create-with-list-response-schema.md)–[DEF-034](defects/DEF-034-contract-stale-order-id-constraints.md)) | Полное L1: все операции × все объявленные media types, заголовки ответов, drift |
 | **Z5 Robustness / целостность состояния** | Любой вход, способный дать 5xx или сделать сервис неработоспособным | **High** | Клиент не должен уметь ронять сервер ([DEF-012](defects/DEF-012-unhandled-500-missing-body.md)); отказ общего хранилища — потеря сервиса для всех | Негативные тела/заголовки/пути, отсутствующие тела, фаззинг nightly |
 
 ```mermaid
@@ -108,20 +108,20 @@ quadrantChart
 | R-08 | Молчаливое приведение идентификаторов (`1.5`→1, `"7"`→7) перезаписывает чужие записи | Z3 | 3 | 5 | **15** | L2 isolated | DEF-009 |
 | R-09 | `DELETE` несуществующего → 200: клиент не отличает удаление от «не было» | Z1, Z2, Z3 | 5 | 3 | **15** | L2 | DEF-011 |
 | R-10 | Дрейф контракта при re-deploy | Z4 | 2 | 5 | **10** | L1 (drift) | — |
-| R-11 | Дефекты контракта (нет 200/404/415, противоречия) ломают SDK | Z4 | 4 | 3 | **12** | L1 | DEF-028…DEF-033, DEF-022 |
-| R-12 | Раскрытие информации: версии, Java-классы, temp-пути, пароли в ответах | Z2, Z4 | 5 | 3 | **15** | security | DEF-015, DEF-018, DEF-021 |
-| R-13 | CORS `*` + credential-заголовки; UI без CSP/XFO | Z4 | 3 | 3 | **9** | security | DEF-019, DEF-020 |
-| R-14 | Фильтры возвращают неверный результат (только первый `status`, дубликаты по тегам) | Z3 | 4 | 3 | **12** | L2 pet | DEF-013, DEF-023, DEF-025 |
+| R-11 | Дефекты контракта (нет 200/404/415, противоречия) ломают SDK | Z4 | 4 | 3 | **12** | L1 | DEF-029…DEF-034, DEF-023 |
+| R-12 | Раскрытие информации: версии, Java-классы, temp-пути, пароли в ответах | Z2, Z4 | 5 | 3 | **15** | security | DEF-015, DEF-019, DEF-022 |
+| R-13 | CORS `*` + credential-заголовки; UI без CSP/XFO | Z4 | 3 | 3 | **9** | security | DEF-020, DEF-021 |
+| R-14 | Фильтры возвращают неверный результат (только первый `status`, дубликаты по тегам) | Z3 | 4 | 3 | **12** | L2 pet | DEF-013, DEF-024, DEF-026 |
 | R-15 | Числовые границы: переполнение int32 в агрегатах, отрицательный `quantity` | Z1 | 3 | 4 | **12** | L2 store, L3 | DEF-014 |
-| R-16 | Media types: XML-тела невалидны, form → 500 на user-эндпоинтах | Z4, Z5 | 4 | 3 | **12** | L1 | DEF-012, DEF-017 |
-| R-17 | HTTP-семантика: 405 без `Allow` | Z4 | 5 | 2 | **10** | L1 | DEF-016 |
+| R-16 | Media types: XML-тела невалидны, form → 500 на user-эндпоинтах | Z4, Z5 | 4 | 3 | **12** | L1 | DEF-012, DEF-018 |
+| R-17 | HTTP-семантика: 405 без `Allow` | Z4 | 5 | 2 | **10** | L1 | DEF-017 |
 | R-18 | Нет ограничений на размер запроса (5 МБ принято) | Z5 | 3 | 3 | **9** | L2 robustness, load | наблюдение §6 |
 | R-19 | Инъекции: XXE заблокирован, SQLi-строки не интерпретируются, XSS-строки хранятся как данные (JSON) | Z3, Z5 | 2 | 4 | **8** | security | — |
-| R-20 | Заказы без `id` сталкиваются в `id = 0` и перезаписывают друг друга | Z1 | 3 | 3 | **9** | L2 store | DEF-026 |
-| R-21 | Заголовки ответа `login` не соответствуют объявленному формату (`X-Expires-After`) | Z2 | 5 | 2 | **10** | L1, L2 user | DEF-024 |
-| R-22 | `uploadImage` возвращает не `ApiResponse`, а `Pet` с путём к temp-файлу | Z3 | 5 | 2 | **10** | L1, L2 pet | DEF-021 |
-| R-23 | Форма заказа игнорирует `shipDate` | Z1 | 3 | 2 | **6** | L2 store | DEF-027 |
-| R-24 | `findByStatus` без параметра не использует `default: available` | Z3 | 3 | 2 | **6** | L2 pet | DEF-025 |
+| R-20 | Заказы без `id` сталкиваются в `id = 0` и перезаписывают друг друга | Z1 | 3 | 3 | **9** | L2 store | DEF-027 |
+| R-21 | Заголовки ответа `login` не соответствуют объявленному формату (`X-Expires-After`) | Z2 | 5 | 2 | **10** | L1, L2 user | DEF-025 |
+| R-22 | `uploadImage` возвращает не `ApiResponse`, а `Pet` с путём к temp-файлу | Z3 | 5 | 2 | **10** | L1, L2 pet | DEF-022 |
+| R-23 | Форма заказа игнорирует `shipDate` | Z1 | 3 | 2 | **6** | L2 store | DEF-028 |
+| R-24 | `findByStatus` без параметра не использует `default: available` | Z3 | 3 | 2 | **6** | L2 pet | DEF-026 |
 
 ## 5. Зафиксированные трактовки (контракт неполон или противоречив)
 
@@ -129,13 +129,13 @@ quadrantChart
 
 | # | Вопрос | Трактовка | Основание |
 |---|--------|-----------|-----------|
-| I-1 | Что считает `GET /store/inventory`? | **Σ `quantity` заказов по `status`**; на свежем контейнере `placed:100, approved:50, delivered:50` (quantities сид-заказов). Проверяем дельтами: заказ `quantity=3, status=placed` → `placed` +3 | Проверено экспериментально; «pet inventories» в описании — ошибка контракта ([DEF-030](defects/DEF-030-contract-inventory-semantics.md)) |
+| I-1 | Что считает `GET /store/inventory`? | **Σ `quantity` заказов по `status`**; на свежем контейнере `placed:100, approved:50, delivered:50` (quantities сид-заказов). Проверяем дельтами: заказ `quantity=3, status=placed` → `placed` +3 | Проверено экспериментально; «pet inventories» в описании — ошибка контракта ([DEF-031](defects/DEF-031-contract-inventory-semantics.md)) |
 | I-2 | `PUT /user/{username}` с другим `username` в теле | Переименование: старое имя → 404, новое → 200 | Наблюдаемое поведение непротиворечиво; контракт не определяет |
 | I-3 | `GET /pet/findByTags` без `tags` | 400 — принято (у параметра нет `default`) | Контракт |
 | I-4 | `Accept` с неприемлемым типом (`text/html`, `application/x-unknown`) | 200 `application/json` — наблюдение, не дефект (распространённая мягкая стратегия) | RFC 9110 §12.5.1 допускает, но не требует 406 |
 | I-5 | Неизвестные поля тела, числа вместо строк в `photoUrls`/`name` | Игнорируются / приводятся к строке — наблюдение, не дефект | Контракт не задаёт `additionalProperties: false` |
-| I-6 | `DELETE` успешен | 200 с пустым телом (order, user) или текстом `Pet deleted` (pet) | Контракт не объявляет успех ([DEF-031](defects/DEF-031-contract-missing-success-and-error-responses.md)) |
-| I-7 | Массив в `findByStatus`/`findByTags` | Повторённые параметры (`explode: true`): `status=a&status=b`; запятая — не разделитель | Сериализация по контракту; описание «comma separated» противоречит — [DEF-029](defects/DEF-029-contract-multi-value-serialization-contradiction.md) |
+| I-6 | `DELETE` успешен | 200 с пустым телом (order, user) или текстом `Pet deleted` (pet) | Контракт не объявляет успех ([DEF-032](defects/DEF-032-contract-missing-success-and-error-responses.md)) |
+| I-7 | Массив в `findByStatus`/`findByTags` | Повторённые параметры (`explode: true`): `status=a&status=b`; запятая — не разделитель | Сериализация по контракту; описание «comma separated» противоречит — [DEF-030](defects/DEF-030-contract-multi-value-serialization-contradiction.md) |
 | I-8 | Seed-данные | Тесты их не читают и не меняют (кроме `destructive_to_seed` в изоляции); форма seed зафиксирована в [01, §1](01-test-strategy.md) | ADR-003 |
 
 ## 6. Наблюдения вне статуса дефекта
@@ -149,7 +149,7 @@ quadrantChart
 | Нет ограничений на размер тела/длину строк (имя 100 КБ, тело 5 МБ приняты) | Риск resource exhaustion (R-18); нужен лимит на уровне Jetty/прокси |
 | 414 и прочие ошибки контейнера отдаются HTML-страницей Jetty, а не JSON | Неединообразная форма ошибок; minor hardening |
 | HTTP/1.1, без сжатия ответов | Производительность/совместимость — вне скоупа |
-| `TRACE` отключён (403), `HEAD` работает, `OPTIONS` отдаёт WADL с версией Jersey | TRACE ✓; WADL — часть DEF-018 |
+| `TRACE` отключён (403), `HEAD` работает, `OPTIONS` отдаёт WADL с версией Jersey | TRACE ✓; WADL — часть DEF-019 |
 | `JSON` `shipDate` парсится мягко (дата без времени, epoch, без таймзоны) | Не дефект; xml/json тело дают одинаковую нормализацию в UTC |
 | `GET /pet/+1`, `/pet/0001` → питомец 1 | Мягкий парсинг `Long`; не дефект |
 

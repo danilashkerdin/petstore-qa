@@ -77,13 +77,13 @@ Severity в Allure: P0→`blocker`, P1→`critical`, P2→`normal`, P3→`minor`
 | `pet/test_add_pet.py` | ADD-001…: JSON/XML/form, вложенные category/tags, unicode, int64 max, `null` status, unknown fields, повторный add того же id, `photoUrls` не массив, без `id` (xfail DEF-008), без `name` (изолир.) | Эквивалентность, границы, state transition |
 | `pet/test_update_pet.py` | UPD-001…: обновление JSON/XML, 404, malformed, без `id` (xfail DEF-008), int64 max, тело == сохранённое | Эквивалентность, границы |
 | `pet/test_get_pet.py` | GET-001…: 200, 404, не-целое, int64 overflow, отрицательный/0, float, после delete, ведущие нули | Границы (0, −1, max, max+1), |
-| `pet/test_find_by_status.py` | FBS-001…: один статус, несколько (xfail DEF-013), невалидный, без параметра (xfail DEF-025), регистр, пробел, пусто, валид+невалид (xfail DEF-013), без чужих статусов | Эквивалентность, комбинаторика |
-| `pet/test_find_by_tags.py` | FBT-001…: один тег, неизвестный, несколько (xfail DEF-023), без параметра, регистр, питомец с несколькими тегами, запятая | Эквивалентность |
-| `pet/test_update_with_form.py` | FRM-001…: name+status, только name (xfail DEF-010), только status (xfail DEF-022), без параметров, 404, прочие поля сохраняются | Попарное комбинирование параметров |
-| `pet/test_upload_image.py` | UPL-001…: 200, схема ApiResponse (xfail DEF-021), 404, 415, без тела (xfail DEF-012), `additionalMetadata` | Эквивалентность |
+| `pet/test_find_by_status.py` | FBS-001…: один статус, несколько (xfail DEF-013), невалидный, без параметра (xfail DEF-026), регистр, пробел, пусто, валид+невалид (xfail DEF-013), без чужих статусов | Эквивалентность, комбинаторика |
+| `pet/test_find_by_tags.py` | FBT-001…: один тег, неизвестный, несколько (xfail DEF-024), без параметра, регистр, питомец с несколькими тегами, запятая | Эквивалентность |
+| `pet/test_update_with_form.py` | FRM-001…: name+status, только name (xfail DEF-010), только status (xfail DEF-023), без параметров, 404, прочие поля сохраняются | Попарное комбинирование параметров |
+| `pet/test_upload_image.py` | UPL-001…: 200, схема ApiResponse (xfail DEF-022), 404, 415, без тела (xfail DEF-012), `additionalMetadata` | Эквивалентность |
 | `pet/test_delete_pet.py` | DEL-001…: 2xx → 404, несуществующий (xfail DEF-011), не-целое, с `api_key` | State transition |
 | `store/test_inventory.py` | INV-001…: форма map, ключи, дельта +N при place, дельта −N при delete (I-1) | Переходы состояний, ожидаемое значение |
-| `store/test_place_order.py` | PLC-001…: JSON/XML/form, shipDate round-trip, int32 max / overflow, отрицательный (xfail DEF-014), без id, два без id (xfail DEF-026), без тела (xfail DEF-012), form без `complete` (xfail DEF-012), form `shipDate` (xfail DEF-027), `complete` default | Границы int32, эквивалентность |
+| `store/test_place_order.py` | PLC-001…: JSON/XML/form, shipDate round-trip, int32 max / overflow, отрицательный (xfail DEF-014), без id, два без id (xfail DEF-027), без тела (xfail DEF-012), form без `complete` (xfail DEF-012), form `shipDate` (xfail DEF-028), `complete` default | Границы int32, эквивалентность |
 | `store/test_get_order.py` | OGET-001…: 200, 404, не-целое, int64 max, отрицательный/0, после delete | Границы |
 | `store/test_delete_order.py` | ODEL-001…: 2xx → 404, несуществующий (xfail DEF-011), не-целое | State transition |
 | `user/test_create_user.py` | CRT-001…: JSON/XML, спецсимволы в username (unicode, пробел, `/`), 300 символов, без id, malformed, пароль в ответе (xfail DEF-015), без тела (xfail DEF-012), form (xfail DEF-012) | Эквивалентность, границы |
@@ -114,8 +114,8 @@ Severity в Allure: P0→`blocker`, P1→`critical`, P2→`normal`, P3→`minor`
 | `test_authorization.py` | AUTHZ-001…007: pet/store/user без кредов, с мусорным `api_key`/Bearer → 401/403 | L2 | DEF-003 (все xfail) |
 | `test_authentication.py` | AUTHN-001 SQLi в login; AUTHN-002 login удалённого пользователя → 400 | L2 | DEF-002 (xfail) |
 | `test_injection.py` | INJ-001 XXE; INJ-002 SQLi в path; INJ-004 stored XSS → JSON; INJ-005 path traversal; INJ-006 NoSQL-оператор | L2 | — (все проходят) |
-| `test_information_disclosure.py` | DISC-001 `Server`; DISC-002 WADL/`OPTIONS`; DISC-003 Java-классы в сообщениях | L1/L2 | DEF-018 (xfail) |
-| `test_headers_cors.py` | HDR-001 nosniff; HDR-002 XFO/CSP на UI; HDR-003 CORS `*` + credential-заголовки | L1 | DEF-019, DEF-020 (xfail) |
+| `test_information_disclosure.py` | DISC-001 `Server`; DISC-002 WADL/`OPTIONS`; DISC-003 Java-классы в сообщениях | L1/L2 | DEF-019 (xfail) |
+| `test_headers_cors.py` | HDR-001 nosniff; HDR-002 XFO/CSP на UI; HDR-003 CORS `*` + credential-заголовки | L1 | DEF-020, DEF-021 (xfail) |
 | `test_robustness.py` | ROB-001 malformed JSON на каждой пишущей операции; ROB-002 JSON с чужим Content-Type; ROB-003 `null`-тело; ROB-004 массив 1000 элементов; ROB-005 8 КБ path/query | L2 | DEF-012 (xfail для `null` на user/order) |
 
 ### 3.6 Isolated — `tests/isolated/` (`@poison` / `@destructive_to_seed`, отдельный контейнер)
@@ -172,7 +172,7 @@ Severity в Allure: P0→`blocker`, P1→`critical`, P2→`normal`, P3→`minor`
 | R-08 id coercion | Isolated | SED-001/002 |
 | R-09 DELETE semantics | L2 | DEL-002, ODEL-002, UDEL-002 |
 | R-10 contract drift | L1 | CON-003 |
-| R-11 contract defects | L1 | CON (response schema), DEF-028…033 |
+| R-11 contract defects | L1 | CON (response schema), DEF-029…033 |
 | R-12 disclosure | Security | DISC-001…003, UGET-004, UPL-002 |
 | R-13 CORS / headers | Security | HDR-001…003 |
 | R-14 wrong search results | L2 | FBS-002/008, FBT-003, FBS-004 |

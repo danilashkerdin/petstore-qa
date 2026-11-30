@@ -20,7 +20,7 @@
 
 | Факт | Значение для качества |
 |------|----------------------|
-| Java: Jetty 9.4.9 (2018), Jersey 2.26 (2017), swagger-inflector; `Server: Jetty(9.4.9.v20180320)` в каждом ответе | Раскрытие версий ([DEF-018](defects/DEF-018-version-and-internals-disclosure.md)) |
+| Java: Jetty 9.4.9 (2018), Jersey 2.26 (2017), swagger-inflector; `Server: Jetty(9.4.9.v20180320)` в каждом ответе | Раскрытие версий ([DEF-019](defects/DEF-019-version-and-internals-disclosure.md)) |
 | Хранилище **in-memory**, общее для всех клиентов; сброс только перезапуском контейнера | Тесты влияют друг на друга → изоляция данных обязательна ([ADR-003](adr/ADR-003-test-data-isolation.md)) |
 | Seed: питомцы id 1–10 (7 available, 2 pending, 1 sold; теги `tag1`–`tag4`), заказы id 1–3 (placed / approved / delivered), пользователи отсутствуют | На seed нельзя опираться и его нельзя менять вне изолированного прогона |
 | `GET /store/inventory` = **Σ `quantity` заказов по `status`** (на старте `placed:100, approved:50, delivered:50` — это quantities сид-заказов) | Контракт говорит «pet inventories» — зафиксированная трактовка в [03, §5](03-risk-assessment.md) |
@@ -132,7 +132,7 @@ Staging/production в задании нет: все выводы привяза�
 | `blocker` | Подсистема недоступна всем клиентам, восстановление только перезапуском | [DEF-001](defects/DEF-001-user-store-poison.md) |
 | `critical` | Нарушена ключевая функция или безопасность; либо отказ с обходным путём | [DEF-002](defects/DEF-002-login-no-credential-check.md) |
 | `major` | Существенное несоответствие контракту / потеря данных / 5xx на валидном входе | [DEF-005](defects/DEF-005-pet-required-fields-not-validated.md) |
-| `minor` | Hardening, несоответствие RFC в мелочах, дефект контракта | [DEF-016](defects/DEF-016-405-without-allow-header.md) |
+| `minor` | Hardening, несоответствие RFC в мелочах, дефект контракта | [DEF-017](defects/DEF-017-405-without-allow-header.md) |
 
 **Priority** — срочность: `P0` немедленно (доступность, безопасность) → `P1` до релиза → `P2` запланировать →
 `P3` backlog (полировка контракта).

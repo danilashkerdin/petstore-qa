@@ -26,7 +26,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v7
         with:
           enable-cache: true
           cache-dependency-glob: uv.lock
@@ -68,7 +68,7 @@ jobs:
       PETSTORE_REQUIRE_API_COVERAGE: "1"
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v7
         with:
           enable-cache: true
           cache-dependency-glob: uv.lock
@@ -110,7 +110,7 @@ jobs:
           --health-retries 60
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v7
         with:
           enable-cache: true
           cache-dependency-glob: uv.lock
@@ -200,6 +200,7 @@ jobs:
         with:
           pattern: "*-results"
           path: downloaded
+        continue-on-error: true
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -210,7 +211,7 @@ jobs:
           echo "$RUNNER_TEMP/allure-${ALLURE_VERSION}/bin" >> "$GITHUB_PATH"
       - name: Merge results + history
         run: |
-          mkdir -p alluredir
+          mkdir -p alluredir downloaded
           find downloaded -type d -name 'allure-results*' -exec sh -c 'cp -r "$1"/* alluredir/ 2>/dev/null || true' _ {} \;
           cp -r history/history alluredir/history 2>/dev/null || echo "no previous history"
           ls alluredir | wc -l

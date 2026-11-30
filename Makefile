@@ -12,7 +12,7 @@ PYTEST := $(UV) run --frozen pytest
 # Everything that is allowed to touch a shared container: no poison, no seed destruction, not nightly-only.
 GATE_MARKERS := not poison and not destructive_to_seed and not nightly_only
 
-.PHONY: help install up down restart status lint typecheck fmt test smoke contract functional integration security isolated nightly fuzz load report docs docs-check defects-sync ci-local clean
+.PHONY: help install up down restart status lint typecheck fmt test coverage smoke contract functional integration security isolated nightly fuzz load report docs docs-check defects-sync ci-local clean
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
@@ -37,20 +37,23 @@ status: ## Show service health and contract fingerprint
 	@echo "frozen contract sha256: $$(shasum -a 256 contract/openapi.json | cut -c1-64)"
 
 # ---------------------------------------------------------------- static checks
-lint: ## ruff (style + lint)
-	$(UV) run --frozen ruff check src tests scripts fuzz load
-	$(UV) run --frozen ruff format --check src tests scripts fuzz load
+lint: ## ruff (lint + format check)
+	$(UV) run --frozen ruff check .
+	$(UV) run --frozen ruff format --check .
 
 typecheck: ## mypy strict
 	$(UV) run --frozen mypy
 
 fmt: ## Auto-format and fix
-	$(UV) run --frozen ruff check --fix src tests scripts fuzz load
-	$(UV) run --frozen ruff format src tests scripts fuzz load
+	$(UV) run --frozen ruff check --fix .
+	$(UV) run --frozen ruff format .
 
 # ---------------------------------------------------------------- test levels (pyramid)
-test: ## Full PR gate: all levels except poison/destructive/nightly
+test: ## PR gate: all levels except poison/destructive/nightly (API coverage summary at the end)
 	$(PYTEST) -m "$(GATE_MARKERS)"
+
+coverage: ## Same as `test` but fail when any contract operation was not exercised (CI mode)
+	PETSTORE_REQUIRE_API_COVERAGE=1 $(PYTEST) -m "$(GATE_MARKERS)"
 
 smoke: ## L0 — critical path (< 60 s)
 	$(PYTEST) tests/l0_smoke

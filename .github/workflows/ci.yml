@@ -1,0 +1,239 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# one pipeline per branch/PR; a new push cancels the previous run
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  PETSTORE_BASE_URL: http://localhost:8080
+  PETSTORE_IMAGE: swaggerapi/petstore3@sha256:7013040e865d642be5ddafd113116710acdb16addb0c4c59d29f0a6d68d2aa93
+  ALLURE_VERSION: 2.46.2
+
+jobs:
+  # ------------------------------------------------------------------ static checks
+  static:
+    name: static (ruff, mypy, docs-check, contract pin)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - name: Install
+        run: uv sync --frozen --all-groups
+      - name: ruff
+        run: |
+          uv run --frozen ruff check .
+          uv run --frozen ruff format --check .
+      - name: mypy (strict)
+        run: uv run --frozen mypy
+      - name: Generated docs are up to date
+        run: uv run --frozen python scripts/generate_docs.py --check
+      - name: Contract fingerprint matches the pin
+        run: |
+          uv run --frozen python - <<'PY'
+          from petstore_qa import contract
+          actual = contract.sha256_hex(contract.spec_bytes())
+          assert actual == contract.EXPECTED_SHA256, f"contract sha256 {actual} != pinned {contract.EXPECTED_SHA256}"
+          assert not contract.validate_spec(contract.load_spec()), "frozen contract is not a valid OpenAPI 3.0 document"
+          print("contract sha256", actual)
+          PY
+
+  # ------------------------------------------------------------------ PR gate on a real container
+  api-tests:
+    name: api-tests (L0–L3 + security, API coverage 100 %)
+    runs-on: ubuntu-latest
+    services:
+      petstore:
+        image: swaggerapi/petstore3@sha256:7013040e865d642be5ddafd113116710acdb16addb0c4c59d29f0a6d68d2aa93
+        ports:
+          - 8080:8080
+        options: >-
+          --health-cmd "wget -qO- http://localhost:8080/api/v3/pet/1 >/dev/null || exit 1"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 60
+    env:
+      PETSTORE_REQUIRE_API_COVERAGE: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - name: Install
+        run: uv sync --frozen --all-groups
+      - name: Service is up and serves the pinned contract
+        run: |
+          curl -sf "$PETSTORE_BASE_URL/api/v3/pet/1" >/dev/null
+          echo "served sha256: $(curl -s "$PETSTORE_BASE_URL/api/v3/openapi.json" | sha256sum | cut -c1-64)"
+      - name: pytest
+        run: |
+          uv run --frozen pytest \
+            -m "not poison and not destructive_to_seed and not nightly_only" \
+            --junitxml=reports/junit-gate.xml
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: gate-results
+          path: |
+            allure-results/
+            reports/
+          retention-days: 30
+          if-no-files-found: warn
+
+  # ------------------------------------------------------------------ poison / destructive on a throw-away container
+  isolated-tests:
+    name: isolated-tests (poison & destructive, fresh container)
+    runs-on: ubuntu-latest
+    services:
+      petstore:
+        image: swaggerapi/petstore3@sha256:7013040e865d642be5ddafd113116710acdb16addb0c4c59d29f0a6d68d2aa93
+        ports:
+          - 8080:8080
+        options: >-
+          --health-cmd "wget -qO- http://localhost:8080/api/v3/pet/1 >/dev/null || exit 1"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - name: Install
+        run: uv sync --frozen --all-groups
+      - name: Collect isolated tests (skip when there are none yet)
+        id: collect
+        run: |
+          count=$(uv run --frozen pytest -m "poison or destructive_to_seed" --collect-only -q -o addopts= -p no:allure_pytest 2>/dev/null | grep -c '::' || true)
+          echo "count=$count" >> "$GITHUB_OUTPUT"
+          echo "isolated tests: $count"
+      - name: pytest
+        if: steps.collect.outputs.count != '0'
+        run: |
+          uv run --frozen pytest -m "poison or destructive_to_seed" \
+            --alluredir=allure-results-isolated --clean-alluredir \
+            --junitxml=reports/junit-isolated.xml
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: isolated-results
+          path: |
+            allure-results-isolated/
+            reports/
+          retention-days: 30
+          if-no-files-found: warn
+
+  # ------------------------------------------------------------------ semantic contract diff for PRs
+  contract-diff:
+    name: contract-diff (oasdiff, breaking changes)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Is the contract snapshot changed?
+        id: changed
+        run: |
+          base="$(git merge-base origin/"${{ github.base_ref }}" HEAD)"
+          git show "$base:contract/openapi.json" > /tmp/base.json
+          if cmp -s /tmp/base.json contract/openapi.json; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"; echo "contract/openapi.json unchanged"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: oasdiff breaking (base ← head)
+        if: steps.changed.outputs.changed == 'true'
+        run: |
+          cp contract/openapi.json /tmp/head.json
+          set +e
+          docker run --rm -v /tmp:/specs tufin/oasdiff:v1.41.0 breaking /specs/base.json /specs/head.json | tee /tmp/oasdiff.txt
+          code=${PIPESTATUS[0]}
+          set -e
+          cat /tmp/oasdiff.txt >> "$GITHUB_STEP_SUMMARY"
+          if [ "$code" -eq 0 ]; then
+            echo "✅ no breaking changes" >> "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
+          base_version=$(python3 -c "import json;print(json.load(open('/tmp/base.json'))['info']['version'])")
+          head_version=$(python3 -c "import json;print(json.load(open('/tmp/head.json'))['info']['version'])")
+          if [ "$base_version" != "$head_version" ]; then
+            echo "⚠ breaking changes, but info.version bumped ($base_version → $head_version) — allowed" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          echo "❌ breaking changes without an info.version bump ($head_version) — bump the version or make the change non-breaking" >> "$GITHUB_STEP_SUMMARY"
+          exit 1
+
+  # ------------------------------------------------------------------ Allure report with history → GitHub Pages
+  allure-report:
+    name: Allure report → GitHub Pages
+    needs: [api-tests, isolated-tests]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Previous Allure history (gh-pages)
+        run: |
+          git fetch origin gh-pages:gh-pages --depth=1 || echo "no gh-pages yet"
+          git worktree add history gh-pages || true
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: "*-results"
+          path: downloaded
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Install Allure
+        run: |
+          curl -fsSL "https://github.com/allure-framework/allure2/releases/download/${ALLURE_VERSION}/allure-${ALLURE_VERSION}.tgz" | tar -xz -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/allure-${ALLURE_VERSION}/bin" >> "$GITHUB_PATH"
+      - name: Merge results + history
+        run: |
+          mkdir -p alluredir
+          find downloaded -type d -name 'allure-results*' -exec sh -c 'cp -r "$1"/* alluredir/ 2>/dev/null || true' _ {} \;
+          cp -r history/history alluredir/history 2>/dev/null || echo "no previous history"
+          ls alluredir | wc -l
+      - name: Generate
+        run: allure generate alluredir -o allure-report --clean
+      - name: Job summary (junit + API coverage)
+        run: |
+          {
+            python3 scripts/ci_summary.py downloaded/*/reports/junit-*.xml
+            for f in downloaded/*/reports/api-coverage.md; do [ -f "$f" ] && cat "$f"; done
+            echo
+            echo "📊 Full report: https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/runs/${GITHUB_RUN_NUMBER}/"
+          } >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Assemble publish dir (latest + history + immutable run copy)
+        run: |
+          rm -rf publish && mkdir -p publish/runs
+          cp -r allure-report/. publish/
+          cp -r allure-report/history publish/history
+          cp -r allure-report "publish/runs/${GITHUB_RUN_NUMBER}"
+      - name: Publish to gh-pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./publish
+          keep_files: true
+          commit_message: "allure: run ${{ github.run_number }} (${{ github.sha }})"

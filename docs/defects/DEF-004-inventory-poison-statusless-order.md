@@ -4,7 +4,7 @@ title: "An order without status makes GET /store/inventory return 500 for everyo
 severity: critical
 priority: P0
 type: implementation
-status: open
+status: accepted-risk
 zone: Z1
 requirements: [RQ-INV-GET, RQ-ORD-PLC, RQ-STATE-INT]
 found_by: [TC-PSN-006]
@@ -13,7 +13,7 @@ issue: 10
 
 # DEF-004 · An order without status makes GET /store/inventory return 500 for everyone
 
-**Severity:** `critical` · **Priority:** `P0` · **Type:** `implementation` · **Zone:** `Z1` · **Status:** `open`
+**Severity:** `critical` · **Priority:** `P0` · **Type:** `implementation` · **Zone:** `Z1` · **Status:** `accepted-risk`
 
 ## Шаги воспроизведения
 1. `POST /api/v3/store/order` с телом `{"petId":1,"quantity":1}` (без `status`; поле опционально по контракту).
@@ -30,3 +30,11 @@ issue: 10
 
 ## Рекомендация
 Либо требовать `status` (400 при отсутствии), либо обрабатывать `null`-ключ при агрегации `Σ quantity по status`.
+
+## Решение о риске
+**Принят** (2026-11-30) для релизного вердикта ([01, §10](../01-test-strategy.md)): сервис — стороннее
+демо-приложение, его код проекту не принадлежит. Дефект не исправлен: он воспроизводится автоматически
+(кейсы с `known` остаются expected-to-fail) и отслеживается в Issue #10.
+Обход — клиенты всегда передают `status`; восстановление — перезапуск контейнера.
+Решение снимается, когда в образе появится исправление: кейсы перестанут падать, «неожиданный проход»
+потребует снять `known`, карточка переводится в `fixed`/`closed`.

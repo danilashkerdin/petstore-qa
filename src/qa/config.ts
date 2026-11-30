@@ -3,7 +3,7 @@ import { randomInt } from 'node:crypto';
 /** The service under test is bound to this exact image; every report refers to it. */
 export const IMAGE_DIGEST = 'sha256:7013040e865d642be5ddafd113116710acdb16addb0c4c59d29f0a6d68d2aa93';
 export const IMAGE = `swaggerapi/petstore3@${IMAGE_DIGEST}`;
-export const GITHUB_REPO = 'danilashkerdin/petstore-qa';
+const GITHUB_REPO = 'danilashkerdin/petstore-qa';
 
 export interface Settings {
   baseUrl: string;
@@ -15,7 +15,7 @@ export interface Settings {
   githubRepo: string;
 }
 
-export function loadSettings(env: NodeJS.ProcessEnv = process.env): Settings {
+function loadSettings(env: NodeJS.ProcessEnv = process.env): Settings {
   return {
     baseUrl: env.PETSTORE_BASE_URL ?? 'http://localhost:8080',
     apiPrefix: '/api/v3',

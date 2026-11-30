@@ -111,8 +111,8 @@ defects-sync: ## Sync defect cards (docs/defects/*.md) with GitHub Issues (idemp
 mutation: ## Negative control: the suite must fail through a mutating proxy (8 mutations + control)
 	npm run -s mutation
 
-release-gate: ## Exit criteria (docs/01 §10) from the latest local artefacts; --strict → exit 1 on FAIL
-	npm run -s release-gate
+release-gate: ## Exit criteria (docs/01 §10) from the latest local artefacts (gate → mutation → this); --strict → exit 1 on FAIL
+	npm run -s release-gate $(if $(wildcard reports/load-summary.json),-- --load reports/load-summary.json)
 
 ci-local: lint typecheck docs-check coverage ## Full local CI: static checks + PR-gate tests
 	@echo "OK (commit $(COMMIT))"

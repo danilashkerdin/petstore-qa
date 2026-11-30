@@ -1,5 +1,5 @@
 /**
- * Mutation control: prove the suite *fails* when the service misbehaves (negative control).
+ * Mutation control (ADR-009): prove the suite *fails* when the service misbehaves.
  * A reverse proxy sits between the tests and the real service and applies one ``Mutation`` to every
  * successful API response. The suite must go red for every mutation and stay green for ``none``.
  */
@@ -10,6 +10,7 @@ import {
   type Server,
   type ServerResponse,
 } from 'node:http';
+import { operation } from './contract/spec.js';
 
 export interface Served {
   status: number;
@@ -24,17 +25,20 @@ export interface Mutation {
 }
 
 type Dict = Record<string, unknown>;
-/** header names are compared case-insensitively; the literal is assembled to survive any re-casing */
-const CT = ['content', 'type'].join('-');
+
+const CT = 'content-type';
+const JSON_TYPE = 'application/json';
+/** response headers the contract declares for `login`: read from the contract, not spelled here */
+const LOGIN_HEADERS = Object.keys(operation('get', '/user/login').response(200)?.headers ?? {});
+
+const sameName = (a: string, b: string): boolean => a.toLowerCase() === b.toLowerCase();
 const isDict = (v: unknown): v is Dict => typeof v === 'object' && v !== null && !Array.isArray(v);
-const contentType = (r: Served): string =>
-  Object.entries(r.headers).find(([k]) => k.toLowerCase() === CT)?.[1] ?? '';
-const isJson = (r: Served): boolean => contentType(r).split(';')[0]?.trim() === 'application/json';
+const media = (r: Served): string =>
+  (Object.entries(r.headers).find(([k]) => sameName(k, CT))?.[1] ?? '').split(';')[0]?.trim() ?? '';
+const isJson = (r: Served): boolean => media(r) === JSON_TYPE;
 const isSuccess = (r: Served): boolean => r.status >= 200 && r.status < 300;
 const dropHeader = (r: Served, name: string): void => {
-  r.headers = Object.fromEntries(
-    Object.entries(r.headers).filter(([k]) => k.toLowerCase() !== name.toLowerCase()),
-  );
+  r.headers = Object.fromEntries(Object.entries(r.headers).filter(([k]) => !sameName(k, name)));
 };
 const setHeader = (r: Served, name: string, value: string): void => {
   dropHeader(r, name);
@@ -54,13 +58,9 @@ function editObject(r: Served, edit: (o: Dict) => void): void {
 }
 
 const dropOneField = (o: Dict): void => {
-  for (const key of ['name', 'status', 'quantity', 'username', 'code', 'message']) {
-    if (key in o) {
-      delete o[key];
-      return;
-    }
-  }
-  delete o[Object.keys(o)[0]!];
+  const key =
+    ['name', 'status', 'quantity', 'username', 'code', 'message'].find((k) => k in o) ?? Object.keys(o)[0];
+  delete o[key!];
 };
 const wrongType = (o: Dict): void => {
   if ('id' in o) o.id = 'not-an-int';
@@ -70,64 +70,36 @@ const enumViolation = (o: Dict): void => {
   if ('status' in o) o.status = 'mutated';
   else if ('complete' in o) o.complete = 'yes';
 };
+const swapShape = (r: Served): void => {
+  const v: unknown = JSON.parse(r.body);
+  r.body = JSON.stringify(isDict(v) ? [v] : Array.isArray(v) ? (v[0] ?? {}) : {});
+};
+
+const mutation = (name: string, description: string, apply: Mutation['apply']): Mutation => ({
+  name,
+  description,
+  apply,
+});
 
 export const MUTATIONS: Mutation[] = [
-  {
-    name: 'drop-field',
-    description: 'a field disappears from the payload',
-    apply: (r) => editObject(r, dropOneField),
-  },
-  {
-    name: 'wrong-type',
-    description: 'a numeric field becomes a string',
-    apply: (r) => editObject(r, wrongType),
-  },
-  {
-    name: 'enum-violation',
-    description: 'status is set outside the enum',
-    apply: (r) => editObject(r, enumViolation),
-  },
-  {
-    name: 'payload-shape',
-    description: 'object ↔ array shape is swapped',
-    apply: (r) => {
-      const v: unknown = JSON.parse(r.body);
-      r.body = JSON.stringify(isDict(v) ? [v] : Array.isArray(v) ? (v[0] ?? {}) : {});
-    },
-  },
-  {
-    name: 'status-500',
-    description: 'successful responses become 500',
-    apply: (r) => void (r.status = isSuccess(r) ? 500 : r.status),
-  },
-  {
-    name: 'content-type-xml',
-    description: 'JSON served as application/xml',
-    apply: (r) => {
-      if (isJson(r)) setHeader(r, CT, 'application/xml');
-    },
-  },
-  {
-    name: 'plain-text',
-    description: 'plain text served as application/json',
-    apply: (r) => {
-      if (isJson(r)) r.body = 'ok';
-    },
-  },
-  {
-    name: 'drop-login-headers',
-    description: 'X-Rate-Limit / X-Expires-After disappear',
-    apply: (r) => {
-      dropHeader(r, ['X', 'Rate', 'Limit'].join('-'));
-      dropHeader(r, ['X', 'Expires', 'After'].join('-'));
-    },
-  },
+  mutation('drop-field', 'a field disappears from the payload', (r) => editObject(r, dropOneField)),
+  mutation('wrong-type', 'a numeric field becomes a string', (r) => editObject(r, wrongType)),
+  mutation('enum-violation', 'status set outside the enum', (r) => editObject(r, enumViolation)),
+  mutation('payload-shape', 'object ↔ array swapped', swapShape),
+  mutation('status-500', 'successes become 500', (r) => {
+    if (isSuccess(r)) r.status = 500;
+  }),
+  mutation('content-type-xml', 'JSON served as application/xml', (r) => {
+    if (isJson(r)) setHeader(r, CT, 'application/xml');
+  }),
+  mutation('plain-text', 'plain text served as JSON', (r) => {
+    if (isJson(r)) r.body = 'ok';
+  }),
+  mutation('drop-login-headers', 'login response headers dropped', (r) => {
+    for (const name of LOGIN_HEADERS) dropHeader(r, name);
+  }),
 ];
-export const CONTROL: Mutation = {
-  name: 'none',
-  description: 'control: proxy is transparent',
-  apply: () => undefined,
-};
+export const CONTROL: Mutation = mutation('none', 'control: proxy is transparent', () => undefined);
 
 const HOP_BY_HOP = new Set([
   'host',
@@ -204,7 +176,7 @@ export async function mutationProxy(
     const body = Buffer.concat(chunks);
     const headers: Record<string, string> = {};
     for (const [k, v] of Object.entries(req.headers))
-      if (k.toLowerCase() !== 'host' && k.toLowerCase() !== 'connection' && v !== undefined)
+      if (k !== 'host' && k !== 'connection' && v !== undefined)
         headers[k] = Array.isArray(v) ? v.join(', ') : v;
     try {
       // node:http (not fetch): fetch rejects TRACE, and we must forward every verb verbatim
@@ -221,7 +193,7 @@ export async function mutationProxy(
       res.writeHead(served.status, { ...out, 'content-length': String(Buffer.byteLength(served.body)) });
       res.end(served.body);
     } catch (error) {
-      res.writeHead(502, { 'Content-Type': 'text/plain' });
+      res.writeHead(502, { [CT]: 'text/plain' });
       res.end(String(error));
     }
   }

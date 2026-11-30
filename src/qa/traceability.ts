@@ -27,7 +27,7 @@ export const OPERATION_REQUIREMENTS: Record<string, string> = {
 const ZONE_BY_TAG = { pet: 'Z3', store: 'Z1', user: 'Z2' } as const;
 
 /** id → [title, zone, source] — quality attributes from docs/03 §3. */
-export const QUALITY_REQUIREMENTS: Record<string, [string, string, string]> = {
+const QUALITY_REQUIREMENTS: Record<string, [string, string, string]> = {
   'RQ-SPEC-VALID': ['Frozen contract is a valid OpenAPI 3.0 document', 'Z4', 'ADR-001'],
   'RQ-SPEC-DRIFT': ['Deployed contract equals the frozen snapshot byte-for-byte', 'Z4', 'ADR-001'],
   'RQ-HTTP-SEM': ['RFC 9110: 405 + Allow, 415, body matches Content-Type, XML well-formed', 'Z4', 'RFC 9110'],

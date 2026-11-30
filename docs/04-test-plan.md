@@ -11,11 +11,13 @@
 
 ```mermaid
 flowchart TB
-    L3["L3 Integration · 8<br/>сквозные бизнес-сценарии"]
-    L2["L2 Functional · ~180<br/>по операции: позитив · негатив · границы (+ security)"]
-    L1["L1 Contract · ~125<br/>19 операций × media types, запросы, HTTP-семантика"]
     L0["L0 Smoke · 10<br/>критический путь, каждый push"]
+    L1["L1 Contract · 125<br/>19 операций × media types, запросы, HTTP-семантика"]
+    L2["L2 Functional · 181<br/>по операции: позитив · негатив · границы (+ security)"]
+    L3["L3 Integration · 9<br/>сквозные сценарии, инвариант inventory"]
     L0 --> L1 --> L2 --> L3
+    L2 -.- I["Isolated · 20 кейсов из L2<br/>свой контейнер: @poison / @destructive"]
+    L3 -.- N["Nightly · 3 + нагрузка<br/>фаззинг · залпы конкурентности · k6"]
 ```
 
 Для black-box API нет юнит-тестов в классическом смысле. Основание пирамиды — дешёвые data-driven

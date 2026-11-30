@@ -1,16 +1,10 @@
 /**
- * OpenAPI-driven property-based fuzzing with fast-check (ADR-008).
- *
- * Request bodies and query parameters are generated from the contract schemas (positive generation),
- * with two controlled deviations that are known to be poorly validated by real services: optional
- * fields are sometimes omitted and enum values are sometimes replaced by a value outside the enum.
- * Every response is checked against the oracle. After every write the fuzzer also reads back a
- * record of the same area it owns (seed pet, inventory, seed user): a write that makes that read fail
- * or return an invalid record is reported as ``ST901`` against the write itself, and the 500s that
- * follow such a crash are not reported again (they are consequences, not findings).
- *
- * Findings are normalised to ``(check, METHOD path)`` and diffed against ``fuzz/baseline.json``
- * by ``scripts/fuzz.ts``. Run on a throw-away container: the requests mutate state.
+ * Contract-driven property-based fuzzing (ADR-008). Bodies and query parameters come from the contract
+ * schemas, with two deliberate deviations: an omitted optional field and an enum value from outside the
+ * enum. Every answer is checked against the oracle; after each write the owned record of the same area is
+ * read back — a write that breaks that read is reported as ``ST901`` itself, and the 500s that follow are
+ * not reported again. Findings ``(check, METHOD path)`` are diffed against ``fuzz/baseline.json``.
+ * Run on a throw-away container: the requests mutate state.
  */
 import * as fc from 'fast-check';
 import {
@@ -74,7 +68,7 @@ const ENUM_VALID_WEIGHT = 3;
 const ENUM_VIOLATION_WEIGHT = 1;
 
 /** JSON Schema → fast-check arbitrary. ``document`` resolves ``$ref`` without re-reading the contract. */
-export function arbitraryFromSchema(
+function arbitraryFromSchema(
   schema: JsonSchema | undefined,
   document: OpenApi,
   depth = 0,
@@ -158,7 +152,7 @@ const BODY = '$body';
 const paramKey = (name: string): string => `$param:${name}`;
 
 /** Body (as ``$body``) and query parameters (as ``$param:<name>``) of an operation, generated together. */
-export function operationArbitrary(op: Operation, document: OpenApi): fc.Arbitrary<Record<string, unknown>> {
+function operationArbitrary(op: Operation, document: OpenApi): fc.Arbitrary<Record<string, unknown>> {
   const parts: [string, fc.Arbitrary<unknown>][] = [];
   const bodySchema = op.requestBody?.content[requestMedia(op)]?.schema;
   if (op.requestBody) parts.push([BODY, arbitraryFromSchema(bodySchema, document)]);
@@ -328,7 +322,7 @@ async function readBack(
 const describe = (error: unknown): string => (error instanceof Error ? error.message : 'non-error thrown');
 
 /** Every operation (reads → writes → deletes) ``numRuns`` times with generated inputs. */
-export async function runFuzz(opts: FuzzOptions): Promise<FuzzRun> {
+async function runFuzz(opts: FuzzOptions): Promise<FuzzRun> {
   const document = spec();
   const base = settings.baseUrl.replace(/\/$/, '') + settings.apiPrefix;
   try {

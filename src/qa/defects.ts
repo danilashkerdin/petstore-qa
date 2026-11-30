@@ -5,8 +5,8 @@ import { REPO_ROOT } from './contract/spec.js';
 export const DEFECTS_DIR = `${REPO_ROOT}docs/defects`;
 export const SEVERITIES = ['blocker', 'critical', 'major', 'minor'] as const;
 export const PRIORITIES = ['P0', 'P1', 'P2', 'P3'] as const;
-export const TYPES = ['implementation', 'contract'] as const;
-export const STATUSES = ['open', 'in-progress', 'fixed', 'accepted-risk', 'rejected', 'closed'] as const;
+const TYPES = ['implementation', 'contract'] as const;
+const STATUSES = ['open', 'in-progress', 'fixed', 'accepted-risk', 'rejected', 'closed'] as const;
 
 export interface Defect {
   id: string;
@@ -26,7 +26,7 @@ export interface Defect {
 export type Severity = Defect['severity'];
 
 /** Parse one card (YAML front matter + markdown body); throws with a readable message when malformed. */
-export function parseCard(text: string, file: string): Defect {
+function parseCard(text: string, file: string): Defect {
   const parts = text.split(/^---$/m);
   if (parts.length < 3 || parts[0]?.trim())
     throw new Error(`${file}: expected YAML front matter between '---' markers`);

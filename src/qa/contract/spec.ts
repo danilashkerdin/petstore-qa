@@ -5,11 +5,11 @@ import openapiSchemas from '@apidevtools/openapi-schemas';
 import { fileURLToPath } from 'node:url';
 
 export const REPO_ROOT = fileURLToPath(new URL('../../../', import.meta.url));
-export const CONTRACT_PATH = process.env.PETSTORE_CONTRACT_PATH ?? `${REPO_ROOT}contract/openapi.json`;
+const CONTRACT_PATH = process.env.PETSTORE_CONTRACT_PATH ?? `${REPO_ROOT}contract/openapi.json`;
 /** sha256 of the frozen contract; bump it only together with an intentional snapshot update. */
 export const EXPECTED_SHA256 = 'db117c373efb193628a3260a0aadfa05a2947f1d64f142a575e228639af183dd';
 
-export const HTTP_METHODS = new Set(['get', 'put', 'post', 'delete', 'patch', 'head', 'options', 'trace']);
+const HTTP_METHODS = new Set(['get', 'put', 'post', 'delete', 'patch', 'head', 'options', 'trace']);
 
 export interface OpenApi {
   openapi: string;

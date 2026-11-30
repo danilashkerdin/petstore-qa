@@ -1,0 +1,21 @@
+→ GET http://localhost:8080/api/v3/pet/findByTags
+access-control-allow-headers: Content-Type, api_key, Authorization
+access-control-allow-methods: GET, POST, DELETE, PUT
+access-control-allow-origin: *
+access-control-expose-headers: Content-Disposition
+content-length: 28
+content-type: application/json
+date: Mon, 30 Nov 2026 18:58:35 GMT
+server: Jetty(9.4.9.v20180320)
+
+← 400 · 28 bytes
+access-control-allow-headers: Content-Type, api_key, Authorization
+access-control-allow-methods: GET, POST, DELETE, PUT
+access-control-allow-origin: *
+access-control-expose-headers: Content-Disposition
+content-length: 28
+content-type: application/json
+date: Mon, 30 Nov 2026 18:58:35 GMT
+server: Jetty(9.4.9.v20180320)
+
+No tags provided. Try again?

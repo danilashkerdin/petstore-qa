@@ -4,6 +4,7 @@
 [![Allure Report](https://img.shields.io/badge/Allure-report-brightgreen?logo=allure)](https://danilashkerdin.github.io/petstore-qa/)
 [![Nightly](https://github.com/danilashkerdin/petstore-qa/actions/workflows/nightly.yml/badge.svg)](https://github.com/danilashkerdin/petstore-qa/actions/workflows/nightly.yml)
 [![defects](https://img.shields.io/badge/defects-34%20(1%20blocker%20·%203%20critical)-B60205)](https://github.com/danilashkerdin/petstore-qa/issues?q=is%3Aissue+label%3Adefect)
+[![release gate](https://img.shields.io/endpoint?url=https://danilashkerdin.github.io/petstore-qa/release-gate.json)](https://github.com/danilashkerdin/petstore-qa/actions/workflows/ci.yml)
 
 > Объект: `swaggerapi/petstore3@sha256:7013040e…2aa93` · OpenAPI 3.0.2, API 1.0.17 ·
 > Оракул: [`contract/openapi.json`](contract/openapi.json) (sha256 `db117c37…183dd`)

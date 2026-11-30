@@ -1,0 +1,21 @@
+→ GET http://localhost:8080/api/v3/pet/findByStatus?status=sold
+access-control-allow-headers: Content-Type, api_key, Authorization
+access-control-allow-methods: GET, POST, DELETE, PUT
+access-control-allow-origin: *
+access-control-expose-headers: Content-Disposition
+content-length: 310
+content-type: application/json
+date: Mon, 30 Nov 2026 17:21:47 GMT
+server: Jetty(9.4.9.v20180320)
+
+← 200 · 310 bytes
+access-control-allow-headers: Content-Type, api_key, Authorization
+access-control-allow-methods: GET, POST, DELETE, PUT
+access-control-allow-origin: *
+access-control-expose-headers: Content-Disposition
+content-length: 310
+content-type: application/json
+date: Mon, 30 Nov 2026 17:21:47 GMT
+server: Jetty(9.4.9.v20180320)
+
+[{"id":5,"category":{"id":1,"name":"Dogs"},"name":"Dog 2","photoUrls":["url1","url2"],"tags":[{"id":1,"name":"tag2"},{"id":2,"name":"tag3"}],"status":"sold"},{"id":865498800699,"name":"flow-name","photoUrls":["https://example.com/doggie.jpg","/tmp/inflector9126506977975718467.tmp"],"tags":[],"status":"sold"}]

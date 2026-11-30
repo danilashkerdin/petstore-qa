@@ -1,0 +1,24 @@
+→ REQUEST
+POST http://localhost:8080/api/v3/user HTTP/1.1 · 265 bytes
+host: localhost:8080
+accept-encoding: gzip, deflate, br
+connection: keep-alive
+user-agent: python-httpx/0.29.0
+accept: application/json
+content-type: application/xml
+content-length: 265
+
+<User><id>329745490043</id><username>qa_u_32974549_42</username><firstName>QA</firstName><lastName>User</lastName><email>qa_u_32974549_42@example.com</email><password>correct-horse-battery-staple</password><phone>+1-555-0100</phone><userStatus>1</userStatus></User>
+
+← RESPONSE (42 ms)
+HTTP/HTTP/1.1 200 · 202 bytes
+date: Mon, 30 Nov 2026 11:02:08 GMT
+access-control-allow-origin: *
+access-control-allow-methods: GET, POST, DELETE, PUT
+access-control-allow-headers: Content-Type, api_key, Authorization
+access-control-expose-headers: Content-Disposition
+content-type: application/json
+content-length: 202
+server: Jetty(9.4.9.v20180320)
+
+{"id":329745490043,"username":"qa_u_32974549_42","firstName":"QA","lastName":"User","email":"qa_u_32974549_42@example.com","password":"correct-horse-battery-staple","phone":"+1-555-0100","userStatus":1}

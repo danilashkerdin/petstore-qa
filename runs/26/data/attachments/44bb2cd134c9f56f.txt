@@ -1,0 +1,24 @@
+→ REQUEST
+POST http://localhost:8080/api/v3/user/createWithList HTTP/1.1 · 655 bytes
+host: localhost:8080
+accept-encoding: gzip, deflate, br
+connection: keep-alive
+user-agent: python-httpx/0.29.0
+accept: application/json
+content-type: application/json
+content-length: 655
+
+[{"id": 329745490010, "username": "qa_u_32974549_9", "firstName": "QA", "lastName": "User", "email": "qa_u_32974549_9@example.com", "password": "correct-horse-battery-staple", "phone": "+1-555-0100", "userStatus": 1}, {"id": 329745490012, "username": "qa_u_32974549_11", "firstName": "QA", "lastName": "User", "email": "qa_u_32974549_11@example.com", "password": "correct-horse-battery-staple", "phone": "+1-555-0100", "userStatus": 1}, {"id": 329745490014, "username": "qa_u_32974549_13", "firstName": "QA", "lastName": "User", "email": "qa_u_32974549_13@example.com", "password": "correct-horse-battery-staple", "phone": "+1-555-0100", "userStatus": 1}]
+
+← RESPONSE (9 ms)
+HTTP/HTTP/1.1 200 · 608 bytes
+date: Mon, 30 Nov 2026 11:02:08 GMT
+access-control-allow-origin: *
+access-control-allow-methods: GET, POST, DELETE, PUT
+access-control-allow-headers: Content-Type, api_key, Authorization
+access-control-expose-headers: Content-Disposition
+content-type: application/json
+content-length: 608
+server: Jetty(9.4.9.v20180320)
+
+[{"id":329745490010,"username":"qa_u_32974549_9","firstName":"QA","lastName":"User","email":"qa_u_32974549_9@example.com","password":"correct-horse-battery-staple","phone":"+1-555-0100","userStatus":1},{"id":329745490012,"username":"qa_u_32974549_11","firstName":"QA","lastName":"User","email":"qa_u_32974549_11@example.com","password":"correct-horse-battery-staple","phone":"+1-555-0100","userStatus":1},{"id":329745490014,"username":"qa_u_32974549_13","firstName":"QA","lastName":"User","email":"qa_u_32974549_13@example.com","password":"correct-horse-battery-staple","phone":"+1-555-0100","userStatus":1}]

@@ -172,7 +172,7 @@ Severity в Allure: P0→`blocker`, P1→`critical`, P2→`normal`, P3→`minor`
 | R-08 id coercion | Isolated | SED-001/002 |
 | R-09 DELETE semantics | L2 | DEL-002, ODEL-002, UDEL-002 |
 | R-10 contract drift | L1 | CON-003 |
-| R-11 contract defects | L1 | CON (response schema), DEF-029…033 |
+| R-11 contract defects | L1 | CON (response schema), DEF-029…034 |
 | R-12 disclosure | Security | DISC-001…003, UGET-004, UPL-002 |
 | R-13 CORS / headers | Security | HDR-001…003 |
 | R-14 wrong search results | L2 | FBS-002/008, FBT-003, FBS-004 |

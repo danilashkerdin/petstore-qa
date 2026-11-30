@@ -252,8 +252,8 @@ jobs:
           pattern: '{gate-results,mutation-report}'
           path: downloaded
       # no --strict here: the verdict describes the *service* (FAIL while blocker/critical defects are open)
-      # upload-artifact drops the common parent of the uploaded paths: `reports/mutation.*` is stored without
-      # its `reports/` folder, while the gate-results artifact keeps `reports/`.
+      # upload-artifact drops the common parent of the uploaded paths: artifacts uploaded from `reports/` alone
+      # (mutation-report, stability-results, release-gate) hold their files at the root, gate-results keeps `reports/`.
       - name: Evaluate (FAIL describes the service, not the tests)
         run: |
           set -o pipefail
@@ -319,9 +319,9 @@ jobs:
             npm run -s ci:summary -- \
               downloaded/gate-results/reports/gate.json \
               downloaded/isolated-results/reports/isolated.json \
-              downloaded/stability-results/reports/stability-1.json \
-              downloaded/stability-results/reports/stability-2.json \
-              downloaded/stability-results/reports/stability-3.json \
+              downloaded/stability-results/stability-1.json \
+              downloaded/stability-results/stability-2.json \
+              downloaded/stability-results/stability-3.json \
               --coverage downloaded/gate-results/reports/api-coverage.md
             echo
             echo "📊 Full report: https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/runs/${GITHUB_RUN_NUMBER}/"
@@ -332,7 +332,7 @@ jobs:
           cp -r allure-report/. publish/
           cp -r allure-report/history publish/history
           cp -r allure-report "publish/runs/${GITHUB_RUN_NUMBER}"
-          cp downloaded/release-gate/reports/badge.json publish/release-gate.json 2>/dev/null || true
+          cp downloaded/release-gate/badge.json publish/release-gate.json
       - name: Publish to gh-pages
         uses: peaceiris/actions-gh-pages@v4
         with:

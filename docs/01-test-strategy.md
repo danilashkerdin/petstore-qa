@@ -113,7 +113,7 @@ Staging/production нет: все выводы привязаны к digest'у �
 | Покрытие операций контракта | 19/19 вызовов за прогон; L1 **и** L2 на каждую операцию | `reports/api-coverage.md` (CI падает ниже 100 %), [матрица](05-traceability-matrix.md) |
 | Покрытие рисков | каждый `R-…` имеет ≥ 1 тест | [матрица](05-traceability-matrix.md) |
 | Открытые blocker/critical | 0 к «релизу» | [07-defects.md](07-defects.md), Issues |
-| Стабильность | 0 flaky, 0 ретраев | история Allure |
+| Стабильность | 0 flaky, 0 ретраев; 3 прогона × случайный порядок на одном контейнере — зелёные | CI job `stability`, история Allure |
 | Mutation score | 8/8 мутаций убито, контроль зелёный | `reports/mutation.md` (CI job `mutation`, [ADR-009](adr/ADR-009-mutation-control.md)) |
 | Время PR-гейта | < 5 мин | Actions |
 | p95 / error rate под нагрузкой | в порогах `load/thresholds.json` | nightly |

@@ -139,6 +139,52 @@ jobs:
           retention-days: 30
           if-no-files-found: warn
 
+  # ------------------------------------------------------------------ stability: gate ×3 on one container, random test order
+  stability:
+    name: stability (gate ×3 on one container, random order)
+    runs-on: ubuntu-latest
+    services:
+      petstore:
+        image: swaggerapi/petstore3@sha256:7013040e865d642be5ddafd113116710acdb16addb0c4c59d29f0a6d68d2aa93
+        ports:
+          - 8080:8080
+        options: >-
+          --health-cmd "wget -qO- http://localhost:8080/api/v3/pet/1 >/dev/null || exit 1"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 60
+    env:
+      PETSTORE_REQUIRE_API_COVERAGE: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - run: uv sync --frozen --all-groups
+      - name: Three gate runs, three random orders, one container (no restarts)
+        run: |
+          set -e
+          for i in 1 2 3; do
+            seed=$((GITHUB_RUN_ID * 10 + i))
+            echo "::group::run $i — randomly-seed=$seed"
+            uv run --frozen pytest -m "not poison and not destructive_to_seed and not nightly_only" \
+              -q -p no:allure_pytest -o addopts= --randomly-seed=$seed --junitxml=reports/junit-stability-$i.xml
+            echo "::endgroup::"
+          done
+          {
+            echo "## Stability: 3 runs, random order, one container"
+            echo
+            python3 scripts/ci_summary.py reports/junit-stability-1.xml reports/junit-stability-2.xml reports/junit-stability-3.xml --coverage reports/api-coverage.md
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: stability-results
+          path: reports/
+          retention-days: 14
+          if-no-files-found: warn
+
   # ------------------------------------------------------------------ negative control: the suite must fail on a broken service
   mutation:
     name: mutation (suite must fail on a misbehaving service)

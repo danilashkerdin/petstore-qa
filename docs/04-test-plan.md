@@ -79,6 +79,7 @@ Allure severity: P0→`blocker`, P1→`critical`, P2→`normal`, P3→`minor`.
 |-------|---------|-----------|-------|
 | Гейт: L0–L3 + security | push / PR в `main`, ручной | `ci-gate` | ≤ 5 мин |
 | Isolated | тот же запуск, отдельный job | `ci-isolated` | ≤ 3 мин |
+| Stability: гейт ×3, случайный порядок | тот же запуск, отдельный job | один контейнер без перезапусков | ≤ 3 мин |
 | Fuzz + Load | nightly 03:00 UTC, ручной | `ci-nightly` | ≤ 20 мин |
 | Локально | `make test`, `make isolated`, `make nightly` | `docker compose` | — |
 

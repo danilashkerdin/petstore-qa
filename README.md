@@ -3,7 +3,7 @@
 [![CI](https://github.com/danilashkerdin/petstore-qa/actions/workflows/ci.yml/badge.svg)](https://github.com/danilashkerdin/petstore-qa/actions/workflows/ci.yml)
 [![Allure Report](https://img.shields.io/badge/Allure-report-brightgreen?logo=allure)](https://danilashkerdin.github.io/petstore-qa/)
 [![Nightly](https://github.com/danilashkerdin/petstore-qa/actions/workflows/nightly.yml/badge.svg)](https://github.com/danilashkerdin/petstore-qa/actions/workflows/nightly.yml)
-[![defects](<https://img.shields.io/badge/defects-36%20(1%20blocker%20·%203%20critical)-B60205>)](https://github.com/danilashkerdin/petstore-qa/issues?q=is%3Aissue+label%3Adefect)
+[![defects](<https://img.shields.io/badge/defects-36%20→%20Issues%20(32%20open%20·%204%20accepted%20risk)-FBCA04>)](https://github.com/danilashkerdin/petstore-qa/issues?q=is%3Aissue+label%3Adefect)
 [![release gate](https://img.shields.io/endpoint?url=https://danilashkerdin.github.io/petstore-qa/release-gate.json)](https://github.com/danilashkerdin/petstore-qa/actions/workflows/ci.yml)
 
 > Объект: `swaggerapi/petstore3@sha256:7013040e…2aa93` · OpenAPI 3.0.2, API 1.0.17 ·
@@ -26,11 +26,12 @@ Allure-отчёт с историей публикуется на GitHub Pages; 
 | -------------- | ------------------------------------------------------------------------------------------------------------ |
 | Покрытие API   | **19/19** операций контракта за прогон гейта; меньше — CI красный (`PETSTORE_REQUIRE_API_COVERAGE=1`)        |
 | Тест-кейсы     | 328: L0 10 · L1 125 · L2 181 · L3 9 · Nightly 3                                                              |
-| Дефекты        | 36 → Issues: blocker 1 · critical 3 · major 14 · minor 18                                                    |
+| Дефекты        | 36 → Issues: blocker 1 · critical 3 · major 14 · minor 18; риск по 4 P0 принят с записью решения             |
 | Mutation score | **8/8** мутаций убиты, прозрачный контроль зелёный                                                           |
 | Фаззинг        | 450 сгенерированных примеров за прогон; 20 находок в baseline, каждая — со ссылкой на карточку или трактовку |
 | Нагрузка       | 20 VU × 2 мин: p95 < 500 мс · ошибки < 1 % · ≥ 50 rps — пороги; локально (Docker) 6 мс · 0.1 % · 65 rps      |
 | Стабильность   | гейт ×3 на одном контейнере с перемешанным порядком — 305/305 в каждом                                       |
+| Release gate   | **PASS** — ни одного непринятого blocker/critical; живой бейдж в шапке                                       |
 
 Отчёты: [Allure](https://danilashkerdin.github.io/petstore-qa/) · [Nightly](https://danilashkerdin.github.io/petstore-qa/nightly/) (фаззинг, залпы, нагрузка) · [покрытие по операциям](docs/05-traceability-matrix.md) ·
 [каталог кейсов](docs/06-test-catalog.md) · [дефекты](docs/07-defects.md) (05–07 генерируются из кода).
@@ -44,6 +45,8 @@ Allure-отчёт с историей публикуется на GitHub Pages; 
    ([ADR-003](docs/adr/ADR-003-test-data-isolation.md)).
 3. **Честный отчёт.** 36 дефектов заведены как `DEF-…`; кейсы известных дефектов описаны с `known: [...]`
    → expected failure (strict) со ссылкой на Issue; исправление роняет прогон ([ADR-002](docs/adr/ADR-002-defects-as-code.md)).
+   Релизный вердикт считает только _непринятые_ P0: по DEF-001…004 риск принят явно, с записью решения
+   в карточке ([ADR-010](docs/adr/ADR-010-release-gate-as-code.md)).
 
 ## Что найдено — главное
 

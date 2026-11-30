@@ -6,7 +6,7 @@ import { operation, type JsonSchema } from './spec.js';
 export const schemas = new Schemas();
 
 const RFC3339 = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/;
-export const isRfc3339 = (v: string): boolean => RFC3339.test(v);
+const isRfc3339 = (v: string): boolean => RFC3339.test(v);
 
 /** Declared response headers must be present and match their schema. */
 export function headerViolations(

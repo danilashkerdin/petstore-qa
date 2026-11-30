@@ -17,7 +17,7 @@ export interface CaseOptions {
   risks?: string[];
   /** defect cards this case documents (shown as Allure links; the test is *not* expected to fail) */
   defects?: string[];
-  /** open defect cards that make this case fail → expected-to-fail (strict: a pass fails the run) */
+  /** unresolved defect cards (`open`, `in-progress`, `accepted-risk`) that make this case fail → expected-to-fail (strict: a pass fails the run) */
   known?: string[];
   negative?: boolean;
   security?: boolean;
@@ -31,6 +31,8 @@ export interface CaseOptions {
 
 type TestBody = Parameters<typeof base>[2];
 
+/** a case may stay expected-to-fail only while its defect is unresolved */
+const KNOWN_STATUSES = ['open', 'in-progress', 'accepted-risk'];
 const ID_RE = /^TC-[A-Z0-9]+(-[A-Z0-9]+)*-\d{3}$/;
 const SEVERITY: Record<Priority, string> = { P0: 'blocker', P1: 'critical', P2: 'normal', P3: 'minor' };
 const LEVEL_NAME: Record<Level, string> = {
@@ -68,7 +70,7 @@ function validate(
   for (const d of [...known, ...defects]) {
     const card = defect(d);
     if (!card) throw new Error(`${id}: defect card ${d} not found in docs/defects`);
-    if (known.includes(d) && !['open', 'in-progress'].includes(card.status))
+    if (known.includes(d) && !KNOWN_STATUSES.includes(card.status))
       throw new Error(`${id}: known defect ${d} has status '${card.status}'`);
   }
 }

@@ -5,7 +5,7 @@
  */
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { readJson } from '../src/qa/cli.js';
 import { CONTROL, MUTATIONS, mutationProxy } from '../src/qa/mutation.js';
 import { settings } from '../src/qa/config.js';
@@ -117,6 +117,8 @@ function markdown(results: Result[]): string {
 }
 
 const results = await run();
+// the mutation runs go through the JSON reporter only: their coverage parts would leak into the next run
+for (const f of readdirSync('reports')) if (/^api-coverage-\d+\.json$/.test(f)) rmSync(`reports/${f}`);
 writeFileSync('reports/mutation.json', JSON.stringify(results, null, 2) + '\n');
 writeFileSync('reports/mutation.md', markdown(results));
 console.log(markdown(results));

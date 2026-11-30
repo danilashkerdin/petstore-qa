@@ -4,7 +4,7 @@ title: "User store is permanently broken by a user without username"
 severity: blocker
 priority: P0
 type: implementation
-status: open
+status: accepted-risk
 zone: Z2
 requirements: [RQ-USR-CRT, RQ-USR-LST, RQ-USR-UPD, RQ-STATE-INT]
 found_by: [TC-PSN-001, TC-PSN-002, TC-PSN-003, TC-PSN-004, TC-PSN-005]
@@ -13,7 +13,7 @@ issue: 7
 
 # DEF-001 · User store is permanently broken by a user without username
 
-**Severity:** `blocker` · **Priority:** `P0` · **Type:** `implementation` · **Zone:** `Z2` · **Status:** `open`
+**Severity:** `blocker` · **Priority:** `P0` · **Type:** `implementation` · **Zone:** `Z2` · **Status:** `accepted-risk`
 
 ## Шаги воспроизведения
 1. `POST /api/v3/user` с телом `{}` (без `username`).
@@ -32,3 +32,11 @@ issue: 7
 
 ## Рекомендация
 Считать `username` обязательным (400 при отсутствии/null); не класть в `Map` записи с null-ключом; возвращать 404, а не 500, при отсутствии ключа.
+
+## Решение о риске
+**Принят** (2026-11-30) для релизного вердикта ([01, §10](../01-test-strategy.md)): сервис — стороннее
+демо-приложение, его код проекту не принадлежит. Дефект не исправлен: он воспроизводится автоматически
+(кейсы с `known` остаются expected-to-fail) и отслеживается в Issue #7.
+Обход для эксплуатирующих — перезапуск контейнера (единственное восстановление хранилища).
+Решение снимается, когда в образе появится исправление: кейсы перестанут падать, «неожиданный проход»
+потребует снять `known`, карточка переводится в `fixed`/`closed`.

@@ -143,6 +143,11 @@ for (const c of cards.values()) {
       '--add-label',
       labels.join(','),
     );
+    // the previous `status:` label must go, otherwise an issue carries two statuses at once
+    const current = gh('issue', 'view', String(number), '--json', 'labels', '--jq', '.labels[].name')
+      .split('\n')
+      .filter((label) => label.startsWith('status:') && !labels.includes(label));
+    if (current.length > 0) gh('issue', 'edit', String(number), '--remove-label', current.join(','));
     console.log(`  = ${c.id} → #${number} updated`);
     if (c.issue !== number) {
       writeIssue(c, number);

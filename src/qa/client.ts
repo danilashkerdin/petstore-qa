@@ -205,7 +205,7 @@ export class PetstoreClient {
 const PNG = Buffer.from('\x89PNG\r\n\x1a\n fake-image-payload \x00');
 
 /** Encode a value as a single path segment (``a/b`` → ``a%2Fb``), as SDK generators do. */
-export const pathParam = (v: number | bigint | string): string => encodeURIComponent(String(v));
+const pathParam = (v: number | bigint | string): string => encodeURIComponent(String(v));
 
 function multi(name: string, values: string | string[] | null | undefined): Record<string, string[]> {
   if (values === null || values === undefined) return {};
@@ -240,7 +240,7 @@ export const encode = (
 };
 
 /** ``node:http`` request with *no* default headers (Playwright always sends a wildcard ``Accept``). */
-export async function rawRequest(
+async function rawRequest(
   method: string,
   url: string,
   headers: Record<string, string> = {},

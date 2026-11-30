@@ -164,7 +164,7 @@ Factory = Callable[[PetstoreClient, dict[str, Any]], httpx.Response]
 
 @dataclass(frozen=True)
 class Bodied:
-    """A response expected to carry a body: ``make`` produces it; ``defect`` explains a known failure."""
+    """A response expected to carry a body: ``make`` produces it; ``defect`` explains a failure."""
 
     label: str
     make: Factory

@@ -14,6 +14,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Mapping, Sequence
 from typing import Any
+from urllib.parse import quote
 
 import httpx
 
@@ -30,6 +31,11 @@ Headers = Mapping[str, str] | None
 Params = Sequence[tuple[str, str]]
 
 _UPLOAD_PNG = b"\x89PNG\r\n\x1a\n fake-image-payload \x00"
+
+
+def path_param(value: int | str) -> str:
+    """Encode a value as a single path segment (``a/b`` → ``a%2Fb``), as SDK generators do."""
+    return quote(str(value), safe="")
 
 
 def multi(name: str, values: str | Iterable[str] | None) -> list[tuple[str, str]]:
@@ -84,13 +90,16 @@ class PetstoreClient:
             hdrs["Accept"] = accept
         if payload is not None and payload.content_type is not None:
             hdrs["Content-Type"] = payload.content_type
-        response = self._http.request(
+        http_request = self._http.build_request(
             method.upper(),
             path,
             params=params,  # type: ignore[arg-type]
             headers=hdrs,
             content=payload.data if payload is not None else None,
         )
+        if accept is None:
+            del http_request.headers["Accept"]  # httpx adds ``Accept: */*`` by default
+        response = self._http.send(http_request)
         coverage.COVERAGE.record(response.request.method, response.request.url.path)
         self._reporter.exchange(response)
         return response
@@ -197,7 +206,7 @@ class PetstoreClient:
         self, pet_id: int | str, *, accept: str | None = JSON, headers: Headers = None
     ) -> httpx.Response:
         """``GET /pet/{petId}`` - getPetById."""
-        return self.api("GET", f"/pet/{pet_id}", accept=accept, headers=headers)
+        return self.api("GET", f"/pet/{path_param(pet_id)}", accept=accept, headers=headers)
 
     def update_pet_with_form(
         self,
@@ -210,7 +219,9 @@ class PetstoreClient:
     ) -> httpx.Response:
         """``POST /pet/{petId}`` - updatePetWithForm (query ``name`` / ``status``)."""
         params = multi("name", name) + multi("status", status)
-        return self.api("POST", f"/pet/{pet_id}", params=params, accept=accept, headers=headers)
+        return self.api(
+            "POST", f"/pet/{path_param(pet_id)}", params=params, accept=accept, headers=headers
+        )
 
     def delete_pet(
         self,
@@ -224,7 +235,7 @@ class PetstoreClient:
         hdrs = dict(headers or {})
         if api_key is not None:
             hdrs["api_key"] = api_key
-        return self.api("DELETE", f"/pet/{pet_id}", accept=accept, headers=hdrs)
+        return self.api("DELETE", f"/pet/{path_param(pet_id)}", accept=accept, headers=hdrs)
 
     def upload_image(
         self,
@@ -239,7 +250,7 @@ class PetstoreClient:
         """``POST /pet/{petId}/uploadImage`` - uploadFile (``octet-stream`` body)."""
         return self._send(
             "POST",
-            f"/pet/{pet_id}/uploadImage",
+            f"/pet/{path_param(pet_id)}/uploadImage",
             params=multi("additionalMetadata", additional_metadata),
             body=data,
             content_type=content_type,
@@ -276,13 +287,17 @@ class PetstoreClient:
         self, order_id: int | str, *, accept: str | None = JSON, headers: Headers = None
     ) -> httpx.Response:
         """``GET /store/order/{orderId}`` - getOrderById."""
-        return self.api("GET", f"/store/order/{order_id}", accept=accept, headers=headers)
+        return self.api(
+            "GET", f"/store/order/{path_param(order_id)}", accept=accept, headers=headers
+        )
 
     def delete_order(
         self, order_id: int | str, *, accept: str | None = JSON, headers: Headers = None
     ) -> httpx.Response:
         """``DELETE /store/order/{orderId}`` - deleteOrder."""
-        return self.api("DELETE", f"/store/order/{order_id}", accept=accept, headers=headers)
+        return self.api(
+            "DELETE", f"/store/order/{path_param(order_id)}", accept=accept, headers=headers
+        )
 
     # ------------------------------------------------------------------ user
     def create_user(
@@ -336,7 +351,7 @@ class PetstoreClient:
         self, username: str, *, accept: str | None = JSON, headers: Headers = None
     ) -> httpx.Response:
         """``GET /user/{username}`` - getUserByName."""
-        return self.api("GET", f"/user/{username}", accept=accept, headers=headers)
+        return self.api("GET", f"/user/{path_param(username)}", accept=accept, headers=headers)
 
     def update_user(
         self,
@@ -350,7 +365,7 @@ class PetstoreClient:
         """``PUT /user/{username}`` - updateUser."""
         return self._send(
             "PUT",
-            f"/user/{username}",
+            f"/user/{path_param(username)}",
             body=body,
             content_type=content_type,
             accept=accept,
@@ -361,4 +376,4 @@ class PetstoreClient:
         self, username: str, *, accept: str | None = JSON, headers: Headers = None
     ) -> httpx.Response:
         """``DELETE /user/{username}`` - deleteUser."""
-        return self.api("DELETE", f"/user/{username}", accept=accept, headers=headers)
+        return self.api("DELETE", f"/user/{path_param(username)}", accept=accept, headers=headers)

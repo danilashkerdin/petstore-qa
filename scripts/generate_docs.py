@@ -342,9 +342,29 @@ def render(items: dict[str, Collected]) -> dict[str, str]:
     }
 
 
+def _unlinked_defects(items: dict[str, Collected]) -> list[str]:
+    """Cards whose ``found_by`` references case ids that are not in the suite."""
+    from petstore_qa import defects  # noqa: PLC0415
+
+    known = {item.case_id for item in items.values()}
+    return [
+        f"{card.id}: found_by {missing} (no such test case)"
+        for card in defects.load_defects().values()
+        if (missing := [t for t in card.found_by if t not in known])
+    ]
+
+
 def main(argv: list[str]) -> int:
     check = "--check" in argv
-    rendered = render(collect())
+    items = collect()
+    unlinked = _unlinked_defects(items)
+    if unlinked:
+        print(
+            "defect cards reference unknown test cases:\n  - " + "\n  - ".join(unlinked),
+            file=sys.stderr,
+        )
+        return 1
+    rendered = render(items)
     stale = []
     for name, content in rendered.items():
         path = DOCS / name

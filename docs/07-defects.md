@@ -18,9 +18,9 @@
 | `DEF-010` | updatePetWithForm with only name clears the pet's status | `major` | P1 | `implementation` | open | — | `TC-PET-FRM-002` |
 | `DEF-011` | DELETE of a non-existent pet/order/user returns 200 | `major` | P1 | `implementation` | open | — | `TC-PET-DEL-002`, `TC-ORD-DEL-002`, `TC-USR-DEL-002` |
 | `DEF-012` | Unhandled 500 on missing/null body and on form content type for user endpoints | `major` | P1 | `implementation` | open | — | `TC-CON-012`, `TC-CON-013`, `TC-CON-014`, `TC-ORD-PLC-011`, `TC-PET-UPL-005` |
-| `DEF-013` | findByStatus uses only the first status value; validation also checks only the first | `major` | P1 | `implementation` | open | — | `TC-PET-FBS-002`, `TC-PET-FBS-008` |
+| `DEF-013` | findByStatus uses only the first status value; validation also checks only the first | `major` | P1 | `implementation` | open | — | `TC-PET-FBS-002`, `TC-PET-FBS-005` |
 | `DEF-014` | Order.quantity accepts negative values; inventory sums overflow int32 | `major` | P2 | `implementation` | open | — | `TC-ORD-PLC-007` |
-| `DEF-015` | User password is returned in clear text in all user responses | `major` | P1 | `contract` | open | — | `TC-USR-CRT-008`, `TC-USR-GET-004`, `TC-USR-UPD-009`, `TC-USR-LST-008` |
+| `DEF-015` | User password is returned in clear text in all user responses | `major` | P1 | `contract` | open | — | `TC-USR-CRT-008`, `TC-USR-GET-004`, `TC-USR-UPD-007`, `TC-USR-LST-005` |
 | `DEF-016` | Plain-text bodies are served with Content-Type: application/json | `major` | P1 | `implementation` | open | — | `TC-CON-010`, `TC-CON-022` |
 | `DEF-017` | 405 responses do not carry the Allow header | `minor` | P2 | `implementation` | open | — | `TC-CON-016` |
 | `DEF-018` | Plain-text messages served as application/xml are not well-formed XML | `minor` | P2 | `implementation` | open | — | `TC-CON-010`, `TC-CON-023` |
@@ -32,11 +32,11 @@
 | `DEF-024` | findByTags with several tags returns duplicate pets | `minor` | P2 | `implementation` | open | — | `TC-PET-FBT-003` |
 | `DEF-025` | login X-Expires-After is not an RFC 3339 date-time | `minor` | P2 | `implementation` | open | — | `TC-CON-011` |
 | `DEF-026` | findByStatus without the status parameter returns 400 instead of using the declared default | `minor` | P2 | `implementation` | open | — | `TC-PET-FBS-004` |
-| `DEF-027` | Orders created without id all get id 0 and overwrite each other | `minor` | P3 | `implementation` | open | — | `TC-ORD-PLC-014` |
+| `DEF-027` | Orders created without id all get id 0 and overwrite each other | `minor` | P3 | `implementation` | open | — | `TC-ORD-PLC-013` |
 | `DEF-028` | placeOrder via form ignores the supplied shipDate | `minor` | P3 | `implementation` | open | — | `TC-ORD-PLC-012` |
 | `DEF-029` | Contract: createWithList declares a single User as response, implementation returns an array | `minor` | P3 | `contract` | open | — | `TC-CON-010` |
-| `DEF-030` | Contract: descriptions promise comma-separated values, parameter serialization forbids them | `minor` | P3 | `contract` | open | — | `TC-PET-FBT-007`, `TC-PET-FBS-009` |
+| `DEF-030` | Contract: descriptions promise comma-separated values, parameter serialization forbids them | `minor` | P3 | `contract` | open | — | `TC-PET-FBT-007`, `TC-PET-FBS-006` |
 | `DEF-031` | Contract: getInventory promises pet inventories, implementation counts order quantities | `minor` | P3 | `contract` | open | — | `TC-INV-003`, `TC-INT-001` |
 | `DEF-032` | Contract: DELETE operations and updatePetWithForm declare no success response; logout declares no body | `minor` | P3 | `contract` | open | — | `TC-CON-010` |
 | `DEF-033` | Contract: no operation declares 405 for unsupported methods or 415 for unsupported media types | `minor` | P3 | `contract` | open | — | `TC-CON-015`, `TC-CON-016` |
-| `DEF-034` | Contract: order descriptions contain stale constraints on ids that the implementation does not have | `minor` | P3 | `contract` | open | — | `TC-ORD-GET-004`, `TC-ORD-DEL-001` |
+| `DEF-034` | Contract: order descriptions contain stale constraints on ids that the implementation does not have | `minor` | P3 | `contract` | open | — | `TC-ORD-GET-002`, `TC-ORD-DEL-001` |

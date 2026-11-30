@@ -12,7 +12,7 @@ PYTEST := $(UV) run --frozen pytest
 # Everything that is allowed to touch a shared container: no poison, no seed destruction, not nightly-only.
 GATE_MARKERS := not poison and not destructive_to_seed and not nightly_only
 
-.PHONY: help install up down restart status lint typecheck fmt test coverage smoke contract functional integration security isolated nightly fuzz fuzz-baseline load report docs docs-check defects-sync ci-local clean
+.PHONY: help install up down restart status lint typecheck fmt test coverage smoke contract functional integration security isolated nightly fuzz fuzz-baseline load report docs docs-check defects-sync mutation ci-local clean
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
@@ -107,6 +107,9 @@ defects-sync: ## Sync defect cards (docs/defects/*.md) with GitHub Issues (idemp
 	$(UV) run --frozen python scripts/sync_defects.py
 
 # ---------------------------------------------------------------- everything CI does, locally
+mutation: ## Negative control: the suite must fail through a mutating proxy (8 mutations + control)
+	$(UV) run --frozen python scripts/mutation_check.py --reports reports
+
 ci-local: lint typecheck docs-check test ## Full local CI: static checks + PR-gate tests
 	@echo "OK (commit $(COMMIT))"
 

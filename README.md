@@ -53,7 +53,7 @@ property-based фаззинг и нагрузка. Каждый PR прогон�
 `static` (ruff, mypy strict, docs-check, pin контракта) → `api-tests` (service container по digest, L0–L3 + security,
 **покрытие API = 19/19 обязательно**) + `isolated-tests` (свой контейнер) → `allure-report` (история из gh-pages,
 latest + `runs/<n>`). Для PR — `contract-diff` (oasdiff). Nightly: fuzz и load на отдельных контейнерах → `/nightly`.
-Branch protection: обязательные checks + ветка актуальна с `main`. Схемы — в [02-architecture](docs/02-architecture.md).
+**Mutation control** ([ADR-009](docs/adr/ADR-009-mutation-control.md)): прокси ломает ответы сервиса (8 мутаций) — suite обязан упасть на каждой, score 8/8. Branch protection: обязательные checks + ветка актуальна с `main`. Схемы — в [02-architecture](docs/02-architecture.md).
 
 ## Структура
 

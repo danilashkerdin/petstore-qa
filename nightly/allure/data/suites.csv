@@ -1,4 +1,0 @@
-"DESCRIPTION","DURATION IN MS","NAME","PARENT SUITE","START TIME","STATUS","STOP TIME","SUB SUITE","SUITE","TEST CLASS","TEST METHOD"
-"","1564","TC-FZZ-001 · Fuzzing finds nothing new vs the baseline","Nightly","2026-11-30","passed","2026-11-30","fuzz","Nightly","",""
-"","5533","TC-PRF-002 · findByStatus / findByTags while pets are added: every request is answered 2xx","Nightly","2026-11-30","skipped","2026-11-30","concurrency","Nightly","",""
-"","3020","TC-PRF-001 · Concurrent placeOrder with unique ids: every request is answered 2xx","Nightly","2026-11-30","skipped","2026-11-30","concurrency","Nightly","",""

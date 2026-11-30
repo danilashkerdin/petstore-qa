@@ -1,5 +1,0 @@
-15 findByStatus / findByTags + 5 addPet in parallel per round · 100 rounds; not answered with 200: findByStatus 1/800, findByTags 3/700, addPet 0/500
-round 16 findByTags: 500 {"code":500,"message":"There was an error processing your request. It has been logged (ID: e26a3e10e7d10cf6)"}
-round 17 findByTags: 500 {"code":500,"message":"There was an error processing your request. It has been logged (ID: b82e16d5cc2d4c3b)"}
-round 68 findByTags: 500 {"code":500,"message":"There was an error processing your request. It has been logged (ID: ef80e2fcbebbbc67)"}
-round 69 findByStatus: 500 {"code":500,"message":"There was an error processing your request. It has been logged (ID: b4aead1907e969a4)"}

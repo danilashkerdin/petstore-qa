@@ -2,7 +2,7 @@ name: Nightly
 
 on:
   schedule:
-    - cron: "0 3 * * *" # 03:00 UTC
+    - cron: '0 3 * * *' # 03:00 UTC
   workflow_dispatch:
 
 concurrency:
@@ -17,10 +17,13 @@ env:
   PETSTORE_IMAGE: swaggerapi/petstore3@sha256:7013040e865d642be5ddafd113116710acdb16addb0c4c59d29f0a6d68d2aa93
   ALLURE_VERSION: 2.46.2
 
+# Every job gets its own service container: the fuzz run, the concurrency bursts and the load
+# profile all mutate the service (and the bursts may leave a store unusable — DEF-035).
+
 jobs:
   # ------------------------------------------------------------------ property-based fuzzing
   fuzz:
-    name: fuzz (Schemathesis vs baseline)
+    name: nightly (fuzz vs baseline — TC-FZZ-001)
     runs-on: ubuntu-latest
     services:
       petstore:
@@ -34,27 +37,27 @@ jobs:
           --health-retries 60
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v7
+      - uses: actions/setup-node@v7
         with:
-          enable-cache: true
-          cache-dependency-glob: uv.lock
-      - run: uv sync --frozen --all-groups
-      - name: pytest tests/nightly (TC-FZZ-001)
-        run: uv run --frozen pytest tests/nightly --alluredir=allure-results-nightly --clean-alluredir --junitxml=reports/junit-nightly.xml
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: fast-check vs fuzz/baseline.json (fresh container)
+        run: PLAYWRIGHT_JSON_OUTPUT_NAME=reports/nightly.json npm run -s test:nightly
       - name: Upload results
         if: always()
         uses: actions/upload-artifact@v7
         with:
           name: nightly-results
           path: |
-            allure-results-nightly/
+            allure-results/
             reports/
           retention-days: 30
           if-no-files-found: warn
 
-  # ------------------------------------------------------------------ load smoke
-  load:
-    name: load (Locust, thresholds)
+  # ------------------------------------------------------------------ concurrency bursts (known races, DEF-035 / DEF-036)
+  concurrency-bursts:
+    name: nightly (concurrency bursts — TC-PRF-001/002)
     runs-on: ubuntu-latest
     services:
       petstore:
@@ -68,33 +71,67 @@ jobs:
           --health-retries 60
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v7
+      - uses: actions/setup-node@v7
         with:
-          enable-cache: true
-          cache-dependency-glob: uv.lock
-      - run: uv sync --frozen --all-groups
-      - name: Locust — 20 users, 2 minutes
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Nightly-poison project (fresh container)
+        run: PLAYWRIGHT_JSON_OUTPUT_NAME=reports/nightly-poison.json npm run -s test:nightly-poison
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: nightly-poison-results
+          path: |
+            allure-results/
+            reports/
+          retention-days: 30
+          if-no-files-found: warn
+
+  # ------------------------------------------------------------------ load smoke
+  load:
+    name: load (k6, thresholds)
+    runs-on: ubuntu-latest
+    services:
+      petstore:
+        image: swaggerapi/petstore3@sha256:7013040e865d642be5ddafd113116710acdb16addb0c4c59d29f0a6d68d2aa93
+        ports:
+          - 8080:8080
+        options: >-
+          --health-cmd "wget -qO- http://localhost:8080/api/v3/pet/1 >/dev/null || exit 1"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # pipefail: `npm run load` exits with the threshold verdict; k6's own output goes through tee
+      - name: k6 — 20 VUs × 2 min (Docker), then thresholds
         run: |
-          mkdir -p load/reports
-          uv run --frozen --group load locust -f load/locustfile.py --headless \
-            --host "$PETSTORE_BASE_URL" --users 20 --spawn-rate 10 --run-time 2m \
-            --only-summary --csv load/reports/load --csv-full-history \
-            --html load/reports/locust.html || true
-      - name: Thresholds
-        run: uv run --frozen python scripts/check_load_thresholds.py load/reports
+          set -o pipefail
+          if npm run -s load | tee reports-k6.log; then status=0; else status=$?; fi
+          cat reports/load-summary.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+          exit "$status"
       - name: Upload results
         if: always()
         uses: actions/upload-artifact@v7
         with:
           name: nightly-load
-          path: load/reports/
+          path: |
+            reports/
+            reports-k6.log
           retention-days: 30
           if-no-files-found: warn
 
   # ------------------------------------------------------------------ publish
   report:
     name: Nightly report → GitHub Pages /nightly
-    needs: [fuzz, load]
+    needs: [fuzz, concurrency-bursts, load]
     if: always()
     runs-on: ubuntu-latest
     permissions:
@@ -104,28 +141,43 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with:
-          pattern: "nightly-*"
+          pattern: 'nightly-*'
           path: downloaded
         continue-on-error: true
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: "21"
+          java-version: '21'
       - name: Install Allure
         run: |
           curl -fsSL "https://github.com/allure-framework/allure2/releases/download/${ALLURE_VERSION}/allure-${ALLURE_VERSION}.tgz" | tar -xz -C "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/allure-${ALLURE_VERSION}/bin" >> "$GITHUB_PATH"
       - name: Generate
         run: |
-          mkdir -p alluredir publish
-          cp -r downloaded/nightly-results/allure-results-nightly/* alluredir/ 2>/dev/null || true
+          mkdir -p alluredir publish downloaded
+          find downloaded -type d -name 'allure-results*' -exec sh -c 'cp -r "$1"/* alluredir/ 2>/dev/null || true' _ {} \;
           allure generate alluredir -o publish/allure --clean || true
           cp -r downloaded/nightly-load/* publish/ 2>/dev/null || true
-          cat downloaded/nightly-results/reports/api-coverage.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+      - name: Job summary (runs + load)
+        run: |
+          {
+            npm run -s ci:summary -- \
+              downloaded/nightly-results/reports/nightly.json \
+              downloaded/nightly-poison-results/reports/nightly-poison.json
+            echo
+            cat downloaded/nightly-load/reports/load-summary.md 2>/dev/null || true
+            echo
+            echo "📊 Full report: https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/nightly/"
+          } >> "$GITHUB_STEP_SUMMARY" || true
       - uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./publish
           destination_dir: nightly
           keep_files: true
-          commit_message: "nightly: ${{ github.run_number }} (${{ github.sha }})"
+          commit_message: 'nightly: ${{ github.run_number }} (${{ github.sha }})'

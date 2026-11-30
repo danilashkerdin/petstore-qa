@@ -1,25 +1,21 @@
 # One-command entry points. Everything CI does can be reproduced locally with `make ci-local`.
-# Dependencies are managed by uv (https://docs.astral.sh/uv/) — no global installs needed.
+# Prerequisites: Node >= 22 and Docker — the service under test and k6 both run in containers.
 
 SHELL := /bin/bash
 .DEFAULT_GOAL := help
-UV ?= uv
 BASE_URL ?= http://localhost:8080
-IMAGE := swaggerapi/petstore3@sha256:7013040e865d642be5ddafd113116710acdb16addb0c4c59d29f0a6d68d2aa93
 COMMIT ?= $(shell git rev-parse --short HEAD 2>/dev/null || echo local)
+# k6 runs in a container: on macOS the host is not "localhost" there
+K6_BASE_URL ?= $(if $(filter Darwin,$(shell uname)),$(patsubst http://localhost%,http://host.docker.internal%,$(BASE_URL)),$(BASE_URL))
 
-PYTEST := $(UV) run --frozen pytest
-# Everything that is allowed to touch a shared container: no poison, no seed destruction, not nightly-only.
-GATE_MARKERS := not poison and not destructive_to_seed and not nightly_only
-
-.PHONY: help install up down restart status lint typecheck fmt test coverage smoke contract functional integration security isolated nightly fuzz fuzz-baseline load report docs docs-check defects-sync mutation release-gate ci-local clean
+.PHONY: help install up down restart status lint typecheck fmt test coverage smoke contract functional integration security isolated nightly nightly-poison fuzz fuzz-baseline load load-check report docs docs-check defects-sync mutation release-gate ci-local clean
 
 help: ## Show this help
-	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
+	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}'
 
 # ---------------------------------------------------------------- environment
-install: ## Create .venv and install all dependency groups
-	$(UV) sync --frozen --all-groups
+install: ## Install dependencies (npm ci)
+	npm ci
 
 up: ## Start the service under test (docker compose, pinned digest)
 	docker compose up -d --wait --force-recreate
@@ -37,59 +33,64 @@ status: ## Show service health and contract fingerprint
 	@echo "frozen contract sha256: $$(shasum -a 256 contract/openapi.json | cut -c1-64)"
 
 # ---------------------------------------------------------------- static checks
-lint: ## ruff (lint + format check)
-	$(UV) run --frozen ruff check .
-	$(UV) run --frozen ruff format --check .
+lint: ## eslint + prettier --check
+	npm run -s lint
 
-typecheck: ## mypy strict
-	$(UV) run --frozen mypy
+typecheck: ## tsc --noEmit
+	npm run -s typecheck
 
 fmt: ## Auto-format and fix
-	$(UV) run --frozen ruff check --fix .
-	$(UV) run --frozen ruff format .
+	npm run -s format
 
 # ---------------------------------------------------------------- test levels (pyramid)
-test: ## PR gate: all levels except poison/destructive/nightly (API coverage summary at the end)
-	$(PYTEST) -m "$(GATE_MARKERS)"
+test: ## PR gate: every level except poison/destructive/nightly
+	npm run -s test
 
-coverage: ## Same as `test` but fail when any contract operation was not exercised (CI mode)
-	PETSTORE_REQUIRE_API_COVERAGE=1 $(PYTEST) -m "$(GATE_MARKERS)"
+coverage: ## Same as `test` + JSON report; fails when a contract operation was not exercised (CI mode)
+	npm run -s gate
 
-smoke: ## L0 — critical path (< 60 s)
-	$(PYTEST) tests/l0_smoke
+smoke: ## L0 — critical path
+	npx playwright test --project=gate tests/l0_smoke
 
 contract: ## L1 — contract & HTTP semantics
-	$(PYTEST) tests/l1_contract
+	npx playwright test --project=gate tests/l1_contract
 
 functional: ## L2 — per-operation behaviour
-	$(PYTEST) tests/l2_functional
+	npx playwright test --project=gate tests/l2_functional
 
 integration: ## L3 — business flows
-	$(PYTEST) tests/l3_integration
+	npx playwright test --project=gate tests/l3_integration
 
 security: ## Security checks (cross-cutting)
-	$(PYTEST) tests/security
+	npx playwright test --project=gate tests/security
 
-isolated: ## Poison & destructive-to-seed tests — REQUIRES a disposable container (it will be reset before and after)
-	docker compose restart petstore >/dev/null && until curl -sf $(BASE_URL)/api/v3/pet/1 >/dev/null; do sleep 1; done
-	$(PYTEST) -m "poison or destructive_to_seed" --alluredir=allure-results-isolated --clean-alluredir
+isolated: ## Poison & destructive tests — REQUIRES a disposable container (it is reset before and after)
+	$(MAKE) --no-print-directory restart
+	PLAYWRIGHT_JSON_OUTPUT_NAME=reports/isolated.json npm run -s test:isolated
 	docker compose restart petstore >/dev/null
 
-nightly: ## Everything that is too slow for the PR gate: fuzz + load
-	$(PYTEST) tests/nightly
+nightly: ## Too slow for the PR gate: fuzz vs baseline (TC-FZZ-001) + load profile
+	$(MAKE) --no-print-directory restart
+	PLAYWRIGHT_JSON_OUTPUT_NAME=reports/nightly.json npm run -s test:nightly
+	$(MAKE) --no-print-directory load
 
-fuzz: ## Property-based fuzzing with Schemathesis (baseline diff) — resets the container first
-	docker compose restart petstore >/dev/null && until curl -sf $(BASE_URL)/api/v3/pet/1 >/dev/null; do sleep 1; done
-	$(UV) run --frozen pytest tests/nightly/test_fuzz_contract.py
+nightly-poison: ## Concurrency burst (TC-PRF-001, DEF-035) — its own container, reset before and after
+	$(MAKE) --no-print-directory restart
+	PLAYWRIGHT_JSON_OUTPUT_NAME=reports/nightly-poison.json npm run -s test:nightly-poison
+	docker compose restart petstore >/dev/null
+
+fuzz: ## Property-based fuzzing vs fuzz/baseline.json — resets the container first
+	$(MAKE) --no-print-directory restart
+	npm run -s fuzz
 
 fuzz-baseline: ## Rewrite fuzz/baseline.json from the current findings (annotate new entries!)
-	$(UV) run --frozen python scripts/fuzz_diff.py --update-baseline
+	npm run -s fuzz:baseline
 
-load: ## Load smoke profile with Locust and threshold checks
-	$(UV) run --frozen --group load locust -f load/locustfile.py --headless --host $(BASE_URL) \
-		--users 20 --spawn-rate 10 --run-time 2m --only-summary --csv load/reports/load --csv-full-history \
-		|| true
-	$(UV) run --frozen python scripts/check_load_thresholds.py load/reports
+load: ## k6 load smoke profile + threshold checks (VUS / DURATION override the profile)
+	BASE_URL=$(K6_BASE_URL) npm run -s load
+
+load-check: ## Re-evaluate thresholds from the last k6 summary
+	npm run -s load:check
 
 report: ## Generate Allure HTML report (needs allure CLI: https://allure.ninjax.org or `brew install allure`)
 	rm -rf allure-report
@@ -98,24 +99,24 @@ report: ## Generate Allure HTML report (needs allure CLI: https://allure.ninjax.
 
 # ---------------------------------------------------------------- docs as code
 docs: ## Regenerate traceability matrix, test catalog and defect summary from test metadata
-	$(UV) run --frozen python scripts/generate_docs.py
+	npm run -s docs
 
 docs-check: ## Fail if generated docs are stale (used in CI)
-	$(UV) run --frozen python scripts/generate_docs.py --check
+	npm run -s docs:check
 
 defects-sync: ## Sync defect cards (docs/defects/*.md) with GitHub Issues (idempotent)
-	$(UV) run --frozen python scripts/sync_defects.py
+	npm run -s defects:sync
 
 # ---------------------------------------------------------------- everything CI does, locally
-release-gate: ## Exit criteria (docs/01 §10) from the latest local artefacts; --strict → exit 1 on FAIL
-	$(UV) run --frozen python scripts/release_gate.py --junit reports/junit-gate.xml --coverage reports/api-coverage.json --mutation reports/mutation.json --strict
-
 mutation: ## Negative control: the suite must fail through a mutating proxy (8 mutations + control)
-	$(UV) run --frozen python scripts/mutation_check.py --reports reports
+	npm run -s mutation
 
-ci-local: lint typecheck docs-check test ## Full local CI: static checks + PR-gate tests
+release-gate: ## Exit criteria (docs/01 §10) from the latest local artefacts; --strict → exit 1 on FAIL
+	npm run -s release-gate
+
+ci-local: lint typecheck docs-check coverage ## Full local CI: static checks + PR-gate tests
 	@echo "OK (commit $(COMMIT))"
 
-clean: ## Remove caches and reports
-	rm -rf allure-results allure-results-isolated allure-report reports load/reports .pytest_cache .mypy_cache .ruff_cache
-	find . -name __pycache__ -type d -prune -exec rm -rf {} +
+clean: ## Remove Allure results and reports
+	npm run -s clean
+	rm -rf allure-report

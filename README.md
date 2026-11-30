@@ -3,7 +3,7 @@
 [![CI](https://github.com/danilashkerdin/petstore-qa/actions/workflows/ci.yml/badge.svg)](https://github.com/danilashkerdin/petstore-qa/actions/workflows/ci.yml)
 [![Allure Report](https://img.shields.io/badge/Allure-report-brightgreen?logo=allure)](https://danilashkerdin.github.io/petstore-qa/)
 [![Nightly](https://github.com/danilashkerdin/petstore-qa/actions/workflows/nightly.yml/badge.svg)](https://github.com/danilashkerdin/petstore-qa/actions/workflows/nightly.yml)
-[![defects](https://img.shields.io/badge/defects-34%20(1%20blocker%20·%203%20critical)-B60205)](https://github.com/danilashkerdin/petstore-qa/issues?q=is%3Aissue+label%3Adefect)
+[![defects](<https://img.shields.io/badge/defects-34%20(1%20blocker%20·%203%20critical)-B60205>)](https://github.com/danilashkerdin/petstore-qa/issues?q=is%3Aissue+label%3Adefect)
 [![release gate](https://img.shields.io/endpoint?url=https://danilashkerdin.github.io/petstore-qa/release-gate.json)](https://github.com/danilashkerdin/petstore-qa/actions/workflows/ci.yml)
 
 > Объект: `swaggerapi/petstore3@sha256:7013040e…2aa93` · OpenAPI 3.0.2, API 1.0.17 ·
@@ -31,27 +31,27 @@ property-based фаззинг и нагрузка. Каждый PR прогон�
 
 ## Что найдено — главное
 
-| ID | Дефект | Severity |
-|----|--------|----------|
-| [DEF-001](docs/defects/DEF-001-user-store-poison.md) | Один запрос `POST /user` без `username` ломает все `/user/*` до перезапуска | blocker |
-| [DEF-002](docs/defects/DEF-002-login-no-credential-check.md) | `login` выдаёт сессию любому — с неверным паролем или без параметров | critical |
-| [DEF-003](docs/defects/DEF-003-security-schemes-not-enforced.md) | `petstore_auth` / `api_key` не enforcing | critical |
-| [DEF-004](docs/defects/DEF-004-inventory-poison-statusless-order.md) | Заказ без `status` → `GET /store/inventory` отдаёт 500 всем | critical |
-| [DEF-009](docs/defects/DEF-009-pet-id-coercion-overwrites-existing.md) | `id: 1.5` молча обрезается до 1 и перезаписывает чужого питомца | major |
-| [DEF-016](docs/defects/DEF-016-plain-text-bodies-labelled-json.md) | `Pet not found` и др. отдаются как `application/json`, не будучи JSON | major |
+| ID                                                                     | Дефект                                                                      | Severity |
+| ---------------------------------------------------------------------- | --------------------------------------------------------------------------- | -------- |
+| [DEF-001](docs/defects/DEF-001-user-store-poison.md)                   | Один запрос `POST /user` без `username` ломает все `/user/*` до перезапуска | blocker  |
+| [DEF-002](docs/defects/DEF-002-login-no-credential-check.md)           | `login` выдаёт сессию любому — с неверным паролем или без параметров        | critical |
+| [DEF-003](docs/defects/DEF-003-security-schemes-not-enforced.md)       | `petstore_auth` / `api_key` не enforcing                                    | critical |
+| [DEF-004](docs/defects/DEF-004-inventory-poison-statusless-order.md)   | Заказ без `status` → `GET /store/inventory` отдаёт 500 всем                 | critical |
+| [DEF-009](docs/defects/DEF-009-pet-id-coercion-overwrites-existing.md) | `id: 1.5` молча обрезается до 1 и перезаписывает чужого питомца             | major    |
+| [DEF-016](docs/defects/DEF-016-plain-text-bodies-labelled-json.md)     | `Pet not found` и др. отдаются как `application/json`, не будучи JSON       | major    |
 
 Весь реестр — [docs/07-defects.md](docs/07-defects.md), Issues — по метке [`defect`](https://github.com/danilashkerdin/petstore-qa/issues?q=is%3Aissue+label%3Adefect).
 
 ## Уровни и наборы
 
-| Уровень | Кейсов | Набор | Известные дефекты (`xfail`) |
-|---------|-------|-------|------------------------------|
-| L0 | 10 | Smoke: критический путь + drift | — |
-| L1 | 125 | Контракт: спека, ответы 19 операций × media types, запросы, HTTP-семантика | DEF-012, 016–018, 023, 025, 029, 032 |
-| L2 | 182 | Функциональные по операциям + security | DEF-002, 003, 005…015, 019–024, 026–028, 034 |
-| L3 | 8 | Сквозные сценарии; inventory (I-1) | — |
-| Isolated | 20 | «Отравляющие» и деструктивные — свой контейнер | DEF-001, 004…007, 009 |
-| Nightly | 1 + load | Schemathesis (baseline) · Locust (пороги) | — |
+| Уровень  | Кейсов   | Набор                                                                      | Известные дефекты (`xfail`)                  |
+| -------- | -------- | -------------------------------------------------------------------------- | -------------------------------------------- |
+| L0       | 10       | Smoke: критический путь + drift                                            | —                                            |
+| L1       | 125      | Контракт: спека, ответы 19 операций × media types, запросы, HTTP-семантика | DEF-012, 016–018, 023, 025, 029, 032         |
+| L2       | 182      | Функциональные по операциям + security                                     | DEF-002, 003, 005…015, 019–024, 026–028, 034 |
+| L3       | 8        | Сквозные сценарии; inventory (I-1)                                         | —                                            |
+| Isolated | 20       | «Отравляющие» и деструктивные — свой контейнер                             | DEF-001, 004…007, 009                        |
+| Nightly  | 1 + load | Schemathesis (baseline) · Locust (пороги)                                  | —                                            |
 
 Числа генерируются из кода: [каталог](docs/06-test-catalog.md) · [матрица трассировки](docs/05-traceability-matrix.md).
 
@@ -92,11 +92,11 @@ make ci-local    # lint · mypy · docs-check · test
 
 ## Документация
 
-| # | Документ | Содержание |
-|---|----------|------------|
-| 01 | [Тест-стратегия](docs/01-test-strategy.md) | контекст, цели, оракул, скоуп, окружения, дефекты, метрики |
-| 02 | [Архитектура](docs/02-architecture.md) | компоненты, потоки, изоляция, CI — Mermaid |
-| 03 | [Риски и зоны](docs/03-risk-assessment.md) | Z1–Z5, реестры `RQ`/`R`, трактовки, наблюдения |
-| 04 | [Тест-план](docs/04-test-plan.md) | пирамида, наборы, техники, каденс, критерии |
-| 05–07 | [Матрица](docs/05-traceability-matrix.md) · [Каталог](docs/06-test-catalog.md) · [Дефекты](docs/07-defects.md) | генерируются |
-| ADR | [Решения](docs/adr/) | почему именно так |
+| #     | Документ                                                                                                       | Содержание                                                 |
+| ----- | -------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| 01    | [Тест-стратегия](docs/01-test-strategy.md)                                                                     | контекст, цели, оракул, скоуп, окружения, дефекты, метрики |
+| 02    | [Архитектура](docs/02-architecture.md)                                                                         | компоненты, потоки, изоляция, CI — Mermaid                 |
+| 03    | [Риски и зоны](docs/03-risk-assessment.md)                                                                     | Z1–Z5, реестры `RQ`/`R`, трактовки, наблюдения             |
+| 04    | [Тест-план](docs/04-test-plan.md)                                                                              | пирамида, наборы, техники, каденс, критерии                |
+| 05–07 | [Матрица](docs/05-traceability-matrix.md) · [Каталог](docs/06-test-catalog.md) · [Дефекты](docs/07-defects.md) | генерируются                                               |
+| ADR   | [Решения](docs/adr/)                                                                                           | почему именно так                                          |

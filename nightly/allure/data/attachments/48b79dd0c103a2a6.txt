@@ -1,0 +1,3 @@
+ST108 POST /store/order
+ST201 POST /pet
+ST201 PUT /pet

@@ -1,1 +1,1 @@
-[{"uid":"bee30ddddba9260f","name":"TC-FZZ-001 · Schemathesis finds nothing new compared to the reviewed baseline","time":{"start":1796028414907,"stop":1796028438495,"duration":23588},"status":"failed","severity":"critical"}]
+[{"uid":"a319bc6ca7e11988","name":"TC-FZZ-001 · Schemathesis finds nothing new compared to the reviewed baseline","time":{"start":1796028815848,"stop":1796028840172,"duration":24324},"status":"passed","severity":"critical"}]

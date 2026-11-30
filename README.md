@@ -78,13 +78,24 @@ DEF-035/036 нашёл нагрузочный профиль; обе гонки 
 
 ## CI
 
-`static` (eslint, prettier, tsc, docs-check, pin контракта) → `api-tests` (service container по digest, L0–L3 + security,
-**покрытие API = 19/19 обязательно**) · `stability` (гейт ×3, `--shuffle`) · `mutation` · `isolated-tests` (свой
-контейнер) → `release-gate` (вердикт + бейдж) и `allure-report` (история из gh-pages, latest + `runs/<n>`).
-Для PR — `contract-diff` (oasdiff). Nightly: фаззинг, залпы конкурентности и нагрузка — каждый на своём
-контейнере → `/nightly`. **Mutation control** ([ADR-009](docs/adr/ADR-009-mutation-control.md)): прокси ломает
-ответы сервиса (8 мутаций) — suite обязан упасть на каждой. Branch protection: обязательные checks + ветка
-актуальна с `main`. Схемы — в [02-architecture](docs/02-architecture.md).
+```mermaid
+flowchart LR
+    PR[PR · push] --> ST[static<br/>eslint · prettier · tsc · docs · pin]
+    ST --> AP[api-tests<br/>gate · 305 кейсов<br/>покрытие API 19/19]
+    AP --> SB[stability<br/>гейт ×3, --shuffle]
+    AP --> IS[isolated-tests<br/>свой контейнер]
+    AP --> MU[mutation<br/>8 мутаций]
+    AP & MU --> RG[release-gate<br/>вердикт + бейдж]
+    AP & IS --> AL[Allure → Pages<br/>история, latest + runs/N]
+    RG --> BD[badge.json → Pages]
+    N[nightly · 03:00 UTC] --> F[фаззинг] & B[залпы конкурентности] & L[k6 · пороги]
+    F & B & L --> NR["→ /nightly"]
+```
+
+`isolated-tests`, `mutation` и все ночные job'ы получают каждый свой контейнер. Для PR — `contract-diff` (oasdiff:
+breaking-изменения без bump версии → red). Branch protection: все 8 проверок обязательны, ветка актуальна с `main`.
+**Mutation control** ([ADR-009](docs/adr/ADR-009-mutation-control.md)): прокси ломает ответы сервиса — suite обязан
+упасть на каждой мутации. Схемы — в [02-architecture](docs/02-architecture.md).
 
 ## Структура
 

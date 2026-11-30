@@ -15,6 +15,9 @@ from petstore_qa.testing import Cleanup, PetFactory
 
 pytestmark = [pytest.mark.functional, pytest.mark.poison]
 
+# requirement and risks shared by the cases of this module (overridable per test)
+CASE = {"requirement": "RQ-PET-ADD", "risks": ("R-06",)}
+
 
 def _owned(ids: RunIds, cleanup: Cleanup, client: PetstoreClient) -> int:
     pet_id = ids.next()
@@ -22,13 +25,7 @@ def _owned(ids: RunIds, cleanup: Cleanup, client: PetstoreClient) -> int:
     return pet_id
 
 
-@case(
-    id="TC-PSN-008",
-    title="addPet without name (required) is rejected with 405",
-    priority="P1",
-    requirement="RQ-PET-ADD",
-    risks=("R-06",),
-)
+@case("TC-PSN-008", "addPet without name (required) is rejected with 405", "P1")
 @pytest.mark.negative
 @known_bug("DEF-005")
 def test_add_pet_without_name_rejected(
@@ -38,13 +35,7 @@ def test_add_pet_without_name_rejected(
     assert response.status_code == 405, response.text
 
 
-@case(
-    id="TC-PSN-009",
-    title="addPet without photoUrls (required) is rejected with 405",
-    priority="P1",
-    requirement="RQ-PET-ADD",
-    risks=("R-06",),
-)
+@case("TC-PSN-009", "addPet without photoUrls (required) is rejected with 405", "P1")
 @pytest.mark.negative
 @known_bug("DEF-005")
 def test_add_pet_without_photo_urls_rejected(
@@ -54,13 +45,7 @@ def test_add_pet_without_photo_urls_rejected(
     assert response.status_code == 405, response.text
 
 
-@case(
-    id="TC-PSN-010",
-    title="addPet with a status outside the enum is rejected with 405",
-    priority="P1",
-    requirement="RQ-PET-ADD",
-    risks=("R-06",),
-)
+@case("TC-PSN-010", "addPet with a status outside the enum is rejected with 405", "P1")
 @pytest.mark.negative
 @known_bug("DEF-006")
 def test_add_pet_bogus_status_rejected(
@@ -71,9 +56,9 @@ def test_add_pet_bogus_status_rejected(
 
 
 @case(
-    id="TC-PSN-011",
-    title="updatePet without name is rejected and keeps the stored name",
-    priority="P1",
+    "TC-PSN-011",
+    "updatePet without name is rejected and keeps the stored name",
+    "P1",
     requirement="RQ-PET-UPD",
     risks=("R-05", "R-06"),
 )
@@ -87,11 +72,10 @@ def test_update_pet_without_name_rejected(client: PetstoreClient, pet: dict[str,
 
 
 @case(
-    id="TC-PSN-012",
-    title="updatePet with a status outside the enum is rejected",
-    priority="P1",
+    "TC-PSN-012",
+    "updatePet with a status outside the enum is rejected",
+    "P1",
     requirement="RQ-PET-UPD",
-    risks=("R-06",),
 )
 @pytest.mark.negative
 @known_bug("DEF-006")
@@ -101,11 +85,10 @@ def test_update_pet_bogus_status_rejected(client: PetstoreClient, pet: dict[str,
 
 
 @case(
-    id="TC-PSN-013",
-    title="updatePetWithForm with a status outside the enum is rejected",
-    priority="P1",
+    "TC-PSN-013",
+    "updatePetWithForm with a status outside the enum is rejected",
+    "P1",
     requirement="RQ-PET-FRM",
-    risks=("R-06",),
 )
 @pytest.mark.negative
 @known_bug("DEF-006")

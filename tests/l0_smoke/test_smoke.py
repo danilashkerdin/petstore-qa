@@ -20,9 +20,9 @@ pytestmark = pytest.mark.smoke
 
 
 @case(
-    id="TC-SMOKE-001",
-    title="Service is up and answers GET /pet/{id}",
-    priority="P0",
+    "TC-SMOKE-001",
+    "Service is up and answers GET /pet/{id}",
+    "P0",
     requirement="RQ-PET-GET",
     risks=("R-10",),
 )
@@ -34,9 +34,9 @@ def test_service_is_up(client: PetstoreClient, pet: dict[str, Any]) -> None:
 
 
 @case(
-    id="TC-SMOKE-002",
-    title="Deployed contract equals the frozen snapshot (no drift)",
-    priority="P0",
+    "TC-SMOKE-002",
+    "Deployed contract equals the frozen snapshot (no drift)",
+    "P0",
     requirement="RQ-SPEC-DRIFT",
     risks=("R-10",),
 )
@@ -47,9 +47,9 @@ def test_contract_is_not_drifted(client: PetstoreClient) -> None:
 
 
 @case(
-    id="TC-SMOKE-003",
-    title="Pet lifecycle: add → get → update → findByStatus → delete → 404",
-    priority="P0",
+    "TC-SMOKE-003",
+    "Pet lifecycle: add \u2192 get \u2192 update \u2192 find \u2192 delete",
+    "P0",
     requirement="RQ-PET-ADD",
     risks=("R-05", "R-09"),
 )
@@ -70,9 +70,9 @@ def test_pet_lifecycle(client: PetstoreClient, pet: dict[str, Any]) -> None:
 
 
 @case(
-    id="TC-SMOKE-004",
-    title="Pet in XML: add with XML body, read with Accept: application/xml",
-    priority="P1",
+    "TC-SMOKE-004",
+    "Pet in XML: XML body in, Accept: application/xml out",
+    "P1",
     requirement="RQ-PET-ADD",
     risks=("R-16",),
 )
@@ -98,9 +98,9 @@ def test_pet_xml_round_trip(client: PetstoreClient, ids: RunIds) -> None:
 
 
 @case(
-    id="TC-SMOKE-005",
-    title="Order lifecycle: place → get → delete → 404",
-    priority="P0",
+    "TC-SMOKE-005",
+    "Order lifecycle: place \u2192 get \u2192 delete \u2192 404",
+    "P0",
     requirement="RQ-ORD-PLC",
     risks=("R-09",),
 )
@@ -119,9 +119,9 @@ def test_order_lifecycle(client: PetstoreClient, pet: dict[str, Any]) -> None:
 
 
 @case(
-    id="TC-SMOKE-006",
-    title="Inventory returns a map status → integer",
-    priority="P0",
+    "TC-SMOKE-006",
+    "Inventory returns a map status \u2192 integer",
+    "P0",
     requirement="RQ-INV-GET",
     risks=("R-02",),
 )
@@ -133,9 +133,9 @@ def test_inventory_shape(client: PetstoreClient) -> None:
 
 
 @case(
-    id="TC-SMOKE-007",
-    title="User lifecycle: create → get → update → delete → 404",
-    priority="P0",
+    "TC-SMOKE-007",
+    "User lifecycle: create \u2192 get \u2192 update \u2192 delete \u2192 404",
+    "P0",
     requirement="RQ-USR-CRT",
     risks=("R-01", "R-09"),
 )
@@ -151,13 +151,7 @@ def test_user_lifecycle(client: PetstoreClient, user: dict[str, Any]) -> None:
     assert client.get_user(user["username"]).status_code == 404
 
 
-@case(
-    id="TC-SMOKE-008",
-    title="login → logout",
-    priority="P0",
-    requirement="RQ-USR-LOG",
-    risks=("R-03",),
-)
+@case("TC-SMOKE-008", "login \u2192 logout", "P0", requirement="RQ-USR-LOG", risks=("R-03",))
 def test_login_logout(client: PetstoreClient, user: dict[str, Any]) -> None:
     login = client.login(user["username"], user["password"])
     assert login.status_code == 200
@@ -166,9 +160,9 @@ def test_login_logout(client: PetstoreClient, user: dict[str, Any]) -> None:
 
 
 @case(
-    id="TC-SMOKE-009",
-    title="createWithList(2) → both users readable",
-    priority="P1",
+    "TC-SMOKE-009",
+    "createWithList(2) \u2192 both users readable",
+    "P1",
     requirement="RQ-USR-LST",
     risks=("R-01",),
 )
@@ -185,9 +179,9 @@ def test_create_with_list(client: PetstoreClient, ids: RunIds) -> None:
 
 
 @case(
-    id="TC-SMOKE-010",
-    title="uploadImage → 200 with a JSON body",
-    priority="P1",
+    "TC-SMOKE-010",
+    "uploadImage \u2192 200 with a JSON body",
+    "P1",
     requirement="RQ-PET-UPL",
     risks=("R-22",),
 )

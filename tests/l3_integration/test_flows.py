@@ -18,6 +18,9 @@ from petstore_qa.testing import OrderFactory, PetFactory, UserFactory
 
 pytestmark = pytest.mark.integration
 
+# requirement and risks shared by the cases of this module (overridable per test)
+CASE = {"requirement": "RQ-INV-GET", "risks": ("R-02", "R-15")}
+
 
 def _inventory_delta(client: PetstoreClient, before: dict[str, int], status: str) -> int:
     return client.get_inventory().json().get(status, 0) - before.get(status, 0)
@@ -25,11 +28,9 @@ def _inventory_delta(client: PetstoreClient, before: dict[str, int], status: str
 
 # ----------------------------------------------------------------------------- catalog → store
 @case(
-    id="TC-INT-001",
-    title="Catalog → order → inventory: order placement/deletion moves inventory by quantity (I-1)",
-    priority="P0",
-    requirement="RQ-INV-GET",
-    risks=("R-02", "R-15"),
+    "TC-INT-001",
+    "Order placement/deletion moves inventory by quantity (I-1)",
+    "P0",
     defects=("DEF-031",),
 )
 def test_pet_order_inventory_flow(
@@ -48,9 +49,9 @@ def test_pet_order_inventory_flow(
 
 
 @case(
-    id="TC-INT-002",
-    title="Pet lifecycle across media types: JSON → XML → form → upload → findByStatus → delete",
-    priority="P1",
+    "TC-INT-002",
+    "Pet lifecycle across media types, then search and delete",
+    "P1",
     requirement="RQ-PET-UPD",
     risks=("R-05", "R-16"),
 )
@@ -72,9 +73,9 @@ def test_pet_lifecycle_across_media_types(client: PetstoreClient, pet: dict[str,
 
 
 @case(
-    id="TC-INT-003",
-    title="User lifecycle: create → get → login → logout → update → delete → 404",
-    priority="P0",
+    "TC-INT-003",
+    "User lifecycle: create \u2192 login \u2192 update \u2192 delete \u2192 404",
+    "P0",
     requirement="RQ-USR-UPD",
     risks=("R-01", "R-09"),
 )
@@ -89,9 +90,9 @@ def test_user_lifecycle_flow(client: PetstoreClient, user: dict[str, Any]) -> No
 
 
 @case(
-    id="TC-INT-004",
-    title="Batch users: createWithList(3) → update one, delete one → the third is intact",
-    priority="P1",
+    "TC-INT-004",
+    "Batch of 3 users: update one, delete one, third intact",
+    "P1",
     requirement="RQ-USR-LST",
     risks=("R-05",),
 )
@@ -114,9 +115,9 @@ def test_batch_users_flow(client: PetstoreClient, ids: RunIds) -> None:
 
 
 @case(
-    id="TC-INT-005",
-    title="Two orders for the same pet are independent: deleting one leaves the other",
-    priority="P2",
+    "TC-INT-005",
+    "Two orders for one pet are independent",
+    "P2",
     requirement="RQ-ORD-DEL",
     risks=("R-09",),
 )
@@ -131,9 +132,9 @@ def test_orders_are_independent(
 
 
 @case(
-    id="TC-INT-006",
-    title="Search stays consistent with updates: new status finds the pet, old status does not",
-    priority="P1",
+    "TC-INT-006",
+    "Search follows status updates (new in, old out)",
+    "P1",
     requirement="RQ-PET-FBS",
     risks=("R-14",),
 )
@@ -144,13 +145,7 @@ def test_search_consistency_after_update(client: PetstoreClient, pet: dict[str, 
     assert pet["id"] not in [p["id"] for p in client.find_pets_by_status("available").json()]
 
 
-@case(
-    id="TC-INT-007",
-    title="Inventory after five mixed orders equals the sum of the deltas",
-    priority="P1",
-    requirement="RQ-INV-GET",
-    risks=("R-02", "R-15"),
-)
+@case("TC-INT-007", "Inventory after five mixed orders equals the sum of the deltas", "P1")
 def test_inventory_mixed_sequence(
     client: PetstoreClient, pet: dict[str, Any], order_factory: OrderFactory
 ) -> None:
@@ -172,9 +167,9 @@ def test_inventory_mixed_sequence(
 
 
 @case(
-    id="TC-INT-008",
-    title="Renaming a user keeps the data attached to the new name (I-2)",
-    priority="P3",
+    "TC-INT-008",
+    "Renaming a user keeps the data attached to the new name (I-2)",
+    "P3",
     requirement="RQ-USR-UPD",
     risks=("R-20",),
 )

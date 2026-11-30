@@ -15,6 +15,9 @@ from petstore_qa.testing import Cleanup
 
 pytestmark = [pytest.mark.functional, pytest.mark.destructive_to_seed]
 
+# requirement and risks shared by the cases of this module (overridable per test)
+CASE = {"requirement": "RQ-STATE-INT", "risks": ("R-08",)}
+
 SEED_PET = 1
 SEED_ORDER = 1
 
@@ -37,13 +40,7 @@ def seed_order(client: PetstoreClient, cleanup: Cleanup) -> dict[str, Any]:
     return order
 
 
-@case(
-    id="TC-SED-001",
-    title="id 1.5 must not be truncated to 1 and overwrite seed pet 1",
-    priority="P1",
-    requirement="RQ-STATE-INT",
-    risks=("R-08",),
-)
+@case("TC-SED-001", "id 1.5 must not be truncated to 1 and overwrite seed pet 1", "P1")
 @pytest.mark.negative
 @known_bug("DEF-009")
 def test_float_id_does_not_overwrite(client: PetstoreClient, seed_pet: dict[str, Any]) -> None:
@@ -52,13 +49,7 @@ def test_float_id_does_not_overwrite(client: PetstoreClient, seed_pet: dict[str,
     assert client.get_pet(SEED_PET).json()["name"] == seed_pet["name"]
 
 
-@case(
-    id="TC-SED-002",
-    title='id "1" (string) must not be coerced to 1 and overwrite seed pet 1',
-    priority="P1",
-    requirement="RQ-STATE-INT",
-    risks=("R-08",),
-)
+@case("TC-SED-002", 'id "1" (string) must not overwrite seed pet 1', "P1")
 @pytest.mark.negative
 @known_bug("DEF-009")
 def test_string_id_does_not_overwrite(client: PetstoreClient, seed_pet: dict[str, Any]) -> None:
@@ -68,9 +59,9 @@ def test_string_id_does_not_overwrite(client: PetstoreClient, seed_pet: dict[str
 
 
 @case(
-    id="TC-SED-003",
-    title="Deleting seed order 1 removes its quantity from inventory (I-1)",
-    priority="P2",
+    "TC-SED-003",
+    "Deleting seed order 1 removes its quantity (I-1)",
+    "P2",
     requirement="RQ-INV-GET",
     risks=("R-02",),
 )
@@ -83,13 +74,7 @@ def test_delete_seed_order_updates_inventory(
     assert after.get("placed", 0) == before.get("placed", 0) - seed_order["quantity"]
 
 
-@case(
-    id="TC-SED-004",
-    title="PUT on a seed pet is persisted",
-    priority="P2",
-    requirement="RQ-PET-UPD",
-    risks=("R-08",),
-)
+@case("TC-SED-004", "PUT on a seed pet is persisted", "P2", requirement="RQ-PET-UPD")
 def test_update_seed_pet(client: PetstoreClient, seed_pet: dict[str, Any], ids: RunIds) -> None:
     new_name = ids.name("seed-updated")
     assert client.update_pet({**seed_pet, "name": new_name}).status_code == 200
@@ -97,9 +82,9 @@ def test_update_seed_pet(client: PetstoreClient, seed_pet: dict[str, Any], ids: 
 
 
 @case(
-    id="TC-SED-005",
-    title="findByTags on the seed data: tag1 → pets {1, 4, 7}",
-    priority="P3",
+    "TC-SED-005",
+    "findByTags on the seed data: tag1 \u2192 pets {1, 4, 7}",
+    "P3",
     requirement="RQ-PET-FBT",
     risks=("R-14",),
 )

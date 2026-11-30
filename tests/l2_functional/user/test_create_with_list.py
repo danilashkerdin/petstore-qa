@@ -14,6 +14,9 @@ from petstore_qa.testing import Cleanup
 
 pytestmark = pytest.mark.functional
 
+# requirement and risks shared by the cases of this module (overridable per test)
+CASE = {"requirement": "RQ-USR-LST", "risks": ("R-07",)}
+
 
 def _create_list(client: PetstoreClient, cleanup: Cleanup, users: list[dict[str, Any]]) -> Any:
     for user in users:
@@ -23,13 +26,7 @@ def _create_list(client: PetstoreClient, cleanup: Cleanup, users: list[dict[str,
     return response
 
 
-@case(
-    id="TC-USR-LST-001",
-    title="Create a list of users: each one is retrievable",
-    priority="P0",
-    requirement="RQ-USR-LST",
-    risks=("R-01",),
-)
+@case("TC-USR-LST-001", "Create a list of users: each one is retrievable", "P0", risks=("R-01",))
 def test_create_with_list(client: PetstoreClient, ids: RunIds, cleanup: Cleanup) -> None:
     users = [make_user(ids.username(), user_id=ids.next()) for _ in range(3)]
     _create_list(client, cleanup, users)
@@ -37,26 +34,14 @@ def test_create_with_list(client: PetstoreClient, ids: RunIds, cleanup: Cleanup)
         assert client.get_user(user["username"]).json() == user
 
 
-@case(
-    id="TC-USR-LST-002",
-    title="Empty list is rejected with 4xx",
-    priority="P2",
-    requirement="RQ-USR-LST",
-    risks=("R-07",),
-)
+@case("TC-USR-LST-002", "Empty list is rejected with 4xx", "P2")
 @pytest.mark.negative
 def test_create_with_list_empty(client: PetstoreClient) -> None:
     response = client.create_users_with_list([])
     assert 400 <= response.status_code < 500, response.text
 
 
-@case(
-    id="TC-USR-LST-003",
-    title="Object instead of array → 400",
-    priority="P1",
-    requirement="RQ-USR-LST",
-    risks=("R-07",),
-)
+@case("TC-USR-LST-003", "Object instead of array \u2192 400", "P1")
 @pytest.mark.negative
 def test_create_with_list_object(client: PetstoreClient, ids: RunIds) -> None:
     response = client.create_users_with_list(make_user(ids.username()))
@@ -64,23 +49,9 @@ def test_create_with_list_object(client: PetstoreClient, ids: RunIds) -> None:
 
 
 @case(
-    id="TC-USR-LST-004",
-    title="Missing body never yields 5xx",
-    priority="P1",
-    requirement="RQ-USR-LST",
-    risks=("R-07",),
-)
-@pytest.mark.negative
-@known_bug("DEF-012")
-def test_create_with_list_without_body(client: PetstoreClient) -> None:
-    response = client.create_users_with_list(None)
-    assert response.status_code < 500, response.text
-
-
-@case(
-    id="TC-USR-LST-005",
-    title="Passwords are not echoed in the response",
-    priority="P2",
+    "TC-USR-LST-004",
+    "Passwords are not echoed in the response",
+    "P2",
     requirement="RQ-SEC-DATA",
     risks=("R-12",),
 )

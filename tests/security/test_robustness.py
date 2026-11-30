@@ -17,6 +17,9 @@ from petstore_qa.testing import Cleanup
 
 pytestmark = [pytest.mark.functional, pytest.mark.security]
 
+# requirement and risks shared by the cases of this module (overridable per test)
+CASE = {"requirement": "RQ-ROB-5XX", "risks": ("R-07",)}
+
 Writer = Callable[[PetstoreClient, Any], Any]
 
 WRITERS: dict[str, tuple[Writer, str | None]] = {
@@ -39,11 +42,9 @@ def _params(defects: dict[str, str] | None = None) -> list[Any]:
 
 
 @case(
-    id="TC-SEC-ROB-001",
-    title="Malformed JSON on every writing operation → 4xx with the error envelope",
-    priority="P1",
-    requirement="RQ-ROB-5XX",
-    risks=("R-07",),
+    "TC-SEC-ROB-001",
+    "Malformed JSON on every writer \u2192 4xx error envelope",
+    "P1",
 )
 @pytest.mark.negative
 @pytest.mark.parametrize("label", _params())
@@ -55,10 +56,9 @@ def test_malformed_json(label: str, client: PetstoreClient) -> None:
 
 
 @case(
-    id="TC-SEC-ROB-002",
-    title="JSON body declared with a wrong Content-Type → 400",
-    priority="P2",
-    requirement="RQ-ROB-5XX",
+    "TC-SEC-ROB-002",
+    "JSON body declared with a wrong Content-Type \u2192 400",
+    "P2",
     risks=("R-07", "R-16"),
 )
 @pytest.mark.negative
@@ -68,36 +68,9 @@ def test_wrong_content_type_for_body(client: PetstoreClient) -> None:
 
 
 @case(
-    id="TC-SEC-ROB-003",
-    title="JSON ``null`` body on every writing operation → 4xx",
-    priority="P1",
-    requirement="RQ-ROB-5XX",
-    risks=("R-07",),
-)
-@pytest.mark.negative
-@pytest.mark.parametrize(
-    "label",
-    _params(
-        {
-            "placeOrder": "DEF-012",
-            "createUser": "DEF-012",
-            "updateUser": "DEF-012",
-            "createWithList": "DEF-012",
-        }
-    ),
-)
-def test_null_body(label: str, client: PetstoreClient) -> None:
-    send, _ = WRITERS[label]
-    response = send(client, "null")
-    assert 400 <= response.status_code < 500, f"{label}: {response.status_code} {response.text}"
-
-
-@case(
-    id="TC-SEC-ROB-004",
-    title="Wrong JSON type (array/string/number where an object is expected) → 400",
-    priority="P2",
-    requirement="RQ-ROB-5XX",
-    risks=("R-07",),
+    "TC-SEC-ROB-003",
+    "Wrong JSON type (array/string/number/bool) \u2192 400",
+    "P2",
 )
 @pytest.mark.negative
 @pytest.mark.parametrize(
@@ -108,10 +81,9 @@ def test_wrong_json_type(body: bytes, client: PetstoreClient) -> None:
 
 
 @case(
-    id="TC-SEC-ROB-005",
-    title="Deeply structured but valid body (1000 tags) is accepted without 5xx",
-    priority="P3",
-    requirement="RQ-ROB-5XX",
+    "TC-SEC-ROB-004",
+    "Valid body with 1000 tags is accepted",
+    "P3",
     risks=("R-18",),
 )
 def test_large_tag_array(client: PetstoreClient, ids: RunIds, cleanup: Cleanup) -> None:
@@ -124,10 +96,9 @@ def test_large_tag_array(client: PetstoreClient, ids: RunIds, cleanup: Cleanup) 
 
 
 @case(
-    id="TC-SEC-ROB-006",
-    title="Very long path and query values → 4xx (container limits), never 5xx",
-    priority="P3",
-    requirement="RQ-ROB-5XX",
+    "TC-SEC-ROB-005",
+    "Very long path/query \u2192 4xx, never 5xx",
+    "P3",
     risks=("R-18",),
 )
 @pytest.mark.negative

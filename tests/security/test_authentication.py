@@ -15,9 +15,9 @@ SQLI = "' OR '1'='1"
 
 
 @case(
-    id="TC-SEC-AUTHN-001",
-    title="login with SQL-injection payloads → 400, no session",
-    priority="P0",
+    "TC-SEC-AUTHN-001",
+    "login with SQL-injection payloads \u2192 400, no session",
+    "P0",
     requirement="RQ-SEC-INJ",
     risks=("R-03", "R-19"),
 )
@@ -34,9 +34,9 @@ def test_login_injection_payloads(username: str, password: str, client: Petstore
 
 
 @case(
-    id="TC-SEC-AUTHN-002",
-    title="login for a deleted user → 400",
-    priority="P1",
+    "TC-SEC-AUTHN-002",
+    "login for a deleted user \u2192 400",
+    "P1",
     requirement="RQ-SEC-AUTHN",
     risks=("R-03",),
 )

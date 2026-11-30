@@ -7,7 +7,7 @@ type: contract
 status: open
 zone: Z2
 requirements: [RQ-SEC-DATA, RQ-USR-GET, RQ-USR-CRT, RQ-USR-UPD, RQ-USR-LST]
-found_by: [TC-USR-CRT-008, TC-USR-GET-004, TC-USR-UPD-007, TC-USR-LST-005]
+found_by: [TC-USR-CRT-006, TC-USR-GET-004, TC-USR-UPD-005, TC-USR-LST-004]
 issue: 21
 ---
 

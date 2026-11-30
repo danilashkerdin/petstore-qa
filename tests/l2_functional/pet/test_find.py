@@ -14,6 +14,9 @@ from petstore_qa.testing import Cleanup, PetFactory
 
 pytestmark = pytest.mark.functional
 
+# requirement and risks shared by the cases of this module (overridable per test)
+CASE = {"requirement": "RQ-PET-FBT", "risks": ("R-14",)}
+
 
 def _ids(response: Any) -> list[int]:
     assert response.status_code == 200, response.text
@@ -27,11 +30,10 @@ def _statuses(response: Any) -> set[str]:
 
 # ----------------------------------------------------------------------------- findByStatus
 @case(
-    id="TC-PET-FBS-001",
-    title="Filter by one status returns the owned pet and nothing with another status",
-    priority="P0",
+    "TC-PET-FBS-001",
+    "One status returns the owned pet, no other statuses",
+    "P0",
     requirement="RQ-PET-FBS",
-    risks=("R-14",),
 )
 def test_find_by_status_single(client: PetstoreClient, pet_factory: PetFactory) -> None:
     pending = pet_factory(status="pending")
@@ -41,11 +43,10 @@ def test_find_by_status_single(client: PetstoreClient, pet_factory: PetFactory) 
 
 
 @case(
-    id="TC-PET-FBS-002",
-    title="Several status values return the union of matches",
-    priority="P1",
+    "TC-PET-FBS-002",
+    "Several status values return the union of matches",
+    "P1",
     requirement="RQ-PET-FBS",
-    risks=("R-14",),
 )
 @known_bug("DEF-013")
 def test_find_by_status_multiple(client: PetstoreClient, pet_factory: PetFactory) -> None:
@@ -56,9 +57,9 @@ def test_find_by_status_multiple(client: PetstoreClient, pet_factory: PetFactory
 
 
 @case(
-    id="TC-PET-FBS-003",
-    title="Status outside the enum → 400",
-    priority="P1",
+    "TC-PET-FBS-003",
+    "Status outside the enum \u2192 400",
+    "P1",
     requirement="RQ-PET-FBS",
     risks=("R-06",),
 )
@@ -73,11 +74,10 @@ def test_find_by_status_invalid(status: str, client: PetstoreClient) -> None:
 
 
 @case(
-    id="TC-PET-FBS-004",
-    title="Without the status parameter the declared default (available) applies",
-    priority="P2",
+    "TC-PET-FBS-004",
+    "No status parameter \u2192 declared default (available)",
+    "P2",
     requirement="RQ-PET-FBS",
-    risks=("R-14",),
 )
 @known_bug("DEF-026")
 def test_find_by_status_default(client: PetstoreClient, pet: dict[str, Any]) -> None:
@@ -87,11 +87,10 @@ def test_find_by_status_default(client: PetstoreClient, pet: dict[str, Any]) -> 
 
 
 @case(
-    id="TC-PET-FBS-005",
-    title="A mix of valid and invalid status values is rejected (400)",
-    priority="P2",
+    "TC-PET-FBS-005",
+    "A mix of valid and invalid status values is rejected (400)",
+    "P2",
     requirement="RQ-PET-FBS",
-    risks=("R-14",),
 )
 @pytest.mark.negative
 @pytest.mark.parametrize(
@@ -106,9 +105,9 @@ def test_find_by_status_mixed_validity(statuses: list[str], client: PetstoreClie
 
 
 @case(
-    id="TC-PET-FBS-006",
-    title="Comma-separated status is one (invalid) value per the declared serialization (I-7)",
-    priority="P3",
+    "TC-PET-FBS-006",
+    "Comma-separated status is one invalid value (I-7)",
+    "P3",
     requirement="RQ-PET-FBS",
     risks=("R-11",),
     defects=("DEF-030",),
@@ -129,37 +128,19 @@ def _add_tagged(
 
 
 # ----------------------------------------------------------------------------- findByTags
-@case(
-    id="TC-PET-FBT-001",
-    title="Filter by one tag returns the owned pet",
-    priority="P0",
-    requirement="RQ-PET-FBT",
-    risks=("R-14",),
-)
+@case("TC-PET-FBT-001", "Filter by one tag returns the owned pet", "P0")
 def test_find_by_tags_single(client: PetstoreClient, ids: RunIds, pet_factory: PetFactory) -> None:
     tag = ids.tag()
     pet = pet_factory(tags=[{"id": ids.next(), "name": tag}])
     assert pet["id"] in _ids(client.find_pets_by_tags(tag))
 
 
-@case(
-    id="TC-PET-FBT-002",
-    title="Unknown tag → 200 with an empty list",
-    priority="P1",
-    requirement="RQ-PET-FBT",
-    risks=("R-14",),
-)
+@case("TC-PET-FBT-002", "Unknown tag \u2192 200 with an empty list", "P1")
 def test_find_by_tags_unknown(client: PetstoreClient, ids: RunIds) -> None:
     assert _ids(client.find_pets_by_tags(ids.tag())) == []
 
 
-@case(
-    id="TC-PET-FBT-003",
-    title="Several tags return the union without duplicates",
-    priority="P2",
-    requirement="RQ-PET-FBT",
-    risks=("R-14",),
-)
+@case("TC-PET-FBT-003", "Several tags return the union without duplicates", "P2")
 @known_bug("DEF-024")
 def test_find_by_tags_multiple_no_duplicates(
     client: PetstoreClient, ids: RunIds, cleanup: Cleanup
@@ -171,25 +152,13 @@ def test_find_by_tags_multiple_no_duplicates(
     assert sorted(found) == sorted({only_a["id"], both["id"]})
 
 
-@case(
-    id="TC-PET-FBT-004",
-    title="Without the tags parameter → 400 (I-3)",
-    priority="P2",
-    requirement="RQ-PET-FBT",
-    risks=("R-14",),
-)
+@case("TC-PET-FBT-004", "Without the tags parameter \u2192 400 (I-3)", "P2")
 @pytest.mark.negative
 def test_find_by_tags_missing(client: PetstoreClient) -> None:
     assert client.find_pets_by_tags(None).status_code == 400
 
 
-@case(
-    id="TC-PET-FBT-005",
-    title="Tag matching is case-sensitive (uppercase tag → empty)",
-    priority="P3",
-    requirement="RQ-PET-FBT",
-    risks=("R-14",),
-)
+@case("TC-PET-FBT-005", "Tag matching is case-sensitive (uppercase tag \u2192 empty)", "P3")
 def test_find_by_tags_case_sensitive(
     client: PetstoreClient, ids: RunIds, pet_factory: PetFactory
 ) -> None:
@@ -198,13 +167,7 @@ def test_find_by_tags_case_sensitive(
     assert _ids(client.find_pets_by_tags(tag.upper())) == []
 
 
-@case(
-    id="TC-PET-FBT-006",
-    title="A pet with several tags is found by each of them",
-    priority="P1",
-    requirement="RQ-PET-FBT",
-    risks=("R-14",),
-)
+@case("TC-PET-FBT-006", "A pet with several tags is found by each of them", "P1")
 def test_find_by_tags_pet_with_several_tags(
     client: PetstoreClient, ids: RunIds, pet_factory: PetFactory
 ) -> None:
@@ -215,10 +178,9 @@ def test_find_by_tags_pet_with_several_tags(
 
 
 @case(
-    id="TC-PET-FBT-007",
-    title="Comma-separated tags are one (unknown) tag per the declared serialization (I-7)",
-    priority="P3",
-    requirement="RQ-PET-FBT",
+    "TC-PET-FBT-007",
+    "Comma-separated tags are one unknown tag (I-7)",
+    "P3",
     risks=("R-11",),
     defects=("DEF-030",),
 )

@@ -148,11 +148,12 @@ class AllureReporter:
         allure.dynamic.label("layer", _level(item))
         allure.dynamic.label("tc", meta.id)
         allure.dynamic.label("priority", meta.priority)
-        allure.dynamic.label("requirement", meta.requirement)
-        requirement = traceability.requirements().get(meta.requirement)
+        if meta.requirement is not None:
+            allure.dynamic.label("requirement", meta.requirement)
+        requirement = traceability.requirements().get(meta.requirement or "")
         if requirement:
             allure.dynamic.label("zone", requirement.zone)
-        for risk in meta.risks:
+        for risk in meta.risks or ():
             allure.dynamic.label("risk", risk)
         github = petstore_config.settings().github_url
         referenced = [str(m.args[0]) for m in item.iter_markers("known_bug") if m.args]
@@ -188,19 +189,6 @@ class AllureReporter:
         (results_dir / "environment.properties").write_text(
             "\n".join(lines) + "\n", encoding="ascii"
         )
-
-
-class NullReporter:
-    """No-op backend (scripts, load generation, collection)."""
-
-    def exchange(self, response: httpx.Response) -> None:
-        return None
-
-    def test_started(self, item: pytest.Item) -> None:
-        return None
-
-    def session_started(self, config: pytest.Config) -> None:
-        return None
 
 
 REPORTER: Reporter = AllureReporter()

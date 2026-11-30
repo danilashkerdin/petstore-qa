@@ -114,7 +114,6 @@ def requirement_for_operation(method: str, path: str) -> str:
 
 
 _RISK_ROW = re.compile(r"^\|\s*(R-\d{2})\s*\|", re.MULTILINE)
-_INTERP_ROW = re.compile(r"^\|\s*(I-\d+)\s*\|", re.MULTILINE)
 
 
 @lru_cache(maxsize=1)
@@ -122,10 +121,3 @@ def risk_ids() -> tuple[str, ...]:
     """Risk ids parsed from the risk register table of docs/03-risk-assessment.md."""
     text = (contract.REPO_ROOT / "docs" / "03-risk-assessment.md").read_text(encoding="utf-8")
     return tuple(_RISK_ROW.findall(text))
-
-
-@lru_cache(maxsize=1)
-def interpretation_ids() -> tuple[str, ...]:
-    """Fixed-interpretation ids (``I-…``) parsed from docs/03-risk-assessment.md."""
-    text = (contract.REPO_ROOT / "docs" / "03-risk-assessment.md").read_text(encoding="utf-8")
-    return tuple(_INTERP_ROW.findall(text))

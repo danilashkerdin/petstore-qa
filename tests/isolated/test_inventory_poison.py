@@ -15,17 +15,19 @@ from petstore_qa.models import ORDER_STATUSES
 
 pytestmark = [pytest.mark.functional, pytest.mark.poison]
 
+# requirement and risks shared by the cases of this module (overridable per test)
+CASE = {"requirement": "RQ-INV-GET", "risks": ("R-02",)}
+
 
 def _inventory(client: PetstoreClient) -> Any:
     return client.get_inventory()
 
 
 @case(
-    id="TC-PSN-006",
-    title="Order without status is rejected or at least keeps inventory available",
-    priority="P0",
+    "TC-PSN-006",
+    "Order without status keeps inventory available",
+    "P0",
     requirement="RQ-STATE-INT",
-    risks=("R-02",),
 )
 @pytest.mark.negative
 @known_bug("DEF-004")
@@ -42,13 +44,7 @@ def test_order_without_status_keeps_inventory(client: PetstoreClient, ids: RunId
     )
 
 
-@case(
-    id="TC-PSN-007",
-    title="Order with a status outside the enum does not create junk inventory keys",
-    priority="P1",
-    requirement="RQ-INV-GET",
-    risks=("R-02",),
-)
+@case("TC-PSN-007", "Order with a non-enum status adds no junk inventory keys", "P1")
 @pytest.mark.negative
 @known_bug("DEF-007")
 def test_order_bogus_status_inventory_keys(client: PetstoreClient, ids: RunIds) -> None:
@@ -61,9 +57,9 @@ def test_order_bogus_status_inventory_keys(client: PetstoreClient, ids: RunIds) 
 
 
 @case(
-    id="TC-PSN-014",
-    title="Order with a status outside the enum is rejected (405 Invalid input)",
-    priority="P1",
+    "TC-PSN-014",
+    "Order with a non-enum status \u2192 405 Invalid input",
+    "P1",
     requirement="RQ-ORD-PLC",
     risks=("R-02", "R-06"),
 )
@@ -78,12 +74,6 @@ def test_order_bogus_status_rejected(client: PetstoreClient, ids: RunIds) -> Non
         client.delete_order(order_id)
 
 
-@case(
-    id="TC-PSN-015",
-    title="On a clean container the inventory keys are exactly the enum",
-    priority="P2",
-    requirement="RQ-INV-GET",
-    risks=("R-02",),
-)
+@case("TC-PSN-015", "On a clean container the inventory keys are exactly the enum", "P2")
 def test_inventory_keys_are_enum(client: PetstoreClient) -> None:
     assert set(_inventory(client).json()) <= set(ORDER_STATUSES)

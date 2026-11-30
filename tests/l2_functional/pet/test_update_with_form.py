@@ -9,11 +9,12 @@ import pytest
 from petstore_qa.case_meta import case, known_bug
 from petstore_qa.client import PetstoreClient
 from petstore_qa.ids import RunIds
-from petstore_qa.testing import PetFactory
+from petstore_qa.testing import MISSING_ID, PetFactory
 
 pytestmark = pytest.mark.functional
 
-MISSING_ID = 9_876_543_210
+# requirement and risks shared by the cases of this module (overridable per test)
+CASE = {"requirement": "RQ-PET-FRM", "risks": ("R-05",)}
 
 
 @pytest.fixture
@@ -27,13 +28,7 @@ def rich_pet(pet_factory: PetFactory, ids: RunIds) -> dict[str, Any]:
     )
 
 
-@case(
-    id="TC-PET-FRM-001",
-    title="Update name and status together: both persisted, other fields intact",
-    priority="P0",
-    requirement="RQ-PET-FRM",
-    risks=("R-05",),
-)
+@case("TC-PET-FRM-001", "Update name and status: persisted, other fields intact", "P0")
 def test_form_update_name_and_status(client: PetstoreClient, rich_pet: dict[str, Any]) -> None:
     response = client.update_pet_with_form(rich_pet["id"], name="renamed", status="available")
     assert response.status_code == 200
@@ -44,13 +39,7 @@ def test_form_update_name_and_status(client: PetstoreClient, rich_pet: dict[str,
     assert got["photoUrls"] == rich_pet["photoUrls"]
 
 
-@case(
-    id="TC-PET-FRM-002",
-    title="Update only name: status must be preserved (partial update)",
-    priority="P1",
-    requirement="RQ-PET-FRM",
-    risks=("R-05",),
-)
+@case("TC-PET-FRM-002", "Update only name: status must be preserved (partial update)", "P1")
 @known_bug("DEF-010")
 def test_form_update_name_only_keeps_status(
     client: PetstoreClient, rich_pet: dict[str, Any]
@@ -61,11 +50,9 @@ def test_form_update_name_only_keeps_status(
 
 
 @case(
-    id="TC-PET-FRM-003",
-    title="Update only status: accepted (both parameters are optional), name preserved",
-    priority="P2",
-    requirement="RQ-PET-FRM",
-    risks=("R-05",),
+    "TC-PET-FRM-003",
+    "Update only status: accepted, name preserved",
+    "P2",
 )
 @known_bug("DEF-023")
 def test_form_update_status_only(client: PetstoreClient, rich_pet: dict[str, Any]) -> None:
@@ -76,11 +63,7 @@ def test_form_update_status_only(client: PetstoreClient, rich_pet: dict[str, Any
 
 
 @case(
-    id="TC-PET-FRM-004",
-    title="No parameters at all → 4xx (nothing to update)",
-    priority="P3",
-    requirement="RQ-PET-FRM",
-    risks=("R-07",),
+    "TC-PET-FRM-004", "No parameters at all \u2192 4xx (nothing to update)", "P3", risks=("R-07",)
 )
 @pytest.mark.negative
 def test_form_update_no_params(client: PetstoreClient, pet: dict[str, Any]) -> None:
@@ -88,13 +71,7 @@ def test_form_update_no_params(client: PetstoreClient, pet: dict[str, Any]) -> N
     assert 400 <= response.status_code < 500, response.text
 
 
-@case(
-    id="TC-PET-FRM-005",
-    title="Non-existent pet → 404",
-    priority="P1",
-    requirement="RQ-PET-FRM",
-    risks=("R-08",),
-)
+@case("TC-PET-FRM-005", "Non-existent pet \u2192 404", "P1", risks=("R-08",))
 @pytest.mark.negative
 def test_form_update_not_found(client: PetstoreClient) -> None:
     assert client.update_pet_with_form(MISSING_ID, name="x", status="available").status_code == 404

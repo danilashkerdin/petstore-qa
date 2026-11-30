@@ -15,6 +15,9 @@ from petstore_qa.testing import UserFactory
 
 pytestmark = [pytest.mark.functional, pytest.mark.poison]
 
+# requirement and risks shared by the cases of this module (overridable per test)
+CASE = {"requirement": "RQ-STATE-INT", "risks": ("R-01",)}
+
 
 def _store_still_works(client: PetstoreClient, username: str) -> None:
     """The user subsystem must still serve other users after a poisoning attempt."""
@@ -24,11 +27,9 @@ def _store_still_works(client: PetstoreClient, username: str) -> None:
 
 
 @case(
-    id="TC-PSN-002",
-    title="After a user-without-username request other users remain readable (no cascade)",
-    priority="P0",
-    requirement="RQ-STATE-INT",
-    risks=("R-01",),
+    "TC-PSN-002",
+    "Nameless user must not break other users (no cascade)",
+    "P0",
 )
 @known_bug("DEF-001")
 def test_user_store_survives_nameless_user(client: PetstoreClient, user: dict[str, Any]) -> None:
@@ -38,13 +39,7 @@ def test_user_store_survives_nameless_user(client: PetstoreClient, user: dict[st
     assert client.get_user("qa_after_poison").status_code == 200
 
 
-@case(
-    id="TC-PSN-001",
-    title="createUser without username is rejected (4xx)",
-    priority="P0",
-    requirement="RQ-STATE-INT",
-    risks=("R-01",),
-)
+@case("TC-PSN-001", "createUser without username is rejected (4xx)", "P0")
 @pytest.mark.negative
 @known_bug("DEF-001")
 def test_user_without_username_rejected(client: PetstoreClient) -> None:
@@ -52,13 +47,7 @@ def test_user_without_username_rejected(client: PetstoreClient) -> None:
     assert 400 <= response.status_code < 500, response.text
 
 
-@case(
-    id="TC-PSN-003",
-    title="createWithList with an element without username is rejected",
-    priority="P0",
-    requirement="RQ-STATE-INT",
-    risks=("R-01",),
-)
+@case("TC-PSN-003", "createWithList with an element without username is rejected", "P0")
 @pytest.mark.negative
 @known_bug("DEF-001")
 def test_list_with_nameless_element_rejected(client: PetstoreClient) -> None:
@@ -66,13 +55,7 @@ def test_list_with_nameless_element_rejected(client: PetstoreClient) -> None:
     assert 400 <= response.status_code < 500, response.text
 
 
-@case(
-    id="TC-PSN-004",
-    title="updateUser with a body without username is rejected",
-    priority="P0",
-    requirement="RQ-STATE-INT",
-    risks=("R-01",),
-)
+@case("TC-PSN-004", "updateUser with a body without username is rejected", "P0")
 @pytest.mark.negative
 @known_bug("DEF-001")
 def test_update_dropping_username_rejected(client: PetstoreClient, user: dict[str, Any]) -> None:
@@ -80,13 +63,7 @@ def test_update_dropping_username_rejected(client: PetstoreClient, user: dict[st
     assert 400 <= response.status_code < 500, response.text
 
 
-@case(
-    id="TC-PSN-005",
-    title="username: null is rejected like a missing username",
-    priority="P0",
-    requirement="RQ-STATE-INT",
-    risks=("R-01",),
-)
+@case("TC-PSN-005", "username: null is rejected like a missing username", "P0")
 @pytest.mark.negative
 @known_bug("DEF-001")
 def test_null_username_rejected(client: PetstoreClient, user_factory: UserFactory) -> None:

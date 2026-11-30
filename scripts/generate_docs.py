@@ -21,14 +21,10 @@ import sys
 from collections import defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import TYPE_CHECKING
 
 import pytest
 
-if (
-    TYPE_CHECKING
-):  # imported lazily at runtime: pytest must not see petstore_qa imported before collection
-    from petstore_qa import case_meta
+from petstore_qa import case_meta, contract, defects, traceability
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
@@ -82,13 +78,15 @@ def collect() -> dict[str, Collected]:
         "--import-mode=importlib",
         "-o",
         "addopts=",
+        # petstore_qa is already imported (we use its registries): silence pytest's rewrite warning
+        "-W",
+        "ignore::pytest.PytestAssertRewriteWarning",
         str(ROOT / "tests"),
     ]
     with contextlib.redirect_stdout(io.StringIO()):
         code: int = pytest.main(args, plugins=[plugin])
     if code != 0:
         raise SystemExit(f"collection failed (exit {code})")
-    from petstore_qa import case_meta  # noqa: PLC0415 - imported after pytest.main on purpose
 
     collected: dict[str, Collected] = {}
     for item in plugin.items:
@@ -130,11 +128,11 @@ def _area(parts: tuple[str, ...]) -> str:
 # ----------------------------------------------------------------------------- traceability
 def _requirement_coverage(items: dict[str, Collected]) -> dict[str, dict[str, set[str]]]:
     """RQ → level → case ids (parametrised L1 recipes extend coverage to their operation's RQ)."""
-    from petstore_qa import traceability  # noqa: PLC0415
 
     coverage: dict[str, dict[str, set[str]]] = defaultdict(lambda: defaultdict(set))
     for item in items.values():
-        coverage[item.case.requirement][item.level].add(item.case_id)
+        if item.case.requirement is not None:
+            coverage[item.case.requirement][item.level].add(item.case_id)
         for op_id, rq in traceability.OPERATION_REQUIREMENTS.items():
             if any(p.startswith(f"{op_id}:") or p == op_id for p in _param_ids(item)):
                 coverage[rq]["L1"].add(item.case_id)
@@ -148,7 +146,6 @@ def _param_ids(item: Collected) -> list[str]:
 
 
 def _requirements_table(items: dict[str, Collected]) -> list[str]:
-    from petstore_qa import defects, traceability  # noqa: PLC0415
 
     cov = _requirement_coverage(items)
     reqs = traceability.requirements()
@@ -178,7 +175,6 @@ def _requirements_table(items: dict[str, Collected]) -> list[str]:
 
 
 def _card_link(defect_id: str) -> str:
-    from petstore_qa import defects  # noqa: PLC0415
 
     card = defects.defect(defect_id)
     assert card is not None
@@ -194,13 +190,12 @@ def _risk_id_and_title(line: str) -> tuple[str, str] | None:
 
 
 def _risks_table(items: dict[str, Collected]) -> list[str]:
-    from petstore_qa import traceability  # noqa: PLC0415
 
     text = (DOCS / "03-risk-assessment.md").read_text(encoding="utf-8")
     titles = dict(filter(None, map(_risk_id_and_title, text.splitlines())))
     by_risk: dict[str, set[str]] = defaultdict(set)
     for item in items.values():
-        for risk in item.case.risks:
+        for risk in item.case.risks or ():
             by_risk[risk].add(item.case_id)
     lines = [
         "",
@@ -234,7 +229,6 @@ def _n(by_level: dict[str, set[str]], level: str) -> str:
 
 
 def _operation_table(items: dict[str, Collected]) -> list[str]:
-    from petstore_qa import contract, traceability  # noqa: PLC0415
 
     cov = _requirement_coverage(items)
     lines = [
@@ -283,8 +277,8 @@ def _catalog(items: dict[str, Collected]) -> list[str]:
                             f"`{c.case_id}`",
                             c.case.title,
                             c.case.priority,
-                            f"`{c.case.requirement}`",
-                            ", ".join(c.case.risks) or "—",
+                            f"`{c.case.requirement}`" if c.case.requirement else "—",
+                            ", ".join(c.case.risks or ()) or "—",
                             params,
                             bugs,
                         ]
@@ -296,7 +290,6 @@ def _catalog(items: dict[str, Collected]) -> list[str]:
 
 # ----------------------------------------------------------------------------- defects
 def _defects() -> list[str]:
-    from petstore_qa import defects  # noqa: PLC0415
 
     cards = sorted(defects.load_defects().values(), key=lambda c: c.id)
     sev_order = defects.SEVERITIES
@@ -345,7 +338,6 @@ def render(items: dict[str, Collected]) -> dict[str, str]:
 
 def _unlinked_defects(items: dict[str, Collected]) -> list[str]:
     """Cards whose ``found_by`` references case ids that are not in the suite."""
-    from petstore_qa import defects  # noqa: PLC0415
 
     known = {item.case_id for item in items.values()}
     return [

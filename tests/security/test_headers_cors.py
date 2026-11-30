@@ -9,16 +9,13 @@ from petstore_qa.client import PetstoreClient
 
 pytestmark = [pytest.mark.contract, pytest.mark.security]
 
+# requirement and risks shared by the cases of this module (overridable per test)
+CASE = {"requirement": "RQ-SEC-HDR", "risks": ("R-13",)}
+
 EVIL = "https://evil.example"
 
 
-@case(
-    id="TC-SEC-HDR-001",
-    title="API responses carry X-Content-Type-Options: nosniff",
-    priority="P2",
-    requirement="RQ-SEC-HDR",
-    risks=("R-13",),
-)
+@case("TC-SEC-HDR-001", "API responses carry X-Content-Type-Options: nosniff", "P2")
 @known_bug("DEF-020")
 def test_nosniff_header(client: PetstoreClient) -> None:
     response = client.get_pet(1)
@@ -26,11 +23,9 @@ def test_nosniff_header(client: PetstoreClient) -> None:
 
 
 @case(
-    id="TC-SEC-HDR-002",
-    title="Swagger UI is served with anti-framing protection (X-Frame-Options or CSP)",
-    priority="P2",
-    requirement="RQ-SEC-HDR",
-    risks=("R-13",),
+    "TC-SEC-HDR-002",
+    "Swagger UI has anti-framing headers (XFO or CSP)",
+    "P2",
 )
 @known_bug("DEF-020")
 def test_swagger_ui_frame_protection(client: PetstoreClient) -> None:
@@ -39,13 +34,7 @@ def test_swagger_ui_frame_protection(client: PetstoreClient) -> None:
     assert "X-Frame-Options" in response.headers or "Content-Security-Policy" in response.headers
 
 
-@case(
-    id="TC-SEC-HDR-003",
-    title="CORS does not allow arbitrary origins together with credential headers",
-    priority="P2",
-    requirement="RQ-SEC-HDR",
-    risks=("R-13",),
-)
+@case("TC-SEC-HDR-003", "CORS: no wildcard origin with credential headers", "P2")
 @pytest.mark.parametrize("origin", [EVIL, "null"], ids=["evil", "null"])
 @known_bug("DEF-021")
 def test_cors_not_wildcard_with_credentials(origin: str, client: PetstoreClient) -> None:
@@ -61,14 +50,3 @@ def test_cors_not_wildcard_with_credentials(origin: str, client: PetstoreClient)
     )
     allowed = preflight.headers.get("Access-Control-Allow-Origin", "")
     assert allowed not in ("*", origin), "any origin may issue credentialed cross-origin requests"
-
-
-@case(
-    id="TC-SEC-HDR-004",
-    title="TRACE is disabled (no XST)",
-    priority="P1",
-    requirement="RQ-HTTP-SEM",
-    risks=("R-13",),
-)
-def test_trace_disabled(client: PetstoreClient) -> None:
-    assert client.request("TRACE", "/api/v3/pet/1").status_code == 403

@@ -32,23 +32,22 @@ def _explain(entries: list[fuzz.BaselineEntry], finding: fuzz.Finding) -> str:
 
 
 def _summary(run: fuzz.FuzzRun, entries: list[fuzz.BaselineEntry], new: set[fuzz.Finding]) -> str:
-    lines = [
+    head = (
         f"Schemathesis: {run.test_cases} cases · {len(run.findings)} findings · "
         f"baseline {len(entries)} · seed {run.seed} · new {len(new)}"
-    ]
+    )
+    lines = [head]
     for f in sorted(run.findings):
         marker = "NEW" if f in new else "known"
-        lines.append(
-            f"[{marker}] {f.code} {f.operation} — {run.titles.get(f.code, '')} "
-            f"({_explain(entries, f)})"
-        )
+        lines.append(f"[{marker}] {f.code} {f.operation} — {run.titles.get(f.code, '')}")
+        lines.append(f"      {_explain(entries, f)}")
     return "\n".join(lines)
 
 
 @case(
-    id="TC-FZZ-001",
-    title="Schemathesis finds nothing new compared to the reviewed baseline",
-    priority="P1",
+    "TC-FZZ-001",
+    "Schemathesis finds nothing new vs the baseline",
+    "P1",
     requirement="RQ-ROB-5XX",
     risks=("R-06", "R-07"),
 )

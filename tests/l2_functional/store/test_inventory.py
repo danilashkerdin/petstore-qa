@@ -17,6 +17,9 @@ from petstore_qa.testing import OrderFactory
 
 pytestmark = pytest.mark.functional
 
+# requirement and risks shared by the cases of this module (overridable per test)
+CASE = {"requirement": "RQ-INV-GET", "risks": ("R-02",)}
+
 
 def _inventory(client: PetstoreClient) -> dict[str, int]:
     response = client.get_inventory()
@@ -29,13 +32,7 @@ def _delta(before: dict[str, int], after: dict[str, int], status: str) -> int:
     return after.get(status, 0) - before.get(status, 0)
 
 
-@case(
-    id="TC-INV-001",
-    title="Inventory is a map of status → integer containing the enum keys",
-    priority="P0",
-    requirement="RQ-INV-GET",
-    risks=("R-02",),
-)
+@case("TC-INV-001", "Inventory: map status \u2192 integer with the enum keys", "P0")
 def test_inventory_shape(client: PetstoreClient) -> None:
     inventory = _inventory(client)
     assert {"placed", "approved", "delivered"} <= set(inventory)
@@ -43,10 +40,9 @@ def test_inventory_shape(client: PetstoreClient) -> None:
 
 
 @case(
-    id="TC-INV-002",
-    title="Placing an order increases its status by the order quantity (I-1)",
-    priority="P0",
-    requirement="RQ-INV-GET",
+    "TC-INV-002",
+    "Placing an order adds its quantity to the status (I-1)",
+    "P0",
     risks=("R-02", "R-15"),
 )
 def test_inventory_delta_on_place(
@@ -58,11 +54,9 @@ def test_inventory_delta_on_place(
 
 
 @case(
-    id="TC-INV-003",
-    title="Deleting the order decreases its status back (I-1; contract wording is DEF-031)",
-    priority="P1",
-    requirement="RQ-INV-GET",
-    risks=("R-02",),
+    "TC-INV-003",
+    "Deleting the order subtracts its quantity (I-1)",
+    "P1",
     defects=("DEF-031",),
 )
 def test_inventory_delta_on_delete(
@@ -75,10 +69,9 @@ def test_inventory_delta_on_delete(
 
 
 @case(
-    id="TC-INV-004",
-    title="Inventory stays consistent across a sequence of mixed orders",
-    priority="P1",
-    requirement="RQ-INV-GET",
+    "TC-INV-004",
+    "Inventory stays consistent across a sequence of mixed orders",
+    "P1",
     risks=("R-02", "R-15"),
 )
 def test_inventory_sequence(

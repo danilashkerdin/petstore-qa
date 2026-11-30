@@ -20,6 +20,20 @@ from petstore_qa.ids import RunIds
 from petstore_qa.models import make_order, make_pet, make_user
 
 Cleanup = Callable[[Callable[[], object]], None]
+
+# Shared test values: ids that never exist, integer boundaries, sentinel for "the owned record".
+MISSING_ID = 9_876_543_210
+INT32_MAX = 2_147_483_647
+INT64_MAX = 9_223_372_036_854_775_807
+INT64_OVERFLOW = "9223372036854775808"
+OWN = object()
+
+
+def own(own_id: int, value: object) -> object:
+    """``own_id`` when ``value`` is the :data:`OWN` sentinel, else ``value``."""
+    return own_id if value is OWN else value
+
+
 PetFactory = Callable[..., dict[str, Any]]
 OrderFactory = Callable[..., dict[str, Any]]
 UserFactory = Callable[..., dict[str, Any]]
@@ -91,18 +105,6 @@ def pet_factory(client: PetstoreClient, ids: RunIds, cleanup: Cleanup) -> PetFac
 def pet(pet_factory: PetFactory) -> dict[str, Any]:
     """One valid, available pet."""
     return pet_factory()
-
-
-@pytest.fixture
-def sold_pet(pet_factory: PetFactory) -> dict[str, Any]:
-    """One valid pet with status ``sold``."""
-    return pet_factory(status="sold")
-
-
-@pytest.fixture
-def pending_pet(pet_factory: PetFactory) -> dict[str, Any]:
-    """One valid pet with status ``pending``."""
-    return pet_factory(status="pending")
 
 
 @pytest.fixture

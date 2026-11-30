@@ -255,9 +255,9 @@ def prereq(
 
 
 @case(
-    id="TC-CON-010",
-    title="Happy-path response conforms to the contract for every operation and media type",
-    priority="P0",
+    "TC-CON-010",
+    "Happy-path response conforms for every operation \u00d7 media type",
+    "P0",
     requirement="RQ-SPEC-VALID",
     risks=("R-06", "R-11", "R-16", "R-21", "R-22"),
 )
@@ -271,9 +271,9 @@ def test_response_conforms(prereq: Ctx, recipe: Recipe) -> None:
 
 
 @case(
-    id="TC-CON-011",
-    title="login 200 carries X-Rate-Limit (int32) and X-Expires-After (RFC 3339 date-time)",
-    priority="P2",
+    "TC-CON-011",
+    "login 200 carries X-Rate-Limit and RFC 3339 X-Expires-After",
+    "P2",
     requirement="RQ-USR-LOG",
     risks=("R-21",),
 )

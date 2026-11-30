@@ -13,29 +13,20 @@ from petstore_qa.models import make_pet
 
 pytestmark = [pytest.mark.contract, pytest.mark.security]
 
+# requirement and risks shared by the cases of this module (overridable per test)
+CASE = {"requirement": "RQ-SEC-DATA", "risks": ("R-12",)}
+
 JAVA_CLASS = re.compile(r"(?:class |io\.swagger\.|java\.lang\.)")
 
 
-@case(
-    id="TC-SEC-DISC-001",
-    title="Server header does not disclose the server version",
-    priority="P2",
-    requirement="RQ-SEC-DATA",
-    risks=("R-12",),
-)
+@case("TC-SEC-DISC-001", "Server header does not disclose the server version", "P2")
 @known_bug("DEF-019")
 def test_server_header_version(client: PetstoreClient) -> None:
     server = client.get_pet(1).headers.get("Server", "")
     assert not re.search(r"\d+\.\d+", server), f"Server header discloses a version: {server!r}"
 
 
-@case(
-    id="TC-SEC-DISC-002",
-    title="OPTIONS does not publish a framework-generated WADL with versions",
-    priority="P2",
-    requirement="RQ-SEC-DATA",
-    risks=("R-12",),
-)
+@case("TC-SEC-DISC-002", "OPTIONS does not publish a generated WADL", "P2")
 @known_bug("DEF-019")
 def test_options_wadl_disclosure(client: PetstoreClient) -> None:
     response = client.api(
@@ -45,13 +36,7 @@ def test_options_wadl_disclosure(client: PetstoreClient) -> None:
     assert "generatedBy" not in response.text
 
 
-@case(
-    id="TC-SEC-DISC-003",
-    title="Error messages do not leak Java class names or request object dumps",
-    priority="P2",
-    requirement="RQ-SEC-DATA",
-    risks=("R-12",),
-)
+@case("TC-SEC-DISC-003", "Error messages leak no Java classes or object dumps", "P2")
 @known_bug("DEF-019")
 def test_error_messages_hide_internals(client: PetstoreClient, ids: RunIds) -> None:
     responses = [

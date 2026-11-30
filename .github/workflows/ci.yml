@@ -272,7 +272,8 @@ jobs:
   # ------------------------------------------------------------------ Allure report with history → GitHub Pages
   allure-report:
     name: Allure report → GitHub Pages
-    needs: [api-tests, isolated-tests]
+    # waits for the release gate: the publish dir carries its badge (publish/release-gate.json)
+    needs: [api-tests, isolated-tests, release-gate]
     if: always()
     runs-on: ubuntu-latest
     permissions:

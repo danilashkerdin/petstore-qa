@@ -18,7 +18,7 @@ Allure-отчёт с историей публикуется на GitHub Pages; 
   <img src="docs/assets/allure-overview.jpeg" alt="Allure Overview" width="49%">
   <img src="docs/assets/allure-suites.png" alt="Allure Suites" width="49%">
 </p>
-<p align="center"><sub>Allure-отчёт последнего прогона — <a href="https://danilashkerdin.github.io/petstore-qa/">danilashkerdin.github.io/petstore-qa</a>: история трендов, suite по уровням пирамиды, известные дефекты (skipped) отдельно от новых падений.</sub></p>
+<p align="center"><sub>Allure-отчёт последнего прогона — <a href="https://danilashkerdin.github.io/petstore-qa/">danilashkerdin.github.io/petstore-qa</a>: история трендов, suite по уровням пирамиды, известные дефекты (skipped) отдельно от новых падений. 325 кейсов в отчёте каждого PR (гейт + isolated), 3 ночных — в отдельном отчёте <a href="https://danilashkerdin.github.io/petstore-qa/nightly/">/nightly</a>.</sub></p>
 
 ## Метрики
 
@@ -32,7 +32,7 @@ Allure-отчёт с историей публикуется на GitHub Pages; 
 | Нагрузка       | 20 VU × 2 мин: p95 < 500 мс · ошибки < 1 % · ≥ 50 rps — пороги; локально (Docker) 6 мс · 0.1 % · 65 rps      |
 | Стабильность   | гейт ×3 на одном контейнере с перемешанным порядком — 305/305 в каждом                                       |
 
-Отчёты: [Allure](https://danilashkerdin.github.io/petstore-qa/) · [покрытие по операциям](docs/05-traceability-matrix.md) ·
+Отчёты: [Allure](https://danilashkerdin.github.io/petstore-qa/) · [Nightly](https://danilashkerdin.github.io/petstore-qa/nightly/) (фаззинг, залпы, нагрузка) · [покрытие по операциям](docs/05-traceability-matrix.md) ·
 [каталог кейсов](docs/06-test-catalog.md) · [дефекты](docs/07-defects.md) (05–07 генерируются из кода).
 
 ## Почему так

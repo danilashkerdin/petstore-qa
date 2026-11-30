@@ -4,14 +4,14 @@ import { makeOrder, makePet } from '../../../src/qa/models.js';
 import { cases, expect } from '../../../src/qa/test.js';
 
 /**
- * Nightly on its own container: the bursts write ~1000 orders and ~500 pets and may leave a store
- * unusable. Both races are probabilistic; the budgets reproduced them in every local run
- * (3–29 placeOrder failures per 200 requests; 9 findByStatus failures per 1500 reads,
- * 34 findByTags failures per 750 reads).
+ * Nightly on its own container: the bursts write ~2000 orders and ~1500 pets and may leave a store
+ * unusable. Both races are probabilistic. Failure rates on GitHub-hosted runners are 3–7× lower than
+ * locally (placeOrder 5/1000 vs 24–37; list reads 4/1500 vs 26–34), so the budgets are sized for CI:
+ * with the observed CI rates a run without a single failure has a probability below 1e-4.
  */
-const ORDER_ROUNDS = 50;
+const ORDER_ROUNDS = 200;
 const ORDER_WIDTH = 20;
-const PET_ROUNDS = 100;
+const PET_ROUNDS = 300;
 const PET_READERS = 15;
 const PET_WRITERS = 5;
 const SEED_PET = 1;

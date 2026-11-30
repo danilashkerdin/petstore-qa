@@ -157,12 +157,13 @@ jobs:
         run: |
           curl -fsSL "https://github.com/allure-framework/allure2/releases/download/${ALLURE_VERSION}/allure-${ALLURE_VERSION}.tgz" | tar -xz -C "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/allure-${ALLURE_VERSION}/bin" >> "$GITHUB_PATH"
-      - name: Generate
+      - name: Generate (report at /nightly/, load artefacts at /nightly/load/)
         run: |
-          mkdir -p alluredir publish downloaded
+          mkdir -p alluredir publish/load downloaded
           find downloaded -type d -name 'allure-results*' -exec sh -c 'cp -r "$1"/* alluredir/ 2>/dev/null || true' _ {} \;
-          allure generate alluredir -o publish/allure --clean || true
-          cp -r downloaded/nightly-load/* publish/ 2>/dev/null || true
+          allure generate alluredir -o publish --clean || true
+          cp downloaded/nightly-load/reports/load-summary.* downloaded/nightly-load/reports/k6-summary.json publish/load/ 2>/dev/null || true
+          cp downloaded/nightly-load/reports-k6.log publish/load/ 2>/dev/null || true
       - name: Job summary (runs + load)
         run: |
           {

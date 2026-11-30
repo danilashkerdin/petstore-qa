@@ -171,6 +171,33 @@ jobs:
           retention-days: 14
           if-no-files-found: warn
 
+  # ------------------------------------------------------------------ contract quality (Spectral)
+  contract-lint:
+    name: contract-lint (Spectral: OAS hygiene + encoded contract defects)
+    runs-on: ubuntu-latest
+    env:
+      SPECTRAL: "@stoplight/spectral-cli@6.17.1"
+    steps:
+      - uses: actions/checkout@v7
+      - name: Spectral lint (warnings describe the service owner's contract quality; errors would fail)
+        run: |
+          set +e
+          npx --yes "$SPECTRAL" lint contract/openapi.json --ruleset contract/.spectral.yaml --format stylish | tee spectral.txt
+          code=${PIPESTATUS[0]}
+          {
+            echo "## Contract quality (Spectral)"
+            echo
+            echo '```'
+            tail -1 spectral.txt
+            echo '```'
+            echo '```text'
+            cat spectral.txt
+            echo '```'
+            echo
+            echo "Contract-defect rules: operation-success-response (DEF-032), request-body-415 (DEF-033), password-write-only (DEF-015), list-response-is-array (DEF-029)."
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit $code
+
   # ------------------------------------------------------------------ semantic contract diff for PRs
   contract-diff:
     name: contract-diff (oasdiff, breaking changes)

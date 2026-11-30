@@ -1,0 +1,59 @@
+# Spectral ruleset for the frozen contract: generic OAS hygiene + the contract defects found
+# during this project (docs/03-risk-assessment.md, type: contract) encoded as rules.
+# Run: npx --yes @stoplight/spectral-cli@6.17.1 lint contract/openapi.json --ruleset contract/.spectral.yaml
+extends: [["spectral:oas", "recommended"]]
+documentationUrl: https://github.com/danilashkerdin/petstore-qa/blob/main/docs/03-risk-assessment.md
+rules:
+  # DEF-032 — DELETE operations and updatePetWithForm declare only error responses
+  operation-success-response:
+    description: Every operation declares a success response (2xx) or `default`.
+    severity: warn
+    given: $.paths[*][get,post,put,delete,patch]
+    then:
+      field: responses
+      function: schema
+      functionOptions:
+        schema:
+          type: object
+          anyOf:
+            - required: ["200"]
+            - required: ["201"]
+            - required: ["202"]
+            - required: ["204"]
+            - required: [default]
+
+  # DEF-033 — no operation declares 415 for an unsupported media type
+  request-body-415:
+    description: Operations with a request body declare response 415.
+    severity: warn
+    given: $.paths[*][get,post,put,delete,patch]
+    then:
+      function: schema
+      functionOptions:
+        schema:
+          if:
+            required: [requestBody]
+          then:
+            properties:
+              responses:
+                required: ["415"]
+
+  # DEF-015 — password must be write-only
+  password-write-only:
+    description: User.password is `writeOnly`.
+    severity: warn
+    given: $.components.schemas.User.properties.password
+    then:
+      field: writeOnly
+      function: truthy
+
+  # DEF-029 — createWithList returns an array of users
+  list-response-is-array:
+    description: createWithList response schema is an array of User.
+    severity: warn
+    given: $.paths['/user/createWithList'].post.responses['200'].content['application/json'].schema
+    then:
+      function: schema
+      functionOptions:
+        schema:
+          type: array

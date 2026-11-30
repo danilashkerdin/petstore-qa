@@ -138,6 +138,8 @@ quadrantChart
 | I-7 | Массив в `findByStatus`/`findByTags` | Повторённые параметры (`explode: true`): `status=a&status=b`; запятая — не разделитель | Сериализация по контракту; описание «comma separated» противоречит — [DEF-030](defects/DEF-030-contract-multi-value-serialization-contradiction.md) |
 | I-8 | Seed-данные | Тесты их не читают и не меняют (кроме `destructive_to_seed` в изоляции); форма seed зафиксирована в [01, §1](01-test-strategy.md) | ADR-003 |
 
+Дефекты контракта `type: contract` дополнительно закодированы правилами Spectral (`contract/.spectral.yaml`, CI job `contract-lint`): DEF-015, DEF-029, DEF-032, DEF-033.
+
 ## 6. Наблюдения вне статуса дефекта
 
 Фиксируются, чтобы не потерять, но не заводятся как дефекты объекта тестирования (вне скоупа или

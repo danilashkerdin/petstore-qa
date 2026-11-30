@@ -1,0 +1,20 @@
+→ REQUEST
+GET http://localhost:8080/api/v3/pet/findByStatus?status=available HTTP/1.1 · 0 bytes
+host: localhost:8080
+accept-encoding: gzip, deflate, br
+connection: keep-alive
+user-agent: python-httpx/0.29.0
+accept: application/xml
+
+← RESPONSE (2 ms)
+HTTP/HTTP/1.1 200 · 2518 bytes
+date: Mon, 30 Nov 2026 08:30:07 GMT
+access-control-allow-origin: *
+access-control-allow-methods: GET, POST, DELETE, PUT
+access-control-allow-headers: Content-Type, api_key, Authorization
+access-control-expose-headers: Content-Disposition
+content-type: application/xml
+content-length: 2518
+server: Jetty(9.4.9.v20180320)
+
+<ArrayList><item><id>1</id><category><id>2</id><name>Cats</name></category><name>Cat 1</name><photoUrls><photoUrl>url1</photoUrl><photoUrl>url2</photoUrl></photoUrls><tags><tag><id>1</id><name>tag1</name></tag><tag><id>2</id><name>tag2</name></tag></tags><status>available</status></item><item><id>2</id><category><id>2</id><name>Cats</name></category><name>Cat 2</name><photoUrls><photoUrl>url1</photoUrl><photoUrl>url2</photoUrl></photoUrls><tags><tag><id>1</id><name>tag2</name></tag><tag><id>2</id><name>tag3</name></tag></tags><status>available</status></item><item><id>4</id><category><id>1</id><name>Dogs</name></category><name>Dog 1</name><photoUrls><photoUrl>url1</photoUrl><photoUrl>url2</photoUrl></photoUrls><tags><tag><id>1</id><name>tag1</name></tag><tag><id>2</id><name>tag2</name></tag></tags><status>available</status></item><item><id>7</id><category><id>4</id><name>Lions</name></category><name>Lion 1</name><photoUrls><photoUrl>url1</photoUrl><photoUrl>url2</photoUrl></photoUrls><tags><tag><id>1</id><name>tag1</name></tag><tag><id>2</id><name>tag2</name></tag></tags><status>available</status></item><item><id>8</id><category><id>4</id><name>Lions</name></category><name>Lion 2</name><photoUrls><photoUrl>url1</photoUrl><photoUrl>url2</photoUrl></photoUrls><tags><tag><id>1</id><name>tag2</name></tag><tag><id>2</id><name>tag3</name></tag></tags><status>available</status></item><item><id>9</id><category><id>4</id><name>Lions</name></category><name>Lion 3</name><photoUrls><photoUrl>url1</photoUrl><photoUrl>url2</photoUrl></photoUrls><tags><tag><id>1</id><name>tag3</name></tag><tag><id>2</id><name>tag4</name></tag></tags><status>available</status></item><item><id>10</id><category><id>3</id><name>Rabbits</name></category><name>Rabbit 1</name><photoUrls><photoUrl>url1</photoUrl><photoUrl>url2</photoUrl></photoUrls><tags><tag><id>1</id><name>tag3</name></tag><tag><id>2</id><name>tag4</name></tag></tags><status>available</status></item><item><id>568285800311</id><category/><name>pet-56828580-312</name><photoUrls><photoUrl>https://example.com/doggie.jpg</photoUrl></photoUrls><tags/><status>available</status></item><item><id>568285800318</id><category/><name>pet-56828580-319</name><photoUrls><photoUrl>https://example.com/doggie.jpg</photoUrl></photoUrls><tags/><status>available</status></item><item><id>568285800337</id><category/><name>pet-56828580-338</name><photoUrls><photoUrl>https://example.com/doggie.jpg</photoUrl></photoUrls><tags/><status>available</status></item></ArrayList>

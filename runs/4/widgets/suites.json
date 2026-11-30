@@ -1,0 +1,1 @@
+{"total":2,"items":[{"uid":"0f1ce4659761f7c633b88a269e633f69","name":"L1 Contract","statistic":{"failed":0,"broken":0,"skipped":42,"passed":76,"unknown":0,"total":118}},{"uid":"1d42010e4c4f55caaacae0ec6717b34c","name":"L0 Smoke","statistic":{"failed":0,"broken":0,"skipped":0,"passed":10,"unknown":0,"total":10}}]}

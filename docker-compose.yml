@@ -1,0 +1,21 @@
+# Local environment for development and debugging of the tests.
+# CI (GitHub Actions) starts the same image as a service container — see .github/workflows/ci.yml.
+#
+#   docker compose up -d          # start
+#   docker compose restart petstore  # reset ALL in-memory state (the only way to "clean" the store)
+#   docker compose down
+
+services:
+  petstore:
+    # Pinned by digest: the whole quality judgement is bound to this exact image.
+    image: swaggerapi/petstore3@sha256:7013040e865d642be5ddafd113116710acdb16addb0c4c59d29f0a6d68d2aa93
+    container_name: petstore
+    ports:
+      - "8080:8080"
+    healthcheck:
+      # busybox wget is available inside the image (curl is not)
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:8080/api/v3/pet/1"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+      start_period: 5s

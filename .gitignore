@@ -1,0 +1,27 @@
+# ---- Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# ---- Test artifacts
+allure-results/
+allure-results-*/
+allure-report/
+reports/
+load/reports/
+.hypothesis/
+
+# ---- Tooling / OS
+.idea/
+.vscode/
+.DS_Store

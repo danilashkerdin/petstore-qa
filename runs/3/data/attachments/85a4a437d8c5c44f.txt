@@ -1,0 +1,24 @@
+→ REQUEST
+PUT http://localhost:8080/api/v3/pet HTTP/1.1 · 58 bytes
+host: localhost:8080
+accept-encoding: gzip, deflate, br
+connection: keep-alive
+user-agent: python-httpx/0.29.0
+accept: application/json
+content-type: application/x-www-form-urlencoded
+content-length: 58
+
+id=725670130159&name=updated-72567013-163&status=available
+
+← RESPONSE (2 ms)
+HTTP/HTTP/1.1 200 · 70 bytes
+date: Mon, 30 Nov 2026 08:25:03 GMT
+access-control-allow-origin: *
+access-control-allow-methods: GET, POST, DELETE, PUT
+access-control-allow-headers: Content-Type, api_key, Authorization
+access-control-expose-headers: Content-Disposition
+content-type: application/json
+content-length: 70
+server: Jetty(9.4.9.v20180320)
+
+{"id":725670130159,"name":"updated-72567013-163","status":"available"}

@@ -1,0 +1,20 @@
+→ REQUEST
+GET http://localhost:8080/api/v3/pet/findByStatus?status=available%3B+DROP+TABLE+PET%3B-- HTTP/1.1 · 0 bytes
+host: localhost:8080
+accept-encoding: gzip, deflate, br
+connection: keep-alive
+user-agent: python-httpx/0.29.0
+accept: application/json
+
+← RESPONSE (2 ms)
+HTTP/HTTP/1.1 400 · 158 bytes
+date: Mon, 30 Nov 2026 10:21:07 GMT
+access-control-allow-origin: *
+access-control-allow-methods: GET, POST, DELETE, PUT
+access-control-allow-headers: Content-Type, api_key, Authorization
+access-control-expose-headers: Content-Disposition
+content-type: application/json
+content-length: 158
+server: Jetty(9.4.9.v20180320)
+
+{"code":400,"message":"Input error: query parameter `status value `available; DROP TABLE PET;--` is not in the allowable values `[available, pending, sold]`"}

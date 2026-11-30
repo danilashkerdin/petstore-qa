@@ -7,7 +7,7 @@ type: implementation
 status: open
 zone: Z1
 requirements: [RQ-ORD-PLC]
-found_by: [TC-ORD-PLC-013]
+found_by: [TC-ORD-PLC-012]
 issue: 33
 ---
 

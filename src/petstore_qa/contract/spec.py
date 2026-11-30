@@ -6,7 +6,6 @@ import functools
 import hashlib
 import json
 import os
-from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, cast
@@ -111,11 +110,6 @@ class Operation:
             return cast(dict[str, Any], responses[key])
         return cast(dict[str, Any] | None, responses.get("default"))
 
-    def response_media_types(self, status: int | str) -> tuple[str, ...]:
-        """Content types declared for ``status``."""
-        r = self.response(status)
-        return tuple(r.get("content", {})) if r else ()
-
     def response_schema(self, status: int | str, media_type: str) -> dict[str, Any] | None:
         """Schema declared for ``status`` + ``media_type`` (or ``None``)."""
         r = self.response(status)
@@ -159,8 +153,3 @@ def operation(method: str, path: str) -> Operation:
         if op.method == method and op.path == path:
             return op
     raise KeyError(f"{method.upper()} {path} is not in the contract")
-
-
-def iter_operations() -> Iterator[Operation]:
-    """Iterate over all operations."""
-    return iter(operations())

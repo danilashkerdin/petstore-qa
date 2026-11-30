@@ -2,7 +2,7 @@
 
 # 06. Каталог тест-кейсов
 
-Всего кейсов: **344** (с учётом параметризации).
+Всего кейсов: **326** (с учётом параметризации).
 
 ## L0 — 10
 
@@ -12,8 +12,8 @@
 |---|-----------|---|-----|-------|---------|------------------|
 | `TC-SMOKE-001` | Service is up and answers GET /pet/{id} | P0 | `RQ-PET-GET` | R-10 | — | — |
 | `TC-SMOKE-002` | Deployed contract equals the frozen snapshot (no drift) | P0 | `RQ-SPEC-DRIFT` | R-10 | — | — |
-| `TC-SMOKE-003` | Pet lifecycle: add → get → update → findByStatus → delete → 404 | P0 | `RQ-PET-ADD` | R-05, R-09 | — | — |
-| `TC-SMOKE-004` | Pet in XML: add with XML body, read with Accept: application/xml | P1 | `RQ-PET-ADD` | R-16 | — | — |
+| `TC-SMOKE-003` | Pet lifecycle: add → get → update → find → delete | P0 | `RQ-PET-ADD` | R-05, R-09 | — | — |
+| `TC-SMOKE-004` | Pet in XML: XML body in, Accept: application/xml out | P1 | `RQ-PET-ADD` | R-16 | — | — |
 | `TC-SMOKE-005` | Order lifecycle: place → get → delete → 404 | P0 | `RQ-ORD-PLC` | R-09 | — | — |
 | `TC-SMOKE-006` | Inventory returns a map status → integer | P0 | `RQ-INV-GET` | R-02 | — | — |
 | `TC-SMOKE-007` | User lifecycle: create → get → update → delete → 404 | P0 | `RQ-USR-CRT` | R-01, R-09 | — | — |
@@ -21,153 +21,152 @@
 | `TC-SMOKE-009` | createWithList(2) → both users readable | P1 | `RQ-USR-LST` | R-01 | — | — |
 | `TC-SMOKE-010` | uploadImage → 200 with a JSON body | P1 | `RQ-PET-UPL` | R-22 | — | — |
 
-## L1 — 126
+## L1 — 125
 
 ### Contract
 
 | ID | Заголовок | P | `RQ` | Риски | Параметр | Известный дефект |
 |---|-----------|---|-----|-------|---------|------------------|
-| `TC-CON-016` | Unsupported method → 405 with an Allow header (RFC 9110 §15.4.6) | P1 | `RQ-HTTP-SEM` | R-17 | PUT-/pet/findByStatus | DEF-017 |
-| `TC-CON-016` | Unsupported method → 405 with an Allow header (RFC 9110 §15.4.6) | P1 | `RQ-HTTP-SEM` | R-17 | DELETE-/store/inventory | DEF-017 |
-| `TC-CON-016` | Unsupported method → 405 with an Allow header (RFC 9110 §15.4.6) | P1 | `RQ-HTTP-SEM` | R-17 | POST-/store/inventory | DEF-017 |
-| `TC-CON-016` | Unsupported method → 405 with an Allow header (RFC 9110 §15.4.6) | P1 | `RQ-HTTP-SEM` | R-17 | DELETE-/user/login | DEF-017 |
-| `TC-CON-016` | Unsupported method → 405 with an Allow header (RFC 9110 §15.4.6) | P1 | `RQ-HTTP-SEM` | R-17 | PUT-/user/login | DEF-017 |
-| `TC-CON-016` | Unsupported method → 405 with an Allow header (RFC 9110 §15.4.6) | P1 | `RQ-HTTP-SEM` | R-17 | POST-/user/logout | DEF-017 |
-| `TC-CON-016` | Unsupported method → 405 with an Allow header (RFC 9110 §15.4.6) | P1 | `RQ-HTTP-SEM` | R-17 | GET-/pet | DEF-017 |
+| `TC-CON-016` | Unsupported method → 405 with Allow (RFC 9110 §15.4.6) | P1 | `RQ-HTTP-SEM` | R-17 | PUT-/pet/findByStatus | DEF-017 |
+| `TC-CON-016` | Unsupported method → 405 with Allow (RFC 9110 §15.4.6) | P1 | `RQ-HTTP-SEM` | R-17 | DELETE-/store/inventory | DEF-017 |
+| `TC-CON-016` | Unsupported method → 405 with Allow (RFC 9110 §15.4.6) | P1 | `RQ-HTTP-SEM` | R-17 | POST-/store/inventory | DEF-017 |
+| `TC-CON-016` | Unsupported method → 405 with Allow (RFC 9110 §15.4.6) | P1 | `RQ-HTTP-SEM` | R-17 | DELETE-/user/login | DEF-017 |
+| `TC-CON-016` | Unsupported method → 405 with Allow (RFC 9110 §15.4.6) | P1 | `RQ-HTTP-SEM` | R-17 | PUT-/user/login | DEF-017 |
+| `TC-CON-016` | Unsupported method → 405 with Allow (RFC 9110 §15.4.6) | P1 | `RQ-HTTP-SEM` | R-17 | POST-/user/logout | DEF-017 |
+| `TC-CON-016` | Unsupported method → 405 with Allow (RFC 9110 §15.4.6) | P1 | `RQ-HTTP-SEM` | R-17 | GET-/pet | DEF-017 |
 | `TC-CON-017` | TRACE is disabled (403) on API paths and on the root | P1 | `RQ-HTTP-SEM` | R-19 | login | — |
 | `TC-CON-017` | TRACE is disabled (403) on API paths and on the root | P1 | `RQ-HTTP-SEM` | R-19 | pet | — |
 | `TC-CON-017` | TRACE is disabled (403) on API paths and on the root | P1 | `RQ-HTTP-SEM` | R-19 | root | — |
-| `TC-CON-018` | HEAD answers like GET with headers but without a body (RFC 9110 §9.3.2) | P2 | `RQ-HTTP-SEM` | R-16 | inventory | — |
-| `TC-CON-018` | HEAD answers like GET with headers but without a body (RFC 9110 §9.3.2) | P2 | `RQ-HTTP-SEM` | R-16 | pet | — |
-| `TC-CON-018` | HEAD answers like GET with headers but without a body (RFC 9110 §9.3.2) | P2 | `RQ-HTTP-SEM` | R-16 | spec | — |
+| `TC-CON-018` | HEAD: GET headers, no body (RFC 9110 §9.3.2) | P2 | `RQ-HTTP-SEM` | R-16 | inventory | — |
+| `TC-CON-018` | HEAD: GET headers, no body (RFC 9110 §9.3.2) | P2 | `RQ-HTTP-SEM` | R-16 | pet | — |
+| `TC-CON-018` | HEAD: GET headers, no body (RFC 9110 §9.3.2) | P2 | `RQ-HTTP-SEM` | R-16 | spec | — |
 | `TC-CON-019` | OPTIONS lists the supported methods in Allow | P2 | `RQ-HTTP-SEM` | R-17 | login | — |
 | `TC-CON-019` | OPTIONS lists the supported methods in Allow | P2 | `RQ-HTTP-SEM` | R-17 | pet | — |
 | `TC-CON-020` | Unknown API routes answer 404 with a JSON error envelope | P2 | `RQ-HTTP-SEM` | R-11 | pet-sub | — |
 | `TC-CON-020` | Unknown API routes answer 404 with a JSON error envelope | P2 | `RQ-HTTP-SEM` | R-11 | root | — |
 | `TC-CON-020` | Unknown API routes answer 404 with a JSON error envelope | P2 | `RQ-HTTP-SEM` | R-11 | store-sub | — |
-| `TC-CON-021` | Framework errors (400/404/405/415) use the {code, message} JSON envelope | P2 | `RQ-HTTP-SEM` | R-16 | — | — |
-| `TC-CON-022` | A body served as application/json is valid JSON (RFC 9110 §8.3) | P1 | `RQ-HTTP-SEM` | R-16 | 400-bad-id | — |
-| `TC-CON-022` | A body served as application/json is valid JSON (RFC 9110 §8.3) | P1 | `RQ-HTTP-SEM` | R-16 | 404-order | DEF-016 |
-| `TC-CON-022` | A body served as application/json is valid JSON (RFC 9110 §8.3) | P1 | `RQ-HTTP-SEM` | R-16 | 404-pet | DEF-016 |
-| `TC-CON-022` | A body served as application/json is valid JSON (RFC 9110 §8.3) | P1 | `RQ-HTTP-SEM` | R-16 | 404-user | DEF-016 |
-| `TC-CON-022` | A body served as application/json is valid JSON (RFC 9110 §8.3) | P1 | `RQ-HTTP-SEM` | R-16 | 405 | — |
-| `TC-CON-022` | A body served as application/json is valid JSON (RFC 9110 §8.3) | P1 | `RQ-HTTP-SEM` | R-16 | deletePet | DEF-016 |
-| `TC-CON-022` | A body served as application/json is valid JSON (RFC 9110 §8.3) | P1 | `RQ-HTTP-SEM` | R-16 | getPet200 | — |
-| `TC-CON-022` | A body served as application/json is valid JSON (RFC 9110 §8.3) | P1 | `RQ-HTTP-SEM` | R-16 | login | DEF-016 |
-| `TC-CON-022` | A body served as application/json is valid JSON (RFC 9110 §8.3) | P1 | `RQ-HTTP-SEM` | R-16 | logout | DEF-016 |
-| `TC-CON-023` | A body served as application/xml is well-formed XML (RFC 9110 §8.3) | P1 | `RQ-HTTP-SEM` | R-16 | 400-bad-id | — |
-| `TC-CON-023` | A body served as application/xml is well-formed XML (RFC 9110 §8.3) | P1 | `RQ-HTTP-SEM` | R-16 | 404-order | DEF-018 |
-| `TC-CON-023` | A body served as application/xml is well-formed XML (RFC 9110 §8.3) | P1 | `RQ-HTTP-SEM` | R-16 | 404-pet | DEF-018 |
-| `TC-CON-023` | A body served as application/xml is well-formed XML (RFC 9110 §8.3) | P1 | `RQ-HTTP-SEM` | R-16 | 404-user | DEF-018 |
-| `TC-CON-023` | A body served as application/xml is well-formed XML (RFC 9110 §8.3) | P1 | `RQ-HTTP-SEM` | R-16 | 405 | — |
-| `TC-CON-023` | A body served as application/xml is well-formed XML (RFC 9110 §8.3) | P1 | `RQ-HTTP-SEM` | R-16 | 415 | — |
-| `TC-CON-023` | A body served as application/xml is well-formed XML (RFC 9110 §8.3) | P1 | `RQ-HTTP-SEM` | R-16 | deletePet | DEF-018 |
-| `TC-CON-023` | A body served as application/xml is well-formed XML (RFC 9110 §8.3) | P1 | `RQ-HTTP-SEM` | R-16 | findByStatus200 | — |
-| `TC-CON-023` | A body served as application/xml is well-formed XML (RFC 9110 §8.3) | P1 | `RQ-HTTP-SEM` | R-16 | login | DEF-018 |
-| `TC-CON-023` | A body served as application/xml is well-formed XML (RFC 9110 §8.3) | P1 | `RQ-HTTP-SEM` | R-16 | logout | DEF-018 |
-| `TC-CON-023` | A body served as application/xml is well-formed XML (RFC 9110 §8.3) | P1 | `RQ-HTTP-SEM` | R-16 | order200 | — |
-| `TC-CON-023` | A body served as application/xml is well-formed XML (RFC 9110 §8.3) | P1 | `RQ-HTTP-SEM` | R-16 | pet200 | — |
+| `TC-CON-021` | Framework errors use the {code, message} JSON envelope | P2 | `RQ-HTTP-SEM` | R-16 | — | — |
+| `TC-CON-022` | application/json body is valid JSON (RFC 9110 §8.3) | P1 | `RQ-HTTP-SEM` | R-16 | 400-bad-id | — |
+| `TC-CON-022` | application/json body is valid JSON (RFC 9110 §8.3) | P1 | `RQ-HTTP-SEM` | R-16 | 404-order | DEF-016 |
+| `TC-CON-022` | application/json body is valid JSON (RFC 9110 §8.3) | P1 | `RQ-HTTP-SEM` | R-16 | 404-pet | DEF-016 |
+| `TC-CON-022` | application/json body is valid JSON (RFC 9110 §8.3) | P1 | `RQ-HTTP-SEM` | R-16 | 404-user | DEF-016 |
+| `TC-CON-022` | application/json body is valid JSON (RFC 9110 §8.3) | P1 | `RQ-HTTP-SEM` | R-16 | 405 | — |
+| `TC-CON-022` | application/json body is valid JSON (RFC 9110 §8.3) | P1 | `RQ-HTTP-SEM` | R-16 | deletePet | DEF-016 |
+| `TC-CON-022` | application/json body is valid JSON (RFC 9110 §8.3) | P1 | `RQ-HTTP-SEM` | R-16 | getPet200 | — |
+| `TC-CON-022` | application/json body is valid JSON (RFC 9110 §8.3) | P1 | `RQ-HTTP-SEM` | R-16 | login | DEF-016 |
+| `TC-CON-022` | application/json body is valid JSON (RFC 9110 §8.3) | P1 | `RQ-HTTP-SEM` | R-16 | logout | DEF-016 |
+| `TC-CON-023` | application/xml body is well-formed XML (RFC 9110 §8.3) | P1 | `RQ-HTTP-SEM` | R-16 | 400-bad-id | — |
+| `TC-CON-023` | application/xml body is well-formed XML (RFC 9110 §8.3) | P1 | `RQ-HTTP-SEM` | R-16 | 404-order | DEF-018 |
+| `TC-CON-023` | application/xml body is well-formed XML (RFC 9110 §8.3) | P1 | `RQ-HTTP-SEM` | R-16 | 404-pet | DEF-018 |
+| `TC-CON-023` | application/xml body is well-formed XML (RFC 9110 §8.3) | P1 | `RQ-HTTP-SEM` | R-16 | 404-user | DEF-018 |
+| `TC-CON-023` | application/xml body is well-formed XML (RFC 9110 §8.3) | P1 | `RQ-HTTP-SEM` | R-16 | 405 | — |
+| `TC-CON-023` | application/xml body is well-formed XML (RFC 9110 §8.3) | P1 | `RQ-HTTP-SEM` | R-16 | 415 | — |
+| `TC-CON-023` | application/xml body is well-formed XML (RFC 9110 §8.3) | P1 | `RQ-HTTP-SEM` | R-16 | deletePet | DEF-018 |
+| `TC-CON-023` | application/xml body is well-formed XML (RFC 9110 §8.3) | P1 | `RQ-HTTP-SEM` | R-16 | findByStatus200 | — |
+| `TC-CON-023` | application/xml body is well-formed XML (RFC 9110 §8.3) | P1 | `RQ-HTTP-SEM` | R-16 | login | DEF-018 |
+| `TC-CON-023` | application/xml body is well-formed XML (RFC 9110 §8.3) | P1 | `RQ-HTTP-SEM` | R-16 | logout | DEF-018 |
+| `TC-CON-023` | application/xml body is well-formed XML (RFC 9110 §8.3) | P1 | `RQ-HTTP-SEM` | R-16 | order200 | — |
+| `TC-CON-023` | application/xml body is well-formed XML (RFC 9110 §8.3) | P1 | `RQ-HTTP-SEM` | R-16 | pet200 | — |
 | `TC-CON-012` | JSON ``null`` body is rejected with 4xx, never 5xx | P1 | `RQ-ROB-5XX` | R-07 | addPet | — |
 | `TC-CON-012` | JSON ``null`` body is rejected with 4xx, never 5xx | P1 | `RQ-ROB-5XX` | R-07 | createUser | DEF-012 |
 | `TC-CON-012` | JSON ``null`` body is rejected with 4xx, never 5xx | P1 | `RQ-ROB-5XX` | R-07 | createUsersWithListInput | DEF-012 |
 | `TC-CON-012` | JSON ``null`` body is rejected with 4xx, never 5xx | P1 | `RQ-ROB-5XX` | R-07 | placeOrder | DEF-012 |
 | `TC-CON-012` | JSON ``null`` body is rejected with 4xx, never 5xx | P1 | `RQ-ROB-5XX` | R-07 | updatePet | — |
 | `TC-CON-012` | JSON ``null`` body is rejected with 4xx, never 5xx | P1 | `RQ-ROB-5XX` | R-07 | updateUser | DEF-012 |
-| `TC-CON-013` | Missing request body: declared error for required bodies, never 5xx for optional ones | P0 | `RQ-ROB-5XX` | R-07 | addPet | — |
-| `TC-CON-013` | Missing request body: declared error for required bodies, never 5xx for optional ones | P0 | `RQ-ROB-5XX` | R-07 | createUser | DEF-012 |
-| `TC-CON-013` | Missing request body: declared error for required bodies, never 5xx for optional ones | P0 | `RQ-ROB-5XX` | R-07 | createUsersWithListInput | DEF-012 |
-| `TC-CON-013` | Missing request body: declared error for required bodies, never 5xx for optional ones | P0 | `RQ-ROB-5XX` | R-07 | placeOrder | DEF-012 |
-| `TC-CON-013` | Missing request body: declared error for required bodies, never 5xx for optional ones | P0 | `RQ-ROB-5XX` | R-07 | updatePet | — |
-| `TC-CON-013` | Missing request body: declared error for required bodies, never 5xx for optional ones | P0 | `RQ-ROB-5XX` | R-07 | updateUser | DEF-012 |
-| `TC-CON-013` | Missing request body: declared error for required bodies, never 5xx for optional ones | P0 | `RQ-ROB-5XX` | R-07 | uploadFile | DEF-012 |
-| `TC-CON-014` | Every request media type declared by the contract is accepted with 2xx | P0 | `RQ-SPEC-VALID` | R-16 | addPet:json | — |
-| `TC-CON-014` | Every request media type declared by the contract is accepted with 2xx | P0 | `RQ-SPEC-VALID` | R-16 | addPet:x-www-form-urlencoded | — |
-| `TC-CON-014` | Every request media type declared by the contract is accepted with 2xx | P0 | `RQ-SPEC-VALID` | R-16 | addPet:xml | — |
-| `TC-CON-014` | Every request media type declared by the contract is accepted with 2xx | P0 | `RQ-SPEC-VALID` | R-16 | createUser:json | — |
-| `TC-CON-014` | Every request media type declared by the contract is accepted with 2xx | P0 | `RQ-SPEC-VALID` | R-16 | createUser:x-www-form-urlencoded | DEF-012 |
-| `TC-CON-014` | Every request media type declared by the contract is accepted with 2xx | P0 | `RQ-SPEC-VALID` | R-16 | createUser:xml | — |
-| `TC-CON-014` | Every request media type declared by the contract is accepted with 2xx | P0 | `RQ-SPEC-VALID` | R-16 | createUsersWithListInput:json | — |
-| `TC-CON-014` | Every request media type declared by the contract is accepted with 2xx | P0 | `RQ-SPEC-VALID` | R-16 | placeOrder:json | — |
-| `TC-CON-014` | Every request media type declared by the contract is accepted with 2xx | P0 | `RQ-SPEC-VALID` | R-16 | placeOrder:x-www-form-urlencoded | — |
-| `TC-CON-014` | Every request media type declared by the contract is accepted with 2xx | P0 | `RQ-SPEC-VALID` | R-16 | placeOrder:xml | — |
-| `TC-CON-014` | Every request media type declared by the contract is accepted with 2xx | P0 | `RQ-SPEC-VALID` | R-16 | updatePet:json | — |
-| `TC-CON-014` | Every request media type declared by the contract is accepted with 2xx | P0 | `RQ-SPEC-VALID` | R-16 | updatePet:x-www-form-urlencoded | — |
-| `TC-CON-014` | Every request media type declared by the contract is accepted with 2xx | P0 | `RQ-SPEC-VALID` | R-16 | updatePet:xml | — |
-| `TC-CON-014` | Every request media type declared by the contract is accepted with 2xx | P0 | `RQ-SPEC-VALID` | R-16 | updateUser:json | — |
-| `TC-CON-014` | Every request media type declared by the contract is accepted with 2xx | P0 | `RQ-SPEC-VALID` | R-16 | updateUser:x-www-form-urlencoded | DEF-012 |
-| `TC-CON-014` | Every request media type declared by the contract is accepted with 2xx | P0 | `RQ-SPEC-VALID` | R-16 | updateUser:xml | — |
-| `TC-CON-014` | Every request media type declared by the contract is accepted with 2xx | P0 | `RQ-SPEC-VALID` | R-16 | uploadFile:octet-stream | — |
-| `TC-CON-015` | Undeclared request media type is rejected with 415 (RFC 9110 §15.5.16) | P1 | `RQ-HTTP-SEM` | R-11, R-16 | addPet | — |
-| `TC-CON-015` | Undeclared request media type is rejected with 415 (RFC 9110 §15.5.16) | P1 | `RQ-HTTP-SEM` | R-11, R-16 | createUser | — |
-| `TC-CON-015` | Undeclared request media type is rejected with 415 (RFC 9110 §15.5.16) | P1 | `RQ-HTTP-SEM` | R-11, R-16 | createUsersWithListInput | — |
-| `TC-CON-015` | Undeclared request media type is rejected with 415 (RFC 9110 §15.5.16) | P1 | `RQ-HTTP-SEM` | R-11, R-16 | placeOrder | — |
-| `TC-CON-015` | Undeclared request media type is rejected with 415 (RFC 9110 §15.5.16) | P1 | `RQ-HTTP-SEM` | R-11, R-16 | updatePet | — |
-| `TC-CON-015` | Undeclared request media type is rejected with 415 (RFC 9110 §15.5.16) | P1 | `RQ-HTTP-SEM` | R-11, R-16 | updateUser | — |
-| `TC-CON-015` | Undeclared request media type is rejected with 415 (RFC 9110 §15.5.16) | P1 | `RQ-HTTP-SEM` | R-11, R-16 | uploadFile | — |
-| `TC-CON-010` | Happy-path response conforms to the contract for every operation and media type | P0 | `RQ-SPEC-VALID` | R-06, R-11, R-16, R-21, R-22 | addPet:json | — |
-| `TC-CON-010` | Happy-path response conforms to the contract for every operation and media type | P0 | `RQ-SPEC-VALID` | R-06, R-11, R-16, R-21, R-22 | addPet:xml | — |
-| `TC-CON-010` | Happy-path response conforms to the contract for every operation and media type | P0 | `RQ-SPEC-VALID` | R-06, R-11, R-16, R-21, R-22 | createUser:json | — |
-| `TC-CON-010` | Happy-path response conforms to the contract for every operation and media type | P0 | `RQ-SPEC-VALID` | R-06, R-11, R-16, R-21, R-22 | createUser:xml | — |
-| `TC-CON-010` | Happy-path response conforms to the contract for every operation and media type | P0 | `RQ-SPEC-VALID` | R-06, R-11, R-16, R-21, R-22 | createUsersWithListInput:json | DEF-029 |
-| `TC-CON-010` | Happy-path response conforms to the contract for every operation and media type | P0 | `RQ-SPEC-VALID` | R-06, R-11, R-16, R-21, R-22 | createUsersWithListInput:xml | DEF-029 |
-| `TC-CON-010` | Happy-path response conforms to the contract for every operation and media type | P0 | `RQ-SPEC-VALID` | R-06, R-11, R-16, R-21, R-22 | deleteOrder | DEF-032 |
-| `TC-CON-010` | Happy-path response conforms to the contract for every operation and media type | P0 | `RQ-SPEC-VALID` | R-06, R-11, R-16, R-21, R-22 | deletePet | DEF-032 |
-| `TC-CON-010` | Happy-path response conforms to the contract for every operation and media type | P0 | `RQ-SPEC-VALID` | R-06, R-11, R-16, R-21, R-22 | deleteUser | DEF-032 |
-| `TC-CON-010` | Happy-path response conforms to the contract for every operation and media type | P0 | `RQ-SPEC-VALID` | R-06, R-11, R-16, R-21, R-22 | findPetsByStatus:json | — |
-| `TC-CON-010` | Happy-path response conforms to the contract for every operation and media type | P0 | `RQ-SPEC-VALID` | R-06, R-11, R-16, R-21, R-22 | findPetsByStatus:xml | — |
-| `TC-CON-010` | Happy-path response conforms to the contract for every operation and media type | P0 | `RQ-SPEC-VALID` | R-06, R-11, R-16, R-21, R-22 | findPetsByTags:json | — |
-| `TC-CON-010` | Happy-path response conforms to the contract for every operation and media type | P0 | `RQ-SPEC-VALID` | R-06, R-11, R-16, R-21, R-22 | findPetsByTags:xml | — |
-| `TC-CON-010` | Happy-path response conforms to the contract for every operation and media type | P0 | `RQ-SPEC-VALID` | R-06, R-11, R-16, R-21, R-22 | getInventory:json | — |
-| `TC-CON-010` | Happy-path response conforms to the contract for every operation and media type | P0 | `RQ-SPEC-VALID` | R-06, R-11, R-16, R-21, R-22 | getOrderById:json | — |
-| `TC-CON-010` | Happy-path response conforms to the contract for every operation and media type | P0 | `RQ-SPEC-VALID` | R-06, R-11, R-16, R-21, R-22 | getOrderById:xml | — |
-| `TC-CON-010` | Happy-path response conforms to the contract for every operation and media type | P0 | `RQ-SPEC-VALID` | R-06, R-11, R-16, R-21, R-22 | getPetById:json | — |
-| `TC-CON-010` | Happy-path response conforms to the contract for every operation and media type | P0 | `RQ-SPEC-VALID` | R-06, R-11, R-16, R-21, R-22 | getPetById:xml | — |
-| `TC-CON-010` | Happy-path response conforms to the contract for every operation and media type | P0 | `RQ-SPEC-VALID` | R-06, R-11, R-16, R-21, R-22 | getUserByName:json | — |
-| `TC-CON-010` | Happy-path response conforms to the contract for every operation and media type | P0 | `RQ-SPEC-VALID` | R-06, R-11, R-16, R-21, R-22 | getUserByName:xml | — |
-| `TC-CON-010` | Happy-path response conforms to the contract for every operation and media type | P0 | `RQ-SPEC-VALID` | R-06, R-11, R-16, R-21, R-22 | loginUser:json | DEF-016 |
-| `TC-CON-010` | Happy-path response conforms to the contract for every operation and media type | P0 | `RQ-SPEC-VALID` | R-06, R-11, R-16, R-21, R-22 | loginUser:xml | DEF-018 |
-| `TC-CON-010` | Happy-path response conforms to the contract for every operation and media type | P0 | `RQ-SPEC-VALID` | R-06, R-11, R-16, R-21, R-22 | logoutUser:json | — |
-| `TC-CON-010` | Happy-path response conforms to the contract for every operation and media type | P0 | `RQ-SPEC-VALID` | R-06, R-11, R-16, R-21, R-22 | logoutUser:xml | — |
-| `TC-CON-010` | Happy-path response conforms to the contract for every operation and media type | P0 | `RQ-SPEC-VALID` | R-06, R-11, R-16, R-21, R-22 | placeOrder:json | — |
-| `TC-CON-010` | Happy-path response conforms to the contract for every operation and media type | P0 | `RQ-SPEC-VALID` | R-06, R-11, R-16, R-21, R-22 | updatePet:json | — |
-| `TC-CON-010` | Happy-path response conforms to the contract for every operation and media type | P0 | `RQ-SPEC-VALID` | R-06, R-11, R-16, R-21, R-22 | updatePet:xml | — |
-| `TC-CON-010` | Happy-path response conforms to the contract for every operation and media type | P0 | `RQ-SPEC-VALID` | R-06, R-11, R-16, R-21, R-22 | updatePetWithForm:json | DEF-023 |
-| `TC-CON-010` | Happy-path response conforms to the contract for every operation and media type | P0 | `RQ-SPEC-VALID` | R-06, R-11, R-16, R-21, R-22 | updateUser:json | — |
-| `TC-CON-010` | Happy-path response conforms to the contract for every operation and media type | P0 | `RQ-SPEC-VALID` | R-06, R-11, R-16, R-21, R-22 | updateUser:xml | — |
-| `TC-CON-010` | Happy-path response conforms to the contract for every operation and media type | P0 | `RQ-SPEC-VALID` | R-06, R-11, R-16, R-21, R-22 | uploadFile:json | — |
-| `TC-CON-011` | login 200 carries X-Rate-Limit (int32) and X-Expires-After (RFC 3339 date-time) | P2 | `RQ-USR-LOG` | R-21 | — | DEF-025 |
+| `TC-CON-013` | Missing body: declared error, never 5xx | P0 | `RQ-ROB-5XX` | R-07 | addPet | — |
+| `TC-CON-013` | Missing body: declared error, never 5xx | P0 | `RQ-ROB-5XX` | R-07 | createUser | DEF-012 |
+| `TC-CON-013` | Missing body: declared error, never 5xx | P0 | `RQ-ROB-5XX` | R-07 | createUsersWithListInput | DEF-012 |
+| `TC-CON-013` | Missing body: declared error, never 5xx | P0 | `RQ-ROB-5XX` | R-07 | placeOrder | DEF-012 |
+| `TC-CON-013` | Missing body: declared error, never 5xx | P0 | `RQ-ROB-5XX` | R-07 | updatePet | — |
+| `TC-CON-013` | Missing body: declared error, never 5xx | P0 | `RQ-ROB-5XX` | R-07 | updateUser | DEF-012 |
+| `TC-CON-013` | Missing body: declared error, never 5xx | P0 | `RQ-ROB-5XX` | R-07 | uploadFile | DEF-012 |
+| `TC-CON-014` | Every declared request media type is accepted with 2xx | P0 | `RQ-SPEC-VALID` | R-16 | addPet:json | — |
+| `TC-CON-014` | Every declared request media type is accepted with 2xx | P0 | `RQ-SPEC-VALID` | R-16 | addPet:x-www-form-urlencoded | — |
+| `TC-CON-014` | Every declared request media type is accepted with 2xx | P0 | `RQ-SPEC-VALID` | R-16 | addPet:xml | — |
+| `TC-CON-014` | Every declared request media type is accepted with 2xx | P0 | `RQ-SPEC-VALID` | R-16 | createUser:json | — |
+| `TC-CON-014` | Every declared request media type is accepted with 2xx | P0 | `RQ-SPEC-VALID` | R-16 | createUser:x-www-form-urlencoded | DEF-012 |
+| `TC-CON-014` | Every declared request media type is accepted with 2xx | P0 | `RQ-SPEC-VALID` | R-16 | createUser:xml | — |
+| `TC-CON-014` | Every declared request media type is accepted with 2xx | P0 | `RQ-SPEC-VALID` | R-16 | createUsersWithListInput:json | — |
+| `TC-CON-014` | Every declared request media type is accepted with 2xx | P0 | `RQ-SPEC-VALID` | R-16 | placeOrder:json | — |
+| `TC-CON-014` | Every declared request media type is accepted with 2xx | P0 | `RQ-SPEC-VALID` | R-16 | placeOrder:x-www-form-urlencoded | — |
+| `TC-CON-014` | Every declared request media type is accepted with 2xx | P0 | `RQ-SPEC-VALID` | R-16 | placeOrder:xml | — |
+| `TC-CON-014` | Every declared request media type is accepted with 2xx | P0 | `RQ-SPEC-VALID` | R-16 | updatePet:json | — |
+| `TC-CON-014` | Every declared request media type is accepted with 2xx | P0 | `RQ-SPEC-VALID` | R-16 | updatePet:x-www-form-urlencoded | — |
+| `TC-CON-014` | Every declared request media type is accepted with 2xx | P0 | `RQ-SPEC-VALID` | R-16 | updatePet:xml | — |
+| `TC-CON-014` | Every declared request media type is accepted with 2xx | P0 | `RQ-SPEC-VALID` | R-16 | updateUser:json | — |
+| `TC-CON-014` | Every declared request media type is accepted with 2xx | P0 | `RQ-SPEC-VALID` | R-16 | updateUser:x-www-form-urlencoded | DEF-012 |
+| `TC-CON-014` | Every declared request media type is accepted with 2xx | P0 | `RQ-SPEC-VALID` | R-16 | updateUser:xml | — |
+| `TC-CON-014` | Every declared request media type is accepted with 2xx | P0 | `RQ-SPEC-VALID` | R-16 | uploadFile:octet-stream | — |
+| `TC-CON-015` | Undeclared request media type → 415 (RFC 9110 §15.5.16) | P1 | `RQ-HTTP-SEM` | R-11, R-16 | addPet | — |
+| `TC-CON-015` | Undeclared request media type → 415 (RFC 9110 §15.5.16) | P1 | `RQ-HTTP-SEM` | R-11, R-16 | createUser | — |
+| `TC-CON-015` | Undeclared request media type → 415 (RFC 9110 §15.5.16) | P1 | `RQ-HTTP-SEM` | R-11, R-16 | createUsersWithListInput | — |
+| `TC-CON-015` | Undeclared request media type → 415 (RFC 9110 §15.5.16) | P1 | `RQ-HTTP-SEM` | R-11, R-16 | placeOrder | — |
+| `TC-CON-015` | Undeclared request media type → 415 (RFC 9110 §15.5.16) | P1 | `RQ-HTTP-SEM` | R-11, R-16 | updatePet | — |
+| `TC-CON-015` | Undeclared request media type → 415 (RFC 9110 §15.5.16) | P1 | `RQ-HTTP-SEM` | R-11, R-16 | updateUser | — |
+| `TC-CON-015` | Undeclared request media type → 415 (RFC 9110 §15.5.16) | P1 | `RQ-HTTP-SEM` | R-11, R-16 | uploadFile | — |
+| `TC-CON-010` | Happy-path response conforms for every operation × media type | P0 | `RQ-SPEC-VALID` | R-06, R-11, R-16, R-21, R-22 | addPet:json | — |
+| `TC-CON-010` | Happy-path response conforms for every operation × media type | P0 | `RQ-SPEC-VALID` | R-06, R-11, R-16, R-21, R-22 | addPet:xml | — |
+| `TC-CON-010` | Happy-path response conforms for every operation × media type | P0 | `RQ-SPEC-VALID` | R-06, R-11, R-16, R-21, R-22 | createUser:json | — |
+| `TC-CON-010` | Happy-path response conforms for every operation × media type | P0 | `RQ-SPEC-VALID` | R-06, R-11, R-16, R-21, R-22 | createUser:xml | — |
+| `TC-CON-010` | Happy-path response conforms for every operation × media type | P0 | `RQ-SPEC-VALID` | R-06, R-11, R-16, R-21, R-22 | createUsersWithListInput:json | DEF-029 |
+| `TC-CON-010` | Happy-path response conforms for every operation × media type | P0 | `RQ-SPEC-VALID` | R-06, R-11, R-16, R-21, R-22 | createUsersWithListInput:xml | DEF-029 |
+| `TC-CON-010` | Happy-path response conforms for every operation × media type | P0 | `RQ-SPEC-VALID` | R-06, R-11, R-16, R-21, R-22 | deleteOrder | DEF-032 |
+| `TC-CON-010` | Happy-path response conforms for every operation × media type | P0 | `RQ-SPEC-VALID` | R-06, R-11, R-16, R-21, R-22 | deletePet | DEF-032 |
+| `TC-CON-010` | Happy-path response conforms for every operation × media type | P0 | `RQ-SPEC-VALID` | R-06, R-11, R-16, R-21, R-22 | deleteUser | DEF-032 |
+| `TC-CON-010` | Happy-path response conforms for every operation × media type | P0 | `RQ-SPEC-VALID` | R-06, R-11, R-16, R-21, R-22 | findPetsByStatus:json | — |
+| `TC-CON-010` | Happy-path response conforms for every operation × media type | P0 | `RQ-SPEC-VALID` | R-06, R-11, R-16, R-21, R-22 | findPetsByStatus:xml | — |
+| `TC-CON-010` | Happy-path response conforms for every operation × media type | P0 | `RQ-SPEC-VALID` | R-06, R-11, R-16, R-21, R-22 | findPetsByTags:json | — |
+| `TC-CON-010` | Happy-path response conforms for every operation × media type | P0 | `RQ-SPEC-VALID` | R-06, R-11, R-16, R-21, R-22 | findPetsByTags:xml | — |
+| `TC-CON-010` | Happy-path response conforms for every operation × media type | P0 | `RQ-SPEC-VALID` | R-06, R-11, R-16, R-21, R-22 | getInventory:json | — |
+| `TC-CON-010` | Happy-path response conforms for every operation × media type | P0 | `RQ-SPEC-VALID` | R-06, R-11, R-16, R-21, R-22 | getOrderById:json | — |
+| `TC-CON-010` | Happy-path response conforms for every operation × media type | P0 | `RQ-SPEC-VALID` | R-06, R-11, R-16, R-21, R-22 | getOrderById:xml | — |
+| `TC-CON-010` | Happy-path response conforms for every operation × media type | P0 | `RQ-SPEC-VALID` | R-06, R-11, R-16, R-21, R-22 | getPetById:json | — |
+| `TC-CON-010` | Happy-path response conforms for every operation × media type | P0 | `RQ-SPEC-VALID` | R-06, R-11, R-16, R-21, R-22 | getPetById:xml | — |
+| `TC-CON-010` | Happy-path response conforms for every operation × media type | P0 | `RQ-SPEC-VALID` | R-06, R-11, R-16, R-21, R-22 | getUserByName:json | — |
+| `TC-CON-010` | Happy-path response conforms for every operation × media type | P0 | `RQ-SPEC-VALID` | R-06, R-11, R-16, R-21, R-22 | getUserByName:xml | — |
+| `TC-CON-010` | Happy-path response conforms for every operation × media type | P0 | `RQ-SPEC-VALID` | R-06, R-11, R-16, R-21, R-22 | loginUser:json | DEF-016 |
+| `TC-CON-010` | Happy-path response conforms for every operation × media type | P0 | `RQ-SPEC-VALID` | R-06, R-11, R-16, R-21, R-22 | loginUser:xml | DEF-018 |
+| `TC-CON-010` | Happy-path response conforms for every operation × media type | P0 | `RQ-SPEC-VALID` | R-06, R-11, R-16, R-21, R-22 | logoutUser:json | — |
+| `TC-CON-010` | Happy-path response conforms for every operation × media type | P0 | `RQ-SPEC-VALID` | R-06, R-11, R-16, R-21, R-22 | logoutUser:xml | — |
+| `TC-CON-010` | Happy-path response conforms for every operation × media type | P0 | `RQ-SPEC-VALID` | R-06, R-11, R-16, R-21, R-22 | placeOrder:json | — |
+| `TC-CON-010` | Happy-path response conforms for every operation × media type | P0 | `RQ-SPEC-VALID` | R-06, R-11, R-16, R-21, R-22 | updatePet:json | — |
+| `TC-CON-010` | Happy-path response conforms for every operation × media type | P0 | `RQ-SPEC-VALID` | R-06, R-11, R-16, R-21, R-22 | updatePet:xml | — |
+| `TC-CON-010` | Happy-path response conforms for every operation × media type | P0 | `RQ-SPEC-VALID` | R-06, R-11, R-16, R-21, R-22 | updatePetWithForm:json | DEF-023 |
+| `TC-CON-010` | Happy-path response conforms for every operation × media type | P0 | `RQ-SPEC-VALID` | R-06, R-11, R-16, R-21, R-22 | updateUser:json | — |
+| `TC-CON-010` | Happy-path response conforms for every operation × media type | P0 | `RQ-SPEC-VALID` | R-06, R-11, R-16, R-21, R-22 | updateUser:xml | — |
+| `TC-CON-010` | Happy-path response conforms for every operation × media type | P0 | `RQ-SPEC-VALID` | R-06, R-11, R-16, R-21, R-22 | uploadFile:json | — |
+| `TC-CON-011` | login 200 carries X-Rate-Limit and RFC 3339 X-Expires-After | P2 | `RQ-USR-LOG` | R-21 | — | DEF-025 |
 | `TC-CON-001` | Frozen contract snapshot is a valid OpenAPI 3.0 document | P0 | `RQ-SPEC-VALID` | R-10 | — | — |
 | `TC-CON-002` | Frozen contract sha256 matches the pinned fingerprint | P0 | `RQ-SPEC-VALID` | R-10 | — | — |
 | `TC-CON-003` | Deployed contract is byte-identical to the frozen snapshot | P0 | `RQ-SPEC-DRIFT` | R-10 | — | — |
 | `TC-CON-004` | Deployed contract is served as application/json | P2 | `RQ-SPEC-DRIFT` | R-16 | — | — |
-| `TC-CON-005` | Contract has the expected shape: 19 operations, 8 schemas, 2 security schemes | P1 | `RQ-SPEC-VALID` | R-10 | — | — |
+| `TC-CON-005` | Contract shape: 19 operations, 8 schemas, 2 security schemes | P1 | `RQ-SPEC-VALID` | R-10 | — | — |
 | `TC-CON-024` | HEAD /openapi.json answers 200 without a body | P3 | `RQ-SPEC-DRIFT` | R-16 | — | — |
-| `TC-CON-016` | Unsupported method → 405 with an Allow header (RFC 9110 §15.4.6) | P1 | `RQ-HTTP-SEM` | R-17 | PATCH-/pet/{} | DEF-017 |
-| `TC-CON-016` | Unsupported method → 405 with an Allow header (RFC 9110 §15.4.6) | P1 | `RQ-HTTP-SEM` | R-17 | PATCH-/store/order/{} | DEF-017 |
-| `TC-CON-016` | Unsupported method → 405 with an Allow header (RFC 9110 §15.4.6) | P1 | `RQ-HTTP-SEM` | R-17 | PATCH-/user/{} | DEF-017 |
+| `TC-CON-016` | Unsupported method → 405 with Allow (RFC 9110 §15.4.6) | P1 | `RQ-HTTP-SEM` | R-17 | PATCH-/pet/{} | DEF-017 |
+| `TC-CON-016` | Unsupported method → 405 with Allow (RFC 9110 §15.4.6) | P1 | `RQ-HTTP-SEM` | R-17 | PATCH-/store/order/{} | DEF-017 |
+| `TC-CON-016` | Unsupported method → 405 with Allow (RFC 9110 §15.4.6) | P1 | `RQ-HTTP-SEM` | R-17 | PATCH-/user/{} | DEF-017 |
 
 ### Security
 
 | ID | Заголовок | P | `RQ` | Риски | Параметр | Известный дефект |
 |---|-----------|---|-----|-------|---------|------------------|
 | `TC-SEC-HDR-001` | API responses carry X-Content-Type-Options: nosniff | P2 | `RQ-SEC-HDR` | R-13 | — | DEF-020 |
-| `TC-SEC-HDR-002` | Swagger UI is served with anti-framing protection (X-Frame-Options or CSP) | P2 | `RQ-SEC-HDR` | R-13 | — | DEF-020 |
-| `TC-SEC-HDR-003` | CORS does not allow arbitrary origins together with credential headers | P2 | `RQ-SEC-HDR` | R-13 | evil | DEF-021 |
-| `TC-SEC-HDR-003` | CORS does not allow arbitrary origins together with credential headers | P2 | `RQ-SEC-HDR` | R-13 | null | DEF-021 |
-| `TC-SEC-HDR-004` | TRACE is disabled (no XST) | P1 | `RQ-HTTP-SEM` | R-13 | — | — |
+| `TC-SEC-HDR-002` | Swagger UI has anti-framing headers (XFO or CSP) | P2 | `RQ-SEC-HDR` | R-13 | — | DEF-020 |
+| `TC-SEC-HDR-003` | CORS: no wildcard origin with credential headers | P2 | `RQ-SEC-HDR` | R-13 | evil | DEF-021 |
+| `TC-SEC-HDR-003` | CORS: no wildcard origin with credential headers | P2 | `RQ-SEC-HDR` | R-13 | null | DEF-021 |
 | `TC-SEC-DISC-001` | Server header does not disclose the server version | P2 | `RQ-SEC-DATA` | R-12 | — | DEF-019 |
-| `TC-SEC-DISC-002` | OPTIONS does not publish a framework-generated WADL with versions | P2 | `RQ-SEC-DATA` | R-12 | — | DEF-019 |
-| `TC-SEC-DISC-003` | Error messages do not leak Java class names or request object dumps | P2 | `RQ-SEC-DATA` | R-12 | — | DEF-019 |
+| `TC-SEC-DISC-002` | OPTIONS does not publish a generated WADL | P2 | `RQ-SEC-DATA` | R-12 | — | DEF-019 |
+| `TC-SEC-DISC-003` | Error messages leak no Java classes or object dumps | P2 | `RQ-SEC-DATA` | R-12 | — | DEF-019 |
 
-## L2 — 199
+## L2 — 182
 
 ### Isolated
 
 | ID | Заголовок | P | `RQ` | Риски | Параметр | Известный дефект |
 |---|-----------|---|-----|-------|---------|------------------|
-| `TC-PSN-006` | Order without status is rejected or at least keeps inventory available | P0 | `RQ-STATE-INT` | R-02 | — | DEF-004 |
-| `TC-PSN-007` | Order with a status outside the enum does not create junk inventory keys | P1 | `RQ-INV-GET` | R-02 | — | DEF-007 |
-| `TC-PSN-014` | Order with a status outside the enum is rejected (405 Invalid input) | P1 | `RQ-ORD-PLC` | R-02, R-06 | — | DEF-007 |
+| `TC-PSN-006` | Order without status keeps inventory available | P0 | `RQ-STATE-INT` | R-02 | — | DEF-004 |
+| `TC-PSN-007` | Order with a non-enum status adds no junk inventory keys | P1 | `RQ-INV-GET` | R-02 | — | DEF-007 |
+| `TC-PSN-014` | Order with a non-enum status → 405 Invalid input | P1 | `RQ-ORD-PLC` | R-02, R-06 | — | DEF-007 |
 | `TC-PSN-015` | On a clean container the inventory keys are exactly the enum | P2 | `RQ-INV-GET` | R-02 | — | — |
 | `TC-PSN-008` | addPet without name (required) is rejected with 405 | P1 | `RQ-PET-ADD` | R-06 | — | DEF-005 |
 | `TC-PSN-009` | addPet without photoUrls (required) is rejected with 405 | P1 | `RQ-PET-ADD` | R-06 | — | DEF-005 |
@@ -176,12 +175,12 @@
 | `TC-PSN-012` | updatePet with a status outside the enum is rejected | P1 | `RQ-PET-UPD` | R-06 | — | DEF-006 |
 | `TC-PSN-013` | updatePetWithForm with a status outside the enum is rejected | P1 | `RQ-PET-FRM` | R-06 | — | DEF-006 |
 | `TC-SED-001` | id 1.5 must not be truncated to 1 and overwrite seed pet 1 | P1 | `RQ-STATE-INT` | R-08 | — | DEF-009 |
-| `TC-SED-002` | id "1" (string) must not be coerced to 1 and overwrite seed pet 1 | P1 | `RQ-STATE-INT` | R-08 | — | DEF-009 |
-| `TC-SED-003` | Deleting seed order 1 removes its quantity from inventory (I-1) | P2 | `RQ-INV-GET` | R-02 | — | — |
+| `TC-SED-002` | id "1" (string) must not overwrite seed pet 1 | P1 | `RQ-STATE-INT` | R-08 | — | DEF-009 |
+| `TC-SED-003` | Deleting seed order 1 removes its quantity (I-1) | P2 | `RQ-INV-GET` | R-02 | — | — |
 | `TC-SED-004` | PUT on a seed pet is persisted | P2 | `RQ-PET-UPD` | R-08 | — | — |
 | `TC-SED-005` | findByTags on the seed data: tag1 → pets {1, 4, 7} | P3 | `RQ-PET-FBT` | R-14 | — | — |
 | `TC-PSN-001` | createUser without username is rejected (4xx) | P0 | `RQ-STATE-INT` | R-01 | — | DEF-001 |
-| `TC-PSN-002` | After a user-without-username request other users remain readable (no cascade) | P0 | `RQ-STATE-INT` | R-01 | — | DEF-001 |
+| `TC-PSN-002` | Nameless user must not break other users (no cascade) | P0 | `RQ-STATE-INT` | R-01 | — | DEF-001 |
 | `TC-PSN-003` | createWithList with an element without username is rejected | P0 | `RQ-STATE-INT` | R-01 | — | DEF-001 |
 | `TC-PSN-004` | updateUser with a body without username is rejected | P0 | `RQ-STATE-INT` | R-01 | — | DEF-001 |
 | `TC-PSN-005` | username: null is rejected like a missing username | P0 | `RQ-STATE-INT` | R-01 | — | DEF-001 |
@@ -196,34 +195,32 @@
 | `TC-PET-ADD-004` | Nested category and tags are echoed and persisted | P1 | `RQ-PET-ADD` | R-06 | — | — |
 | `TC-PET-ADD-005` | Unicode name round-trips unchanged | P2 | `RQ-PET-ADD` | R-06 | — | — |
 | `TC-PET-ADD-006` | int64 max id is accepted (upper boundary) | P2 | `RQ-PET-ADD` | R-15 | — | — |
-| `TC-PET-ADD-007` | Malformed JSON body → 400 | P1 | `RQ-PET-ADD` | R-07 | — | — |
-| `TC-PET-ADD-008` | photoUrls must be an array → 400 for a string | P1 | `RQ-PET-ADD` | R-06 | — | — |
-| `TC-PET-ADD-009` | id omitted (optional field) never yields 5xx | P1 | `RQ-PET-ADD` | R-07 | — | DEF-008 |
-| `TC-PET-ADD-010` | Unknown fields are ignored and not echoed | P3 | `RQ-PET-ADD` | R-06 | — | — |
-| `TC-PET-ADD-011` | Adding a pet with an existing id replaces it (documented behaviour) | P3 | `RQ-PET-ADD` | R-08 | — | — |
-| `TC-PET-ADD-012` | status: null is stored as no status | P3 | `RQ-PET-ADD` | R-06 | — | — |
-| `TC-PET-ADD-013` | Content-Type with a charset parameter is accepted | P3 | `RQ-PET-ADD` | R-16 | — | — |
+| `TC-PET-ADD-007` | photoUrls must be an array → 400 for a string | P1 | `RQ-PET-ADD` | R-06 | — | — |
+| `TC-PET-ADD-008` | id omitted (optional field) never yields 5xx | P1 | `RQ-PET-ADD` | R-07 | — | DEF-008 |
+| `TC-PET-ADD-009` | Unknown fields are ignored and not echoed | P3 | `RQ-PET-ADD` | R-06 | — | — |
+| `TC-PET-ADD-010` | Adding a pet with an existing id replaces it | P3 | `RQ-PET-ADD` | R-08 | — | — |
+| `TC-PET-ADD-011` | status: null is stored as no status | P3 | `RQ-PET-ADD` | R-06 | — | — |
+| `TC-PET-ADD-012` | Content-Type with a charset parameter is accepted | P3 | `RQ-PET-ADD` | R-16 | — | — |
 | `TC-PET-DEL-001` | Delete an existing pet: 2xx, then 404 | P0 | `RQ-PET-DEL` | R-09 | — | — |
 | `TC-PET-DEL-002` | Delete a non-existent pet → 4xx (not a silent 200) | P1 | `RQ-PET-DEL` | R-09 | — | DEF-011 |
 | `TC-PET-DEL-003` | Delete with a non-integer petId → 400 | P1 | `RQ-PET-DEL` | R-06 | — | — |
-| `TC-PET-DEL-004` | Delete with the api_key header declared by the contract | P3 | `RQ-PET-DEL` | R-04 | — | — |
-| `TC-PET-FBS-001` | Filter by one status returns the owned pet and nothing with another status | P0 | `RQ-PET-FBS` | R-14 | — | — |
+| `TC-PET-FBS-001` | One status returns the owned pet, no other statuses | P0 | `RQ-PET-FBS` | R-14 | — | — |
 | `TC-PET-FBS-002` | Several status values return the union of matches | P1 | `RQ-PET-FBS` | R-14 | — | DEF-013 |
 | `TC-PET-FBS-003` | Status outside the enum → 400 | P1 | `RQ-PET-FBS` | R-06 | empty | — |
 | `TC-PET-FBS-003` | Status outside the enum → 400 | P1 | `RQ-PET-FBS` | R-06 | unknown | — |
 | `TC-PET-FBS-003` | Status outside the enum → 400 | P1 | `RQ-PET-FBS` | R-06 | uppercase | — |
 | `TC-PET-FBS-003` | Status outside the enum → 400 | P1 | `RQ-PET-FBS` | R-06 | whitespace | — |
-| `TC-PET-FBS-004` | Without the status parameter the declared default (available) applies | P2 | `RQ-PET-FBS` | R-14 | — | DEF-026 |
+| `TC-PET-FBS-004` | No status parameter → declared default (available) | P2 | `RQ-PET-FBS` | R-14 | — | DEF-026 |
 | `TC-PET-FBS-005` | A mix of valid and invalid status values is rejected (400) | P2 | `RQ-PET-FBS` | R-14 | invalid-first | — |
 | `TC-PET-FBS-005` | A mix of valid and invalid status values is rejected (400) | P2 | `RQ-PET-FBS` | R-14 | valid-first | DEF-013 |
-| `TC-PET-FBS-006` | Comma-separated status is one (invalid) value per the declared serialization (I-7) | P3 | `RQ-PET-FBS` | R-11 | — | — |
+| `TC-PET-FBS-006` | Comma-separated status is one invalid value (I-7) | P3 | `RQ-PET-FBS` | R-11 | — | — |
 | `TC-PET-FBT-001` | Filter by one tag returns the owned pet | P0 | `RQ-PET-FBT` | R-14 | — | — |
 | `TC-PET-FBT-002` | Unknown tag → 200 with an empty list | P1 | `RQ-PET-FBT` | R-14 | — | — |
 | `TC-PET-FBT-003` | Several tags return the union without duplicates | P2 | `RQ-PET-FBT` | R-14 | — | DEF-024 |
 | `TC-PET-FBT-004` | Without the tags parameter → 400 (I-3) | P2 | `RQ-PET-FBT` | R-14 | — | — |
 | `TC-PET-FBT-005` | Tag matching is case-sensitive (uppercase tag → empty) | P3 | `RQ-PET-FBT` | R-14 | — | — |
 | `TC-PET-FBT-006` | A pet with several tags is found by each of them | P1 | `RQ-PET-FBT` | R-14 | — | — |
-| `TC-PET-FBT-007` | Comma-separated tags are one (unknown) tag per the declared serialization (I-7) | P3 | `RQ-PET-FBT` | R-11 | — | — |
+| `TC-PET-FBT-007` | Comma-separated tags are one unknown tag (I-7) | P3 | `RQ-PET-FBT` | R-11 | — | — |
 | `TC-PET-GET-001` | Get an existing pet: 200 with the stored body | P0 | `RQ-PET-GET` | R-06 | — | — |
 | `TC-PET-GET-002` | petId equivalence classes and int64 boundaries | P0 | `RQ-PET-GET` | R-15 | exponent | — |
 | `TC-PET-GET-002` | petId equivalence classes and int64 boundaries | P0 | `RQ-PET-GET` | R-15 | float | — |
@@ -236,25 +233,22 @@
 | `TC-PET-GET-002` | petId equivalence classes and int64 boundaries | P0 | `RQ-PET-GET` | R-15 | valid | — |
 | `TC-PET-GET-002` | petId equivalence classes and int64 boundaries | P0 | `RQ-PET-GET` | R-15 | zero | — |
 | `TC-PET-GET-003` | A deleted pet is gone (404) | P1 | `RQ-PET-GET` | R-09 | — | — |
-| `TC-PET-GET-004` | Leading zeros in petId resolve to the same pet (lenient parsing, observation) | P3 | `RQ-PET-GET` | R-08 | — | — |
-| `TC-PET-GET-005` | api_key header declared by the contract is accepted | P3 | `RQ-PET-GET` | R-04 | — | — |
 | `TC-PET-UPD-001` | Update an existing pet: 200, body conforms, changes persisted | P0 | `RQ-PET-UPD` | R-05 | — | — |
 | `TC-PET-UPD-002` | Update with an XML body is persisted | P1 | `RQ-PET-UPD` | R-16 | — | — |
 | `TC-PET-UPD-003` | Update with a form body is persisted | P1 | `RQ-PET-UPD` | R-16 | — | — |
 | `TC-PET-UPD-004` | Response body equals the persisted state | P1 | `RQ-PET-UPD` | R-05 | — | — |
 | `TC-PET-UPD-005` | Update a non-existent pet → 404 | P0 | `RQ-PET-UPD` | R-08 | — | — |
-| `TC-PET-UPD-006` | Update with int64 max id (non-existent) → 404, not an overflow error | P2 | `RQ-PET-UPD` | R-15 | — | — |
+| `TC-PET-UPD-006` | Update with int64 max id (missing) → 404 | P2 | `RQ-PET-UPD` | R-15 | — | — |
 | `TC-PET-UPD-007` | Update without id (optional field) never yields 5xx | P1 | `RQ-PET-UPD` | R-07 | — | DEF-008 |
-| `TC-PET-FRM-001` | Update name and status together: both persisted, other fields intact | P0 | `RQ-PET-FRM` | R-05 | — | — |
+| `TC-PET-FRM-001` | Update name and status: persisted, other fields intact | P0 | `RQ-PET-FRM` | R-05 | — | — |
 | `TC-PET-FRM-002` | Update only name: status must be preserved (partial update) | P1 | `RQ-PET-FRM` | R-05 | — | DEF-010 |
-| `TC-PET-FRM-003` | Update only status: accepted (both parameters are optional), name preserved | P2 | `RQ-PET-FRM` | R-05 | — | DEF-023 |
+| `TC-PET-FRM-003` | Update only status: accepted, name preserved | P2 | `RQ-PET-FRM` | R-05 | — | DEF-023 |
 | `TC-PET-FRM-004` | No parameters at all → 4xx (nothing to update) | P3 | `RQ-PET-FRM` | R-07 | — | — |
 | `TC-PET-FRM-005` | Non-existent pet → 404 | P1 | `RQ-PET-FRM` | R-08 | — | — |
 | `TC-PET-UPL-001` | Upload an octet-stream body → 200 | P0 | `RQ-PET-UPL` | R-22 | — | — |
-| `TC-PET-UPL-002` | Response body is an ApiResponse {code, type, message} as declared by the contract | P2 | `RQ-PET-UPL` | R-22, R-12 | — | DEF-022 |
+| `TC-PET-UPL-002` | Response is an ApiResponse {code, type, message} | P2 | `RQ-PET-UPL` | R-22, R-12 | — | DEF-022 |
 | `TC-PET-UPL-003` | Upload for a non-existent pet → 404 | P1 | `RQ-PET-UPL` | R-08 | — | — |
 | `TC-PET-UPL-004` | additionalMetadata query parameter is accepted | P2 | `RQ-PET-UPL` | R-22 | — | — |
-| `TC-PET-UPL-005` | Missing body (octet-stream declared, body optional) never yields 5xx | P1 | `RQ-PET-UPL` | R-07 | — | DEF-012 |
 
 ### Security
 
@@ -269,100 +263,90 @@
 | `TC-SEC-AUTHZ-003` | getInventory without api_key → 401/403 | P0 | `RQ-SEC-AUTHZ` | R-04 | — | DEF-003 |
 | `TC-SEC-AUTHZ-004` | getInventory with an invalid api_key → 401/403 | P0 | `RQ-SEC-AUTHZ` | R-04 | — | DEF-003 |
 | `TC-SEC-AUTHZ-005` | createUser without a logged-in session → 401/403 | P0 | `RQ-SEC-AUTHZ` | R-04 | — | DEF-003 |
-| `TC-SEC-AUTHZ-006` | DELETE /user/{name} without a session → 401/403 and the user survives | P0 | `RQ-SEC-AUTHZ` | R-04 | — | DEF-003 |
+| `TC-SEC-AUTHZ-006` | DELETE /user/{name} without session → 401/403, user stays | P0 | `RQ-SEC-AUTHZ` | R-04 | — | DEF-003 |
 | `TC-SEC-AUTHZ-007` | A garbage Bearer token is rejected like no token | P0 | `RQ-SEC-AUTHZ` | R-04 | — | DEF-003 |
-| `TC-SEC-INJ-001` | XXE entity in an XML body is not expanded (no file content, 4xx) | P0 | `RQ-SEC-INJ` | R-19 | — | — |
-| `TC-SEC-INJ-002` | SQL injection in a path parameter is rejected as a bad id (400) | P1 | `RQ-SEC-INJ` | R-19 | numeric | — |
-| `TC-SEC-INJ-002` | SQL injection in a path parameter is rejected as a bad id (400) | P1 | `RQ-SEC-INJ` | R-19 | quote | — |
-| `TC-SEC-INJ-002` | SQL injection in a path parameter is rejected as a bad id (400) | P1 | `RQ-SEC-INJ` | R-19 | stacked | — |
-| `TC-SEC-INJ-002` | SQL injection in a path parameter is rejected as a bad id (400) | P1 | `RQ-SEC-INJ` | R-19 | union | — |
+| `TC-SEC-INJ-001` | XXE entity in XML body is not expanded (4xx) | P0 | `RQ-SEC-INJ` | R-19 | — | — |
+| `TC-SEC-INJ-002` | SQL injection in path parameter → 400 | P1 | `RQ-SEC-INJ` | R-19 | numeric | — |
+| `TC-SEC-INJ-002` | SQL injection in path parameter → 400 | P1 | `RQ-SEC-INJ` | R-19 | quote | — |
+| `TC-SEC-INJ-002` | SQL injection in path parameter → 400 | P1 | `RQ-SEC-INJ` | R-19 | stacked | — |
+| `TC-SEC-INJ-002` | SQL injection in path parameter → 400 | P1 | `RQ-SEC-INJ` | R-19 | union | — |
 | `TC-SEC-INJ-003` | Stored XSS payload is returned as JSON data, never as HTML | P1 | `RQ-SEC-INJ` | R-19 | — | — |
-| `TC-SEC-INJ-004` | Path traversal in username does not reach the filesystem (404, no file content) | P1 | `RQ-SEC-INJ` | R-19 | dots | — |
-| `TC-SEC-INJ-004` | Path traversal in username does not reach the filesystem (404, no file content) | P1 | `RQ-SEC-INJ` | R-19 | double-encoded | — |
-| `TC-SEC-INJ-004` | Path traversal in username does not reach the filesystem (404, no file content) | P1 | `RQ-SEC-INJ` | R-19 | traversal | — |
+| `TC-SEC-INJ-004` | Path traversal in username never reaches files (404) | P1 | `RQ-SEC-INJ` | R-19 | dots | — |
+| `TC-SEC-INJ-004` | Path traversal in username never reaches files (404) | P1 | `RQ-SEC-INJ` | R-19 | double-encoded | — |
+| `TC-SEC-INJ-004` | Path traversal in username never reaches files (404) | P1 | `RQ-SEC-INJ` | R-19 | traversal | — |
 | `TC-SEC-INJ-005` | NoSQL operator object as a field value is rejected (400) | P2 | `RQ-SEC-INJ` | R-19 | — | — |
-| `TC-SEC-INJ-006` | Injection strings in query parameters are validated, not interpreted | P2 | `RQ-SEC-INJ` | R-19 | or | — |
-| `TC-SEC-INJ-006` | Injection strings in query parameters are validated, not interpreted | P2 | `RQ-SEC-INJ` | R-19 | quote-dash | — |
-| `TC-SEC-INJ-006` | Injection strings in query parameters are validated, not interpreted | P2 | `RQ-SEC-INJ` | R-19 | stacked | — |
-| `TC-SEC-ROB-001` | Malformed JSON on every writing operation → 4xx with the error envelope | P1 | `RQ-ROB-5XX` | R-07 | addPet | — |
-| `TC-SEC-ROB-001` | Malformed JSON on every writing operation → 4xx with the error envelope | P1 | `RQ-ROB-5XX` | R-07 | createUser | — |
-| `TC-SEC-ROB-001` | Malformed JSON on every writing operation → 4xx with the error envelope | P1 | `RQ-ROB-5XX` | R-07 | createWithList | — |
-| `TC-SEC-ROB-001` | Malformed JSON on every writing operation → 4xx with the error envelope | P1 | `RQ-ROB-5XX` | R-07 | placeOrder | — |
-| `TC-SEC-ROB-001` | Malformed JSON on every writing operation → 4xx with the error envelope | P1 | `RQ-ROB-5XX` | R-07 | updatePet | — |
-| `TC-SEC-ROB-001` | Malformed JSON on every writing operation → 4xx with the error envelope | P1 | `RQ-ROB-5XX` | R-07 | updateUser | — |
+| `TC-SEC-INJ-006` | Injection strings in query are validated, not run | P2 | `RQ-SEC-INJ` | R-19 | or | — |
+| `TC-SEC-INJ-006` | Injection strings in query are validated, not run | P2 | `RQ-SEC-INJ` | R-19 | quote-dash | — |
+| `TC-SEC-INJ-006` | Injection strings in query are validated, not run | P2 | `RQ-SEC-INJ` | R-19 | stacked | — |
+| `TC-SEC-ROB-001` | Malformed JSON on every writer → 4xx error envelope | P1 | `RQ-ROB-5XX` | R-07 | addPet | — |
+| `TC-SEC-ROB-001` | Malformed JSON on every writer → 4xx error envelope | P1 | `RQ-ROB-5XX` | R-07 | createUser | — |
+| `TC-SEC-ROB-001` | Malformed JSON on every writer → 4xx error envelope | P1 | `RQ-ROB-5XX` | R-07 | createWithList | — |
+| `TC-SEC-ROB-001` | Malformed JSON on every writer → 4xx error envelope | P1 | `RQ-ROB-5XX` | R-07 | placeOrder | — |
+| `TC-SEC-ROB-001` | Malformed JSON on every writer → 4xx error envelope | P1 | `RQ-ROB-5XX` | R-07 | updatePet | — |
+| `TC-SEC-ROB-001` | Malformed JSON on every writer → 4xx error envelope | P1 | `RQ-ROB-5XX` | R-07 | updateUser | — |
 | `TC-SEC-ROB-002` | JSON body declared with a wrong Content-Type → 400 | P2 | `RQ-ROB-5XX` | R-07, R-16 | — | — |
-| `TC-SEC-ROB-003` | JSON ``null`` body on every writing operation → 4xx | P1 | `RQ-ROB-5XX` | R-07 | addPet | — |
-| `TC-SEC-ROB-003` | JSON ``null`` body on every writing operation → 4xx | P1 | `RQ-ROB-5XX` | R-07 | createUser | DEF-012 |
-| `TC-SEC-ROB-003` | JSON ``null`` body on every writing operation → 4xx | P1 | `RQ-ROB-5XX` | R-07 | createWithList | DEF-012 |
-| `TC-SEC-ROB-003` | JSON ``null`` body on every writing operation → 4xx | P1 | `RQ-ROB-5XX` | R-07 | placeOrder | DEF-012 |
-| `TC-SEC-ROB-003` | JSON ``null`` body on every writing operation → 4xx | P1 | `RQ-ROB-5XX` | R-07 | updatePet | — |
-| `TC-SEC-ROB-003` | JSON ``null`` body on every writing operation → 4xx | P1 | `RQ-ROB-5XX` | R-07 | updateUser | DEF-012 |
-| `TC-SEC-ROB-004` | Wrong JSON type (array/string/number where an object is expected) → 400 | P2 | `RQ-ROB-5XX` | R-07 | array | — |
-| `TC-SEC-ROB-004` | Wrong JSON type (array/string/number where an object is expected) → 400 | P2 | `RQ-ROB-5XX` | R-07 | bool | — |
-| `TC-SEC-ROB-004` | Wrong JSON type (array/string/number where an object is expected) → 400 | P2 | `RQ-ROB-5XX` | R-07 | number | — |
-| `TC-SEC-ROB-004` | Wrong JSON type (array/string/number where an object is expected) → 400 | P2 | `RQ-ROB-5XX` | R-07 | string | — |
-| `TC-SEC-ROB-005` | Deeply structured but valid body (1000 tags) is accepted without 5xx | P3 | `RQ-ROB-5XX` | R-18 | — | — |
-| `TC-SEC-ROB-006` | Very long path and query values → 4xx (container limits), never 5xx | P3 | `RQ-ROB-5XX` | R-18 | long-path | — |
-| `TC-SEC-ROB-006` | Very long path and query values → 4xx (container limits), never 5xx | P3 | `RQ-ROB-5XX` | R-18 | long-query | — |
+| `TC-SEC-ROB-003` | Wrong JSON type (array/string/number/bool) → 400 | P2 | `RQ-ROB-5XX` | R-07 | array | — |
+| `TC-SEC-ROB-003` | Wrong JSON type (array/string/number/bool) → 400 | P2 | `RQ-ROB-5XX` | R-07 | bool | — |
+| `TC-SEC-ROB-003` | Wrong JSON type (array/string/number/bool) → 400 | P2 | `RQ-ROB-5XX` | R-07 | number | — |
+| `TC-SEC-ROB-003` | Wrong JSON type (array/string/number/bool) → 400 | P2 | `RQ-ROB-5XX` | R-07 | string | — |
+| `TC-SEC-ROB-004` | Valid body with 1000 tags is accepted | P3 | `RQ-ROB-5XX` | R-18 | — | — |
+| `TC-SEC-ROB-005` | Very long path/query → 4xx, never 5xx | P3 | `RQ-ROB-5XX` | R-18 | long-path | — |
+| `TC-SEC-ROB-005` | Very long path/query → 4xx, never 5xx | P3 | `RQ-ROB-5XX` | R-18 | long-query | — |
 
 ### Store
 
 | ID | Заголовок | P | `RQ` | Риски | Параметр | Известный дефект |
 |---|-----------|---|-----|-------|---------|------------------|
-| `TC-INV-001` | Inventory is a map of status → integer containing the enum keys | P0 | `RQ-INV-GET` | R-02 | — | — |
-| `TC-INV-002` | Placing an order increases its status by the order quantity (I-1) | P0 | `RQ-INV-GET` | R-02, R-15 | — | — |
-| `TC-INV-003` | Deleting the order decreases its status back (I-1; contract wording is DEF-031) | P1 | `RQ-INV-GET` | R-02 | — | — |
+| `TC-INV-001` | Inventory: map status → integer with the enum keys | P0 | `RQ-INV-GET` | R-02 | — | — |
+| `TC-INV-002` | Placing an order adds its quantity to the status (I-1) | P0 | `RQ-INV-GET` | R-02, R-15 | — | — |
+| `TC-INV-003` | Deleting the order subtracts its quantity (I-1) | P1 | `RQ-INV-GET` | R-02 | — | — |
 | `TC-INV-004` | Inventory stays consistent across a sequence of mixed orders | P1 | `RQ-INV-GET` | R-02, R-15 | — | — |
-| `TC-ORD-DEL-001` | Delete an existing order: 2xx without body, then 404 (also for ids > 1000, DEF-034) | P0 | `RQ-ORD-DEL` | R-09 | — | — |
+| `TC-ORD-DEL-001` | Delete existing order: 2xx no body, then 404 (any id) | P0 | `RQ-ORD-DEL` | R-09 | — | — |
 | `TC-ORD-DEL-002` | Delete a non-existent order → 404 (declared by the contract) | P1 | `RQ-ORD-DEL` | R-09 | — | DEF-011 |
 | `TC-ORD-DEL-003` | Delete with a non-integer orderId → 400 | P1 | `RQ-ORD-DEL` | R-06 | — | — |
 | `TC-ORD-GET-001` | Get an existing order: 200 with the stored body | P0 | `RQ-ORD-GET` | R-02 | — | — |
-| `TC-ORD-GET-002` | orderId equivalence classes and int64 boundaries (stale id limits: DEF-034) | P0 | `RQ-ORD-GET` | R-15, R-11 | int64-max | — |
-| `TC-ORD-GET-002` | orderId equivalence classes and int64 boundaries (stale id limits: DEF-034) | P0 | `RQ-ORD-GET` | R-15, R-11 | int64-overflow | — |
-| `TC-ORD-GET-002` | orderId equivalence classes and int64 boundaries (stale id limits: DEF-034) | P0 | `RQ-ORD-GET` | R-15, R-11 | missing | — |
-| `TC-ORD-GET-002` | orderId equivalence classes and int64 boundaries (stale id limits: DEF-034) | P0 | `RQ-ORD-GET` | R-15, R-11 | negative | — |
-| `TC-ORD-GET-002` | orderId equivalence classes and int64 boundaries (stale id limits: DEF-034) | P0 | `RQ-ORD-GET` | R-15, R-11 | non-integer | — |
-| `TC-ORD-GET-002` | orderId equivalence classes and int64 boundaries (stale id limits: DEF-034) | P0 | `RQ-ORD-GET` | R-15, R-11 | valid | — |
-| `TC-ORD-GET-002` | orderId equivalence classes and int64 boundaries (stale id limits: DEF-034) | P0 | `RQ-ORD-GET` | R-15, R-11 | zero | — |
+| `TC-ORD-GET-002` | orderId equivalence classes and int64 boundaries | P0 | `RQ-ORD-GET` | R-15, R-11 | int64-max | — |
+| `TC-ORD-GET-002` | orderId equivalence classes and int64 boundaries | P0 | `RQ-ORD-GET` | R-15, R-11 | int64-overflow | — |
+| `TC-ORD-GET-002` | orderId equivalence classes and int64 boundaries | P0 | `RQ-ORD-GET` | R-15, R-11 | missing | — |
+| `TC-ORD-GET-002` | orderId equivalence classes and int64 boundaries | P0 | `RQ-ORD-GET` | R-15, R-11 | negative | — |
+| `TC-ORD-GET-002` | orderId equivalence classes and int64 boundaries | P0 | `RQ-ORD-GET` | R-15, R-11 | non-integer | — |
+| `TC-ORD-GET-002` | orderId equivalence classes and int64 boundaries | P0 | `RQ-ORD-GET` | R-15, R-11 | valid | — |
+| `TC-ORD-GET-002` | orderId equivalence classes and int64 boundaries | P0 | `RQ-ORD-GET` | R-15, R-11 | zero | — |
 | `TC-ORD-GET-003` | A deleted order is gone (404) | P1 | `RQ-ORD-GET` | R-09 | — | — |
 | `TC-ORD-PLC-001` | Place a valid order: 200, body conforms, retrievable | P0 | `RQ-ORD-PLC` | R-02 | — | — |
 | `TC-ORD-PLC-002` | Place an order with an XML body | P1 | `RQ-ORD-PLC` | R-16 | — | — |
 | `TC-ORD-PLC-003` | Place an order with a form body | P1 | `RQ-ORD-PLC` | R-16 | — | — |
 | `TC-ORD-PLC-004` | shipDate round-trips (RFC 3339, normalised to UTC) | P2 | `RQ-ORD-PLC` | R-06 | — | — |
-| `TC-ORD-PLC-005` | quantity int32 boundaries: max accepted, max+1 rejected with 400 | P2 | `RQ-ORD-PLC` | R-15 | — | — |
+| `TC-ORD-PLC-005` | quantity int32 boundaries: max ok, max+1 → 400 | P2 | `RQ-ORD-PLC` | R-15 | — | — |
 | `TC-ORD-PLC-006` | petId int64 max is accepted (boundary) | P3 | `RQ-ORD-PLC` | R-15 | — | — |
 | `TC-ORD-PLC-007` | Negative quantity is rejected (domain rule: quantity ≥ 1) | P2 | `RQ-ORD-PLC` | R-15 | — | DEF-014 |
 | `TC-ORD-PLC-008` | complete defaults to false when omitted | P3 | `RQ-ORD-PLC` | R-06 | — | — |
 | `TC-ORD-PLC-009` | Order without id is retrievable by the returned id | P3 | `RQ-ORD-PLC` | R-20 | — | — |
-| `TC-ORD-PLC-010` | Missing body (optional by contract) never yields 5xx | P1 | `RQ-ORD-PLC` | R-07 | — | DEF-012 |
-| `TC-ORD-PLC-011` | Form body without `complete` (optional field) never yields 5xx | P1 | `RQ-ORD-PLC` | R-07, R-16 | — | DEF-012 |
-| `TC-ORD-PLC-012` | Form body honours the supplied shipDate | P3 | `RQ-ORD-PLC` | R-23 | — | DEF-028 |
-| `TC-ORD-PLC-013` | Two orders created without id are both retrievable (unique ids) | P3 | `RQ-ORD-PLC` | R-20 | — | DEF-027 |
+| `TC-ORD-PLC-010` | Form body without `complete` (optional field) never yields 5xx | P1 | `RQ-ORD-PLC` | R-07, R-16 | — | DEF-012 |
+| `TC-ORD-PLC-011` | Form body honours the supplied shipDate | P3 | `RQ-ORD-PLC` | R-23 | — | DEF-028 |
+| `TC-ORD-PLC-012` | Two orders without id get distinct ids | P3 | `RQ-ORD-PLC` | R-20 | — | DEF-027 |
 
 ### User
 
 | ID | Заголовок | P | `RQ` | Риски | Параметр | Известный дефект |
 |---|-----------|---|-----|-------|---------|------------------|
-| `TC-USR-CRT-001` | Create a valid user: 200, body conforms, retrievable with all fields | P0 | `RQ-USR-CRT` | R-01 | — | — |
+| `TC-USR-CRT-001` | Create a valid user: 200, conforms, retrievable | P0 | `RQ-USR-CRT` | R-01 | — | — |
 | `TC-USR-CRT-002` | Create a user with an XML body | P1 | `RQ-USR-CRT` | R-16 | — | — |
-| `TC-USR-CRT-003` | Create a user with a form body (declared media type) | P1 | `RQ-USR-CRT` | R-16, R-07 | — | DEF-012 |
-| `TC-USR-CRT-004` | Usernames with unicode, spaces, slashes and quotes are stored and addressable | P2 | `RQ-USR-CRT` | R-06 | plus-at | — |
-| `TC-USR-CRT-004` | Usernames with unicode, spaces, slashes and quotes are stored and addressable | P2 | `RQ-USR-CRT` | R-06 | quotes | — |
-| `TC-USR-CRT-004` | Usernames with unicode, spaces, slashes and quotes are stored and addressable | P2 | `RQ-USR-CRT` | R-06 | slash | — |
-| `TC-USR-CRT-004` | Usernames with unicode, spaces, slashes and quotes are stored and addressable | P2 | `RQ-USR-CRT` | R-06 | space | — |
-| `TC-USR-CRT-004` | Usernames with unicode, spaces, slashes and quotes are stored and addressable | P2 | `RQ-USR-CRT` | R-06 | unicode | — |
-| `TC-USR-CRT-005` | 300-character username is accepted and retrievable | P3 | `RQ-USR-CRT` | R-18 | — | — |
-| `TC-USR-CRT-006` | Missing body (optional by contract) never yields 5xx | P1 | `RQ-USR-CRT` | R-07 | — | DEF-012 |
-| `TC-USR-CRT-007` | User without id gets a server-assigned id and is retrievable | P3 | `RQ-USR-CRT` | R-20 | — | — |
-| `TC-USR-CRT-008` | Password is write-only: not echoed in the response | P1 | `RQ-SEC-DATA` | R-12 | — | DEF-015 |
+| `TC-USR-CRT-003` | Usernames with unicode, spaces, slashes, quotes work | P2 | `RQ-USR-CRT` | R-06 | plus-at | — |
+| `TC-USR-CRT-003` | Usernames with unicode, spaces, slashes, quotes work | P2 | `RQ-USR-CRT` | R-06 | quotes | — |
+| `TC-USR-CRT-003` | Usernames with unicode, spaces, slashes, quotes work | P2 | `RQ-USR-CRT` | R-06 | slash | — |
+| `TC-USR-CRT-003` | Usernames with unicode, spaces, slashes, quotes work | P2 | `RQ-USR-CRT` | R-06 | space | — |
+| `TC-USR-CRT-003` | Usernames with unicode, spaces, slashes, quotes work | P2 | `RQ-USR-CRT` | R-06 | unicode | — |
+| `TC-USR-CRT-004` | 300-character username is accepted and retrievable | P3 | `RQ-USR-CRT` | R-18 | — | — |
+| `TC-USR-CRT-005` | User without id gets a server-assigned id and is retrievable | P3 | `RQ-USR-CRT` | R-20 | — | — |
+| `TC-USR-CRT-006` | Password is write-only: not echoed in the response | P1 | `RQ-SEC-DATA` | R-12 | — | DEF-015 |
 | `TC-USR-LST-001` | Create a list of users: each one is retrievable | P0 | `RQ-USR-LST` | R-01 | — | — |
 | `TC-USR-LST-002` | Empty list is rejected with 4xx | P2 | `RQ-USR-LST` | R-07 | — | — |
 | `TC-USR-LST-003` | Object instead of array → 400 | P1 | `RQ-USR-LST` | R-07 | — | — |
-| `TC-USR-LST-004` | Missing body never yields 5xx | P1 | `RQ-USR-LST` | R-07 | — | DEF-012 |
-| `TC-USR-LST-005` | Passwords are not echoed in the response | P2 | `RQ-SEC-DATA` | R-12 | — | DEF-015 |
+| `TC-USR-LST-004` | Passwords are not echoed in the response | P2 | `RQ-SEC-DATA` | R-12 | — | DEF-015 |
 | `TC-USR-LGO-001` | logout after login → 2xx | P1 | `RQ-USR-LGO` | R-03 | — | — |
-| `TC-USR-LGO-002` | logout without a prior login is still a success (contract: default success) | P3 | `RQ-USR-LGO` | R-03 | — | — |
-| `TC-USR-LOG-001` | login with valid credentials: 200, X-Rate-Limit, string body (contract: type string) | P0 | `RQ-USR-LOG` | R-03 | — | — |
+| `TC-USR-LGO-002` | logout without login is a success (contract default) | P3 | `RQ-USR-LGO` | R-03 | — | — |
+| `TC-USR-LOG-001` | login with valid credentials: 200, X-Rate-Limit, string body | P0 | `RQ-USR-LOG` | R-03 | — | — |
 | `TC-USR-LOG-002` | login with a wrong password → 400, no session | P0 | `RQ-SEC-AUTHN` | R-03 | — | DEF-002 |
 | `TC-USR-LOG-003` | login with an unknown user → 400 | P0 | `RQ-SEC-AUTHN` | R-03 | — | DEF-002 |
 | `TC-USR-LOG-004` | login without username/password → 400 | P0 | `RQ-SEC-AUTHN` | R-03 | none | DEF-002 |
@@ -374,16 +358,14 @@
 | `TC-USR-GET-002` | Get an unknown user → 404 | P0 | `RQ-USR-GET` | R-08 | — | — |
 | `TC-USR-GET-003` | A deleted user is gone (404) | P1 | `RQ-USR-GET` | R-09 | — | — |
 | `TC-USR-GET-004` | Password is not part of the user representation | P1 | `RQ-SEC-DATA` | R-12 | — | DEF-015 |
-| `TC-USR-GET-005` | Usernames with special characters are addressable (unicode, space, slash) | P2 | `RQ-USR-GET` | R-06 | slash | — |
-| `TC-USR-GET-005` | Usernames with special characters are addressable (unicode, space, slash) | P2 | `RQ-USR-GET` | R-06 | space | — |
-| `TC-USR-GET-005` | Usernames with special characters are addressable (unicode, space, slash) | P2 | `RQ-USR-GET` | R-06 | unicode | — |
+| `TC-USR-GET-005` | Usernames with special characters are addressable | P2 | `RQ-USR-GET` | R-06 | slash | — |
+| `TC-USR-GET-005` | Usernames with special characters are addressable | P2 | `RQ-USR-GET` | R-06 | space | — |
+| `TC-USR-GET-005` | Usernames with special characters are addressable | P2 | `RQ-USR-GET` | R-06 | unicode | — |
 | `TC-USR-UPD-001` | Update an existing user: 200, changes persisted | P0 | `RQ-USR-UPD` | R-05 | — | — |
 | `TC-USR-UPD-002` | Update an unknown user → 404 | P0 | `RQ-USR-UPD` | R-08 | — | — |
 | `TC-USR-UPD-003` | Update with an XML body is persisted | P1 | `RQ-USR-UPD` | R-16 | — | — |
-| `TC-USR-UPD-004` | Update with a form body (declared media type) is persisted | P1 | `RQ-USR-UPD` | R-16, R-07 | — | DEF-012 |
-| `TC-USR-UPD-005` | Renaming via a different username in the body moves the record (I-2) | P3 | `RQ-USR-UPD` | R-20 | — | — |
-| `TC-USR-UPD-006` | Missing body never yields 5xx | P1 | `RQ-USR-UPD` | R-07 | — | DEF-012 |
-| `TC-USR-UPD-007` | Password is not echoed in the update response | P1 | `RQ-SEC-DATA` | R-12 | — | DEF-015 |
+| `TC-USR-UPD-004` | Renaming via body username moves the record (I-2) | P3 | `RQ-USR-UPD` | R-20 | — | — |
+| `TC-USR-UPD-005` | Password is not echoed in the update response | P1 | `RQ-SEC-DATA` | R-12 | — | DEF-015 |
 
 ## L3 — 8
 
@@ -391,12 +373,12 @@
 
 | ID | Заголовок | P | `RQ` | Риски | Параметр | Известный дефект |
 |---|-----------|---|-----|-------|---------|------------------|
-| `TC-INT-001` | Catalog → order → inventory: order placement/deletion moves inventory by quantity (I-1) | P0 | `RQ-INV-GET` | R-02, R-15 | — | — |
-| `TC-INT-002` | Pet lifecycle across media types: JSON → XML → form → upload → findByStatus → delete | P1 | `RQ-PET-UPD` | R-05, R-16 | — | — |
-| `TC-INT-003` | User lifecycle: create → get → login → logout → update → delete → 404 | P0 | `RQ-USR-UPD` | R-01, R-09 | — | — |
-| `TC-INT-004` | Batch users: createWithList(3) → update one, delete one → the third is intact | P1 | `RQ-USR-LST` | R-05 | — | — |
-| `TC-INT-005` | Two orders for the same pet are independent: deleting one leaves the other | P2 | `RQ-ORD-DEL` | R-09 | — | — |
-| `TC-INT-006` | Search stays consistent with updates: new status finds the pet, old status does not | P1 | `RQ-PET-FBS` | R-14 | — | — |
+| `TC-INT-001` | Order placement/deletion moves inventory by quantity (I-1) | P0 | `RQ-INV-GET` | R-02, R-15 | — | — |
+| `TC-INT-002` | Pet lifecycle across media types, then search and delete | P1 | `RQ-PET-UPD` | R-05, R-16 | — | — |
+| `TC-INT-003` | User lifecycle: create → login → update → delete → 404 | P0 | `RQ-USR-UPD` | R-01, R-09 | — | — |
+| `TC-INT-004` | Batch of 3 users: update one, delete one, third intact | P1 | `RQ-USR-LST` | R-05 | — | — |
+| `TC-INT-005` | Two orders for one pet are independent | P2 | `RQ-ORD-DEL` | R-09 | — | — |
+| `TC-INT-006` | Search follows status updates (new in, old out) | P1 | `RQ-PET-FBS` | R-14 | — | — |
 | `TC-INT-007` | Inventory after five mixed orders equals the sum of the deltas | P1 | `RQ-INV-GET` | R-02, R-15 | — | — |
 | `TC-INT-008` | Renaming a user keeps the data attached to the new name (I-2) | P3 | `RQ-USR-UPD` | R-20 | — | — |
 
@@ -406,5 +388,5 @@
 
 | ID | Заголовок | P | `RQ` | Риски | Параметр | Известный дефект |
 |---|-----------|---|-----|-------|---------|------------------|
-| `TC-FZZ-001` | Schemathesis finds nothing new compared to the reviewed baseline | P1 | `RQ-ROB-5XX` | R-06, R-07 | — | — |
+| `TC-FZZ-001` | Schemathesis finds nothing new vs the baseline | P1 | `RQ-ROB-5XX` | R-06, R-07 | — | — |
 

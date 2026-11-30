@@ -19,6 +19,9 @@ from petstore_qa.client import PetstoreClient
 
 pytestmark = pytest.mark.contract
 
+# requirement and risks shared by the cases of this module (overridable per test)
+CASE = {"requirement": "RQ-HTTP-SEM", "risks": ("R-16",)}
+
 JSON, XML = contract.JSON, contract.XML
 
 # (method, api path template, path args builder) — unsupported method for the path
@@ -48,10 +51,9 @@ def ids_ctx(pet: dict[str, Any], order: dict[str, Any], user: dict[str, Any]) ->
 
 
 @case(
-    id="TC-CON-016",
-    title="Unsupported method → 405 with an Allow header (RFC 9110 §15.4.6)",
-    priority="P1",
-    requirement="RQ-HTTP-SEM",
+    "TC-CON-016",
+    "Unsupported method \u2192 405 with Allow (RFC 9110 \u00a715.4.6)",
+    "P1",
     risks=("R-17",),
     defects=("DEF-033",),
 )
@@ -64,13 +66,7 @@ def test_405_with_allow(
     assert "Allow" in response.headers, f"{method} {path}: 405 without Allow"
 
 
-@case(
-    id="TC-CON-017",
-    title="TRACE is disabled (403) on API paths and on the root",
-    priority="P1",
-    requirement="RQ-HTTP-SEM",
-    risks=("R-19",),
-)
+@case("TC-CON-017", "TRACE is disabled (403) on API paths and on the root", "P1", risks=("R-19",))
 @pytest.mark.parametrize(
     "path", ["/api/v3/pet/1", "/api/v3/user/login", "/"], ids=["pet", "login", "root"]
 )
@@ -81,11 +77,9 @@ def test_trace_disabled(client: PetstoreClient, path: str) -> None:
 
 
 @case(
-    id="TC-CON-018",
-    title="HEAD answers like GET with headers but without a body (RFC 9110 §9.3.2)",
-    priority="P2",
-    requirement="RQ-HTTP-SEM",
-    risks=("R-16",),
+    "TC-CON-018",
+    "HEAD: GET headers, no body (RFC 9110 \u00a79.3.2)",
+    "P2",
 )
 @pytest.mark.parametrize(
     "path", ["/pet/1", "/store/inventory", "/openapi.json"], ids=["pet", "inventory", "spec"]
@@ -98,13 +92,7 @@ def test_head_has_no_body(client: PetstoreClient, path: str) -> None:
     assert not contract.method_violations(head)
 
 
-@case(
-    id="TC-CON-019",
-    title="OPTIONS lists the supported methods in Allow",
-    priority="P2",
-    requirement="RQ-HTTP-SEM",
-    risks=("R-17",),
-)
+@case("TC-CON-019", "OPTIONS lists the supported methods in Allow", "P2", risks=("R-17",))
 @pytest.mark.parametrize(
     ("path", "expected"),
     [
@@ -120,11 +108,7 @@ def test_options_allow(client: PetstoreClient, path: str, expected: set[str]) ->
 
 
 @case(
-    id="TC-CON-020",
-    title="Unknown API routes answer 404 with a JSON error envelope",
-    priority="P2",
-    requirement="RQ-HTTP-SEM",
-    risks=("R-11",),
+    "TC-CON-020", "Unknown API routes answer 404 with a JSON error envelope", "P2", risks=("R-11",)
 )
 @pytest.mark.parametrize(
     "path",
@@ -137,13 +121,7 @@ def test_unknown_route_404(client: PetstoreClient, path: str) -> None:
     assert not contract.error_schema_errors(response.text)
 
 
-@case(
-    id="TC-CON-021",
-    title="Framework errors (400/404/405/415) use the {code, message} JSON envelope",
-    priority="P2",
-    requirement="RQ-HTTP-SEM",
-    risks=("R-16",),
-)
+@case("TC-CON-021", "Framework errors use the {code, message} JSON envelope", "P2")
 def test_error_envelope(client: PetstoreClient, pet: dict[str, Any]) -> None:
     responses = {
         400: client.get_pet("abc"),
@@ -208,7 +186,7 @@ def _params(cases: list[Bodied]) -> list[Any]:
 
 
 @pytest.fixture
-def own(pet: dict[str, Any], order: dict[str, Any]) -> dict[str, Any]:
+def owned(pet: dict[str, Any], order: dict[str, Any]) -> dict[str, Any]:
     """Ids of records owned by the test."""
     return {"pet": pet, "order": order}
 
@@ -217,29 +195,17 @@ def _make(cases: list[Bodied], label: str) -> Factory:
     return next(b.make for b in cases if b.label == label)
 
 
-@case(
-    id="TC-CON-022",
-    title="A body served as application/json is valid JSON (RFC 9110 §8.3)",
-    priority="P1",
-    requirement="RQ-HTTP-SEM",
-    risks=("R-16",),
-)
+@case("TC-CON-022", "application/json body is valid JSON (RFC 9110 \u00a78.3)", "P1")
 @pytest.mark.parametrize("label", _params(JSON_BODIED))
-def test_json_body_parses(client: PetstoreClient, own: dict[str, Any], label: str) -> None:
-    response = _make(JSON_BODIED, label)(client, own)
+def test_json_body_parses(client: PetstoreClient, owned: dict[str, Any], label: str) -> None:
+    response = _make(JSON_BODIED, label)(client, owned)
     assert contract.media_type(response.headers.get("content-type")) == JSON, label
     assert not contract.body_violations(response), label
 
 
-@case(
-    id="TC-CON-023",
-    title="A body served as application/xml is well-formed XML (RFC 9110 §8.3)",
-    priority="P1",
-    requirement="RQ-HTTP-SEM",
-    risks=("R-16",),
-)
+@case("TC-CON-023", "application/xml body is well-formed XML (RFC 9110 \u00a78.3)", "P1")
 @pytest.mark.parametrize("label", _params(XML_BODIED))
-def test_xml_body_well_formed(client: PetstoreClient, own: dict[str, Any], label: str) -> None:
-    response = _make(XML_BODIED, label)(client, own)
+def test_xml_body_well_formed(client: PetstoreClient, owned: dict[str, Any], label: str) -> None:
+    response = _make(XML_BODIED, label)(client, owned)
     assert contract.media_type(response.headers.get("content-type")) == XML, label
     assert not contract.body_violations(response), label

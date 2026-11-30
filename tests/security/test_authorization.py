@@ -19,29 +19,20 @@ from petstore_qa.testing import Cleanup
 
 pytestmark = [pytest.mark.functional, pytest.mark.security]
 
+# requirement and risks shared by the cases of this module (overridable per test)
+CASE = {"requirement": "RQ-SEC-AUTHZ", "risks": ("R-04",)}
+
 GARBAGE_BEARER = {"Authorization": "Bearer eyJhbGciOiJIUzI1NiJ9.garbage.signature"}
 GARBAGE_KEY = {"api_key": "not-a-real-key"}
 
 
-@case(
-    id="TC-SEC-AUTHZ-001",
-    title="getPetById without credentials → 401/403",
-    priority="P0",
-    requirement="RQ-SEC-AUTHZ",
-    risks=("R-04",),
-)
+@case("TC-SEC-AUTHZ-001", "getPetById without credentials \u2192 401/403", "P0")
 @known_bug("DEF-003")
 def test_get_pet_requires_auth(client: PetstoreClient, pet: dict[str, Any]) -> None:
     assert client.get_pet(pet["id"]).status_code in (401, 403)
 
 
-@case(
-    id="TC-SEC-AUTHZ-002",
-    title="addPet without OAuth token → 401/403 and nothing is created",
-    priority="P0",
-    requirement="RQ-SEC-AUTHZ",
-    risks=("R-04",),
-)
+@case("TC-SEC-AUTHZ-002", "addPet without OAuth token \u2192 401/403 and nothing is created", "P0")
 @known_bug("DEF-003")
 def test_add_pet_requires_auth(client: PetstoreClient, ids: RunIds, cleanup: Cleanup) -> None:
     pet_id = ids.next()
@@ -51,37 +42,19 @@ def test_add_pet_requires_auth(client: PetstoreClient, ids: RunIds, cleanup: Cle
     assert client.get_pet(pet_id).status_code == 404
 
 
-@case(
-    id="TC-SEC-AUTHZ-003",
-    title="getInventory without api_key → 401/403",
-    priority="P0",
-    requirement="RQ-SEC-AUTHZ",
-    risks=("R-04",),
-)
+@case("TC-SEC-AUTHZ-003", "getInventory without api_key \u2192 401/403", "P0")
 @known_bug("DEF-003")
 def test_inventory_requires_api_key(client: PetstoreClient) -> None:
     assert client.get_inventory().status_code in (401, 403)
 
 
-@case(
-    id="TC-SEC-AUTHZ-004",
-    title="getInventory with an invalid api_key → 401/403",
-    priority="P0",
-    requirement="RQ-SEC-AUTHZ",
-    risks=("R-04",),
-)
+@case("TC-SEC-AUTHZ-004", "getInventory with an invalid api_key \u2192 401/403", "P0")
 @known_bug("DEF-003")
 def test_inventory_rejects_invalid_api_key(client: PetstoreClient) -> None:
     assert client.get_inventory(headers=GARBAGE_KEY).status_code in (401, 403)
 
 
-@case(
-    id="TC-SEC-AUTHZ-005",
-    title="createUser without a logged-in session → 401/403",
-    priority="P0",
-    requirement="RQ-SEC-AUTHZ",
-    risks=("R-04",),
-)
+@case("TC-SEC-AUTHZ-005", "createUser without a logged-in session \u2192 401/403", "P0")
 @known_bug("DEF-003")
 def test_create_user_requires_session(
     client: PetstoreClient, ids: RunIds, cleanup: Cleanup
@@ -94,11 +67,9 @@ def test_create_user_requires_session(
 
 
 @case(
-    id="TC-SEC-AUTHZ-006",
-    title="DELETE /user/{name} without a session → 401/403 and the user survives",
-    priority="P0",
-    requirement="RQ-SEC-AUTHZ",
-    risks=("R-04",),
+    "TC-SEC-AUTHZ-006",
+    "DELETE /user/{name} without session \u2192 401/403, user stays",
+    "P0",
 )
 @known_bug("DEF-003")
 def test_delete_user_requires_session(client: PetstoreClient, user: dict[str, Any]) -> None:
@@ -107,13 +78,7 @@ def test_delete_user_requires_session(client: PetstoreClient, user: dict[str, An
     assert client.get_user(user["username"]).status_code == 200
 
 
-@case(
-    id="TC-SEC-AUTHZ-007",
-    title="A garbage Bearer token is rejected like no token",
-    priority="P0",
-    requirement="RQ-SEC-AUTHZ",
-    risks=("R-04",),
-)
+@case("TC-SEC-AUTHZ-007", "A garbage Bearer token is rejected like no token", "P0")
 @known_bug("DEF-003")
 def test_garbage_bearer_rejected(client: PetstoreClient, ids: RunIds, cleanup: Cleanup) -> None:
     pet_id = ids.next()

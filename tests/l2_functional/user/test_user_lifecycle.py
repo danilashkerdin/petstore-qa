@@ -15,14 +15,17 @@ from petstore_qa.xml_codec import xml_body
 
 pytestmark = pytest.mark.functional
 
+# requirement and risks shared by the cases of this module (overridable per test)
+CASE = {"requirement": "RQ-SEC-DATA", "risks": ("R-12",)}
+
 MISSING_USER = "no_such_user_zzz"
 
 
 # ----------------------------------------------------------------------------- GET
 @case(
-    id="TC-USR-GET-001",
-    title="Get an existing user: 200, body conforms",
-    priority="P0",
+    "TC-USR-GET-001",
+    "Get an existing user: 200, body conforms",
+    "P0",
     requirement="RQ-USR-GET",
     risks=("R-01",),
 )
@@ -34,9 +37,9 @@ def test_get_user_existing(client: PetstoreClient, user: dict[str, Any]) -> None
 
 
 @case(
-    id="TC-USR-GET-002",
-    title="Get an unknown user → 404",
-    priority="P0",
+    "TC-USR-GET-002",
+    "Get an unknown user \u2192 404",
+    "P0",
     requirement="RQ-USR-GET",
     risks=("R-08",),
 )
@@ -46,9 +49,9 @@ def test_get_user_not_found(client: PetstoreClient) -> None:
 
 
 @case(
-    id="TC-USR-GET-003",
-    title="A deleted user is gone (404)",
-    priority="P1",
+    "TC-USR-GET-003",
+    "A deleted user is gone (404)",
+    "P1",
     requirement="RQ-USR-GET",
     risks=("R-09",),
 )
@@ -57,13 +60,7 @@ def test_get_user_after_delete(client: PetstoreClient, user: dict[str, Any]) -> 
     assert client.get_user(user["username"]).status_code == 404
 
 
-@case(
-    id="TC-USR-GET-004",
-    title="Password is not part of the user representation",
-    priority="P1",
-    requirement="RQ-SEC-DATA",
-    risks=("R-12",),
-)
+@case("TC-USR-GET-004", "Password is not part of the user representation", "P1")
 @pytest.mark.security
 @known_bug("DEF-015")
 def test_get_user_password_not_returned(client: PetstoreClient, user: dict[str, Any]) -> None:
@@ -72,9 +69,9 @@ def test_get_user_password_not_returned(client: PetstoreClient, user: dict[str, 
 
 
 @case(
-    id="TC-USR-GET-005",
-    title="Usernames with special characters are addressable (unicode, space, slash)",
-    priority="P2",
+    "TC-USR-GET-005",
+    "Usernames with special characters are addressable",
+    "P2",
     requirement="RQ-USR-GET",
     risks=("R-06",),
 )
@@ -89,9 +86,9 @@ def test_get_user_special_username(
 
 # ----------------------------------------------------------------------------- PUT
 @case(
-    id="TC-USR-UPD-001",
-    title="Update an existing user: 200, changes persisted",
-    priority="P0",
+    "TC-USR-UPD-001",
+    "Update an existing user: 200, changes persisted",
+    "P0",
     requirement="RQ-USR-UPD",
     risks=("R-05",),
 )
@@ -105,9 +102,9 @@ def test_update_user_persists(client: PetstoreClient, user: dict[str, Any]) -> N
 
 
 @case(
-    id="TC-USR-UPD-002",
-    title="Update an unknown user → 404",
-    priority="P0",
+    "TC-USR-UPD-002",
+    "Update an unknown user \u2192 404",
+    "P0",
     requirement="RQ-USR-UPD",
     risks=("R-08",),
 )
@@ -118,9 +115,9 @@ def test_update_user_not_found(client: PetstoreClient, ids: RunIds) -> None:
 
 
 @case(
-    id="TC-USR-UPD-003",
-    title="Update with an XML body is persisted",
-    priority="P1",
+    "TC-USR-UPD-003",
+    "Update with an XML body is persisted",
+    "P1",
     requirement="RQ-USR-UPD",
     risks=("R-16",),
 )
@@ -134,24 +131,9 @@ def test_update_user_xml(client: PetstoreClient, user: dict[str, Any]) -> None:
 
 
 @case(
-    id="TC-USR-UPD-004",
-    title="Update with a form body (declared media type) is persisted",
-    priority="P1",
-    requirement="RQ-USR-UPD",
-    risks=("R-16", "R-07"),
-)
-@known_bug("DEF-012")
-def test_update_user_form(client: PetstoreClient, user: dict[str, Any]) -> None:
-    form = {"id": user["id"], "username": user["username"], "firstName": "FormPut"}
-    response = client.update_user(user["username"], form, content_type=contract.FORM)
-    assert response.status_code < 500, response.text
-    assert client.get_user(user["username"]).json()["firstName"] == "FormPut"
-
-
-@case(
-    id="TC-USR-UPD-005",
-    title="Renaming via a different username in the body moves the record (I-2)",
-    priority="P3",
+    "TC-USR-UPD-004",
+    "Renaming via body username moves the record (I-2)",
+    "P3",
     requirement="RQ-USR-UPD",
     risks=("R-20",),
 )
@@ -165,27 +147,7 @@ def test_update_user_rename(
     assert client.get_user(new_name).json()["firstName"] == user["firstName"]
 
 
-@case(
-    id="TC-USR-UPD-006",
-    title="Missing body never yields 5xx",
-    priority="P1",
-    requirement="RQ-USR-UPD",
-    risks=("R-07",),
-)
-@pytest.mark.negative
-@known_bug("DEF-012")
-def test_update_user_without_body(client: PetstoreClient, user: dict[str, Any]) -> None:
-    response = client.update_user(user["username"], None)
-    assert response.status_code < 500, response.text
-
-
-@case(
-    id="TC-USR-UPD-007",
-    title="Password is not echoed in the update response",
-    priority="P1",
-    requirement="RQ-SEC-DATA",
-    risks=("R-12",),
-)
+@case("TC-USR-UPD-005", "Password is not echoed in the update response", "P1")
 @pytest.mark.security
 @known_bug("DEF-015")
 def test_update_user_password_not_echoed(client: PetstoreClient, user: dict[str, Any]) -> None:
@@ -195,9 +157,9 @@ def test_update_user_password_not_echoed(client: PetstoreClient, user: dict[str,
 
 # ----------------------------------------------------------------------------- DELETE
 @case(
-    id="TC-USR-DEL-001",
-    title="Delete an existing user: 2xx, then 404",
-    priority="P0",
+    "TC-USR-DEL-001",
+    "Delete an existing user: 2xx, then 404",
+    "P0",
     requirement="RQ-USR-DEL",
     risks=("R-09",),
 )
@@ -208,9 +170,9 @@ def test_delete_user_existing(client: PetstoreClient, user: dict[str, Any]) -> N
 
 
 @case(
-    id="TC-USR-DEL-002",
-    title="Delete an unknown user → 404 (declared by the contract)",
-    priority="P1",
+    "TC-USR-DEL-002",
+    "Delete an unknown user \u2192 404 (declared by the contract)",
+    "P1",
     requirement="RQ-USR-DEL",
     risks=("R-09",),
 )
@@ -221,9 +183,9 @@ def test_delete_user_not_found(client: PetstoreClient) -> None:
 
 
 @case(
-    id="TC-USR-DEL-003",
-    title="Empty username does not match the route (405/404, never 200)",
-    priority="P3",
+    "TC-USR-DEL-003",
+    "Empty username does not match the route (405/404, never 200)",
+    "P3",
     requirement="RQ-USR-DEL",
     risks=("R-08",),
 )

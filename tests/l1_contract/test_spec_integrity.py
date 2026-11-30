@@ -11,14 +11,11 @@ from petstore_qa.client import PetstoreClient
 
 pytestmark = pytest.mark.contract
 
+# requirement and risks shared by the cases of this module (overridable per test)
+CASE = {"requirement": "RQ-SPEC-VALID", "risks": ("R-10",)}
 
-@case(
-    id="TC-CON-001",
-    title="Frozen contract snapshot is a valid OpenAPI 3.0 document",
-    priority="P0",
-    requirement="RQ-SPEC-VALID",
-    risks=("R-10",),
-)
+
+@case("TC-CON-001", "Frozen contract snapshot is a valid OpenAPI 3.0 document", "P0")
 def test_frozen_spec_is_valid_openapi() -> None:
     problems = contract.validate_spec(contract.load_spec())
     assert not problems, (
@@ -26,23 +23,16 @@ def test_frozen_spec_is_valid_openapi() -> None:
     )
 
 
-@case(
-    id="TC-CON-002",
-    title="Frozen contract sha256 matches the pinned fingerprint",
-    priority="P0",
-    requirement="RQ-SPEC-VALID",
-    risks=("R-10",),
-)
+@case("TC-CON-002", "Frozen contract sha256 matches the pinned fingerprint", "P0")
 def test_frozen_spec_fingerprint() -> None:
     assert contract.sha256_hex(contract.spec_bytes()) == contract.EXPECTED_SHA256
 
 
 @case(
-    id="TC-CON-003",
-    title="Deployed contract is byte-identical to the frozen snapshot",
-    priority="P0",
+    "TC-CON-003",
+    "Deployed contract is byte-identical to the frozen snapshot",
+    "P0",
     requirement="RQ-SPEC-DRIFT",
-    risks=("R-10",),
 )
 def test_deployed_spec_has_no_drift(client: PetstoreClient) -> None:
     response = client.api("GET", "/openapi.json")
@@ -54,9 +44,9 @@ def test_deployed_spec_has_no_drift(client: PetstoreClient) -> None:
 
 
 @case(
-    id="TC-CON-004",
-    title="Deployed contract is served as application/json",
-    priority="P2",
+    "TC-CON-004",
+    "Deployed contract is served as application/json",
+    "P2",
     requirement="RQ-SPEC-DRIFT",
     risks=("R-16",),
 )
@@ -67,11 +57,9 @@ def test_deployed_spec_content_type(client: PetstoreClient) -> None:
 
 
 @case(
-    id="TC-CON-005",
-    title="Contract has the expected shape: 19 operations, 8 schemas, 2 security schemes",
-    priority="P1",
-    requirement="RQ-SPEC-VALID",
-    risks=("R-10",),
+    "TC-CON-005",
+    "Contract shape: 19 operations, 8 schemas, 2 security schemes",
+    "P1",
 )
 def test_contract_shape() -> None:
     spec = contract.load_spec()
@@ -95,9 +83,9 @@ def test_contract_shape() -> None:
 
 
 @case(
-    id="TC-CON-024",
-    title="HEAD /openapi.json answers 200 without a body",
-    priority="P3",
+    "TC-CON-024",
+    "HEAD /openapi.json answers 200 without a body",
+    "P3",
     requirement="RQ-SPEC-DRIFT",
     risks=("R-16",),
 )

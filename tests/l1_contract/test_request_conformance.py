@@ -20,6 +20,9 @@ from petstore_qa.xml_codec import xml_body
 
 pytestmark = pytest.mark.contract
 
+# requirement and risks shared by the cases of this module (overridable per test)
+CASE = {"requirement": "RQ-ROB-5XX", "risks": ("R-07",)}
+
 PNG = b"\x89PNG\r\n\x1a\n fake-image-payload \x00"
 
 
@@ -182,9 +185,9 @@ def _cleanup(ctx: Ctx, op: RequestOp, response: httpx.Response) -> None:
 
 
 @case(
-    id="TC-CON-014",
-    title="Every request media type declared by the contract is accepted with 2xx",
-    priority="P0",
+    "TC-CON-014",
+    "Every declared request media type is accepted with 2xx",
+    "P0",
     requirement="RQ-SPEC-VALID",
     risks=("R-16",),
 )
@@ -208,9 +211,9 @@ def test_declared_media_type_accepted(ctx: Ctx, op_id: str, media: str) -> None:
 
 
 @case(
-    id="TC-CON-015",
-    title="Undeclared request media type is rejected with 415 (RFC 9110 §15.5.16)",
-    priority="P1",
+    "TC-CON-015",
+    "Undeclared request media type \u2192 415 (RFC 9110 \u00a715.5.16)",
+    "P1",
     requirement="RQ-HTTP-SEM",
     risks=("R-11", "R-16"),
     defects=("DEF-033",),
@@ -224,11 +227,9 @@ def test_undeclared_media_type_rejected(ctx: Ctx, op_id: str) -> None:
 
 
 @case(
-    id="TC-CON-013",
-    title="Missing request body: declared error for required bodies, never 5xx for optional ones",
-    priority="P0",
-    requirement="RQ-ROB-5XX",
-    risks=("R-07",),
+    "TC-CON-013",
+    "Missing body: declared error, never 5xx",
+    "P0",
 )
 @pytest.mark.parametrize(
     "op_id",
@@ -244,13 +245,7 @@ def test_missing_body_is_handled(ctx: Ctx, op_id: str) -> None:
     assert response.status_code < 500, f"{op_id} without body → {response.status_code}"
 
 
-@case(
-    id="TC-CON-012",
-    title="JSON ``null`` body is rejected with 4xx, never 5xx",
-    priority="P1",
-    requirement="RQ-ROB-5XX",
-    risks=("R-07",),
-)
+@case("TC-CON-012", "JSON ``null`` body is rejected with 4xx, never 5xx", "P1")
 @pytest.mark.parametrize(
     "op_id",
     [

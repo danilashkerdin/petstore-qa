@@ -7,7 +7,7 @@ type: implementation
 status: open
 zone: Z3
 requirements: [RQ-PET-ADD, RQ-PET-UPD, RQ-ROB-5XX]
-found_by: [TC-PET-ADD-009, TC-PET-UPD-007]
+found_by: [TC-PET-ADD-008, TC-PET-UPD-007]
 issue: 14
 ---
 

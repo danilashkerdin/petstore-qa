@@ -24,11 +24,15 @@ def metadata_problems(
     if meta is None:
         return [f"{node}: missing @case(id=…, title=…, priority=…, requirement=…, risks=…)"]
     problems: list[str] = []
-    if meta.requirement not in known_reqs:
+    if meta.requirement is None:
+        problems.append(
+            f"{node}: no requirement — set it in @case(...) or in the module-level CASE dict"
+        )
+    elif meta.requirement not in known_reqs:
         problems.append(
             f"{node}: unknown requirement {meta.requirement!r} (see petstore_qa.traceability)"
         )
-    for risk in meta.risks:
+    for risk in meta.risks or ():
         if risk not in known_risks:
             problems.append(f"{node}: unknown risk {risk!r} (not in docs/03-risk-assessment.md)")
     problems.extend(_level_problems(item))

@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 import pytest
@@ -28,26 +28,38 @@ LEVELS = ("smoke", "contract", "functional", "integration")
 
 @dataclass(frozen=True)
 class CaseMeta:
-    """Metadata of one test case."""
+    """Metadata of one test case; ``requirement``/``risks`` may come from the module ``CASE``."""
 
     id: str
     title: str
     priority: str
-    requirement: str
-    risks: tuple[str, ...]
-    defects: tuple[str, ...]
+    requirement: str | None
+    risks: tuple[str, ...] | None
+    defects: tuple[str, ...] = ()
+
+    def resolved(self, defaults: dict[str, Any]) -> CaseMeta:
+        """Apply module-level defaults for fields the decorator left unset."""
+        return replace(
+            self,
+            requirement=self.requirement or defaults.get("requirement"),
+            risks=self.risks if self.risks is not None else tuple(defaults.get("risks", ())),
+        )
 
 
 def case(
-    *,
-    id: str,  # noqa: A002 - the keyword reads as ``@case(id="TC-…")`` by design
+    id: str,  # noqa: A002 - reads as ``@case("TC-…", "Title", "P0", …)`` by design
     title: str,
     priority: str,
-    requirement: str,
-    risks: Sequence[str] = (),
+    *,
+    requirement: str | None = None,
+    risks: Sequence[str] | None = None,
     defects: Sequence[str] = (),
 ) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
-    """Attach case metadata to a test function (validated at collection time by the plugin)."""
+    """Attach case metadata to a test function.
+
+    ``requirement`` and ``risks`` default to the module-level ``CASE`` dict (see :func:`case_of`);
+    a test that belongs to another requirement passes it explicitly.
+    """
     if not CASE_ID.match(id):
         raise ValueError(f"{id!r} is not a valid case id (expected like TC-PET-ADD-001)")
     if priority not in PRIORITIES:
@@ -61,7 +73,7 @@ def case(
             title=title,
             priority=priority,
             requirement=requirement,
-            risks=tuple(risks),
+            risks=tuple(risks) if risks is not None else None,
             defects=tuple(defects),
         )
         return fn
@@ -75,7 +87,9 @@ def known_bug(defect_id: str, *, reason: str = "") -> pytest.MarkDecorator:
 
 
 def case_of(item: pytest.Item) -> CaseMeta | None:
-    """Case metadata attached to ``item`` or ``None``."""
-    fn = getattr(item, "function", None)
-    meta = getattr(fn, "__case__", None)
-    return meta if isinstance(meta, CaseMeta) else None
+    """Case metadata attached to ``item`` with module-level ``CASE`` defaults applied."""
+    meta = getattr(getattr(item, "function", None), "__case__", None)
+    if not isinstance(meta, CaseMeta):
+        return None
+    module_defaults = getattr(getattr(item, "module", None), "CASE", {})
+    return meta.resolved(module_defaults)

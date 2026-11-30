@@ -1,0 +1,21 @@
+→ POST http://localhost:8080/api/v3/user/createWithList
+access-control-allow-headers: Content-Type, api_key, Authorization
+access-control-allow-methods: GET, POST, DELETE, PUT
+access-control-allow-origin: *
+access-control-expose-headers: Content-Disposition
+content-length: 616
+content-type: application/json
+date: Mon, 30 Nov 2026 18:10:35 GMT
+server: Jetty(9.4.9.v20180320)
+
+← 200 · 616 bytes
+access-control-allow-headers: Content-Type, api_key, Authorization
+access-control-allow-methods: GET, POST, DELETE, PUT
+access-control-allow-origin: *
+access-control-expose-headers: Content-Disposition
+content-length: 616
+content-type: application/json
+date: Mon, 30 Nov 2026 18:10:35 GMT
+server: Jetty(9.4.9.v20180320)
+
+[{"id":126981190704,"username":"qa_u_12698119_703","firstName":"QA","lastName":"User","email":"qa_u_12698119_703@example.com","password":"correct-horse-battery-staple","phone":"+1-555-0100","userStatus":1},{"id":126981190706,"username":"qa_u_12698119_705","firstName":"QA","lastName":"User","email":"qa_u_12698119_705@example.com","password":"correct-horse-battery-staple","phone":"+1-555-0100","userStatus":1},{"id":126981190708,"username":"qa_u_12698119_707","firstName":"QA","lastName":"User","email":"qa_u_12698119_707@example.com","password":"correct-horse-battery-staple","phone":"+1-555-0100","userStatus":1}]

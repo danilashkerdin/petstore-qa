@@ -1,0 +1,21 @@
+→ POST http://localhost:8080/api/v3/pet/126981190511?name=renamed&status=available
+access-control-allow-headers: Content-Type, api_key, Authorization
+access-control-allow-methods: GET, POST, DELETE, PUT
+access-control-allow-origin: *
+access-control-expose-headers: Content-Disposition
+content-length: 220
+content-type: application/json
+date: Mon, 30 Nov 2026 18:10:33 GMT
+server: Jetty(9.4.9.v20180320)
+
+← 200 · 220 bytes
+access-control-allow-headers: Content-Type, api_key, Authorization
+access-control-allow-methods: GET, POST, DELETE, PUT
+access-control-allow-origin: *
+access-control-expose-headers: Content-Disposition
+content-length: 220
+content-type: application/json
+date: Mon, 30 Nov 2026 18:10:33 GMT
+server: Jetty(9.4.9.v20180320)
+
+{"id":126981190511,"category":{"id":3,"name":"Lions"},"name":"renamed","photoUrls":["https://example.com/a.jpg","https://example.com/b.jpg"],"tags":[{"id":126981190509,"name":"qa-tag-12698119-510"}],"status":"available"}

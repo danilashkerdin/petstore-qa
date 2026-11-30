@@ -13,6 +13,8 @@ dependencies = [
     "referencing>=0.35",
     "openapi-spec-validator>=0.7",
     "pyyaml>=6.0",
+    "defusedxml>=0.7",
+    "rfc3339-validator>=0.1.4",
 ]
 
 [dependency-groups]
@@ -23,6 +25,9 @@ dev = [
     "ruff>=0.9",
     "mypy>=1.14",
     "types-PyYAML",
+    "types-defusedxml",
+    "types-jsonschema",
+    "types-rfc3339-validator",
 ]
 load = ["locust>=2.32"]
 
@@ -112,11 +117,13 @@ strict = true
 warn_unreachable = true
 show_error_codes = true
 files = ["src", "scripts"]
+untyped_calls_exclude = ["allure_commons"]  # allure's Dynamic API is untyped; confined to reporting.py
 
 [[tool.mypy.overrides]]
 module = ["tests.*"]
 disallow_untyped_defs = false
 check_untyped_defs = true
+
 
 # ---------------------------------------------------------------- coverage
 [tool.coverage.run]

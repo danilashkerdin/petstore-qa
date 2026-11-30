@@ -217,6 +217,39 @@ jobs:
           retention-days: 14
           if-no-files-found: warn
 
+  # ------------------------------------------------------------------ OWASP ZAP baseline against the contract (informational)
+  zap-baseline:
+    name: zap-baseline (OWASP ZAP passive scan via the OpenAPI import)
+    runs-on: ubuntu-latest
+    services:
+      petstore:
+        image: swaggerapi/petstore3@sha256:7013040e865d642be5ddafd113116710acdb16addb0c4c59d29f0a6d68d2aa93
+        ports:
+          - 8080:8080
+        options: >-
+          --health-cmd "wget -qO- http://localhost:8080/api/v3/pet/1 >/dev/null || exit 1"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 60
+    steps:
+      - name: ZAP baseline (WARN/FAIL rules are the service owner's hardening backlog; see DEF-019…021)
+        uses: zaproxy/action-baseline@v0.15.0
+        with:
+          target: "http://localhost:8080/api/v3/openapi.json"
+          fail_action_if_any_rules_fail: false
+          allow_issue_warning: true
+          artifact_name: zap-baseline
+      - name: Report → Step Summary
+        if: always()
+        run: |
+          curl -sf http://localhost:8080/api/v3/pet/1 >/dev/null || true
+          {
+            echo "## OWASP ZAP baseline"
+            echo
+            echo "Report artifact: \`zap-baseline\` (zap_scan.html). Passive rules triggered by the service"
+            echo "map to DEF-019 (version/WADL disclosure), DEF-020 (missing security headers), DEF-021 (CORS)."
+          } >> "$GITHUB_STEP_SUMMARY"
+
   # ------------------------------------------------------------------ semantic contract diff for PRs
   contract-diff:
     name: contract-diff (oasdiff, breaking changes)

@@ -1,0 +1,24 @@
+→ REQUEST
+PUT http://localhost:8080/api/v3/user/no_such_user_zzz HTTP/1.1 · 217 bytes
+host: localhost:8080
+accept-encoding: gzip, deflate, br
+connection: keep-alive
+user-agent: python-httpx/0.29.0
+accept: application/json
+content-type: application/json
+content-length: 217
+
+{"id": 399448020692, "username": "no_such_user_zzz", "firstName": "QA", "lastName": "User", "email": "no_such_user_zzz@example.com", "password": "correct-horse-battery-staple", "phone": "+1-555-0100", "userStatus": 1}
+
+← RESPONSE (1 ms)
+HTTP/HTTP/1.1 404 · 14 bytes
+date: Mon, 30 Nov 2026 10:42:37 GMT
+access-control-allow-origin: *
+access-control-allow-methods: GET, POST, DELETE, PUT
+access-control-allow-headers: Content-Type, api_key, Authorization
+access-control-expose-headers: Content-Disposition
+content-type: application/json
+content-length: 14
+server: Jetty(9.4.9.v20180320)
+
+User not found

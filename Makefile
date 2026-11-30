@@ -12,7 +12,7 @@ PYTEST := $(UV) run --frozen pytest
 # Everything that is allowed to touch a shared container: no poison, no seed destruction, not nightly-only.
 GATE_MARKERS := not poison and not destructive_to_seed and not nightly_only
 
-.PHONY: help install up down restart status lint typecheck fmt test coverage smoke contract functional integration security isolated nightly fuzz load report docs docs-check defects-sync ci-local clean
+.PHONY: help install up down restart status lint typecheck fmt test coverage smoke contract functional integration security isolated nightly fuzz fuzz-baseline load report docs docs-check defects-sync ci-local clean
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
@@ -78,8 +78,12 @@ isolated: ## Poison & destructive-to-seed tests — REQUIRES a disposable contai
 nightly: ## Everything that is too slow for the PR gate: fuzz + load
 	$(PYTEST) tests/nightly
 
-fuzz: ## Property-based fuzzing with Schemathesis (baseline diff)
+fuzz: ## Property-based fuzzing with Schemathesis (baseline diff) — resets the container first
+	docker compose restart petstore >/dev/null && until curl -sf $(BASE_URL)/api/v3/pet/1 >/dev/null; do sleep 1; done
 	$(UV) run --frozen pytest tests/nightly/test_fuzz_contract.py
+
+fuzz-baseline: ## Rewrite fuzz/baseline.json from the current findings (annotate new entries!)
+	$(UV) run --frozen python scripts/fuzz_diff.py --update-baseline
 
 load: ## Load smoke profile with Locust and threshold checks
 	$(UV) run --frozen --group load locust -f load/locustfile.py --headless --host $(BASE_URL) \

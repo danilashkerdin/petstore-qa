@@ -13,6 +13,12 @@
 property-based фаззинг и нагрузка. Каждый PR прогоняется на GitHub Actions против реального контейнера
 с измерением покрытия по эндпоинтам; Allure-отчёт с историей публикуется на GitHub Pages; дефекты — как код.
 
+<p align="center">
+  <img src="docs/assets/allure-overview.jpeg" alt="Allure Overview" width="49%">
+  <img src="docs/assets/allure-suites.png" alt="Allure Suites" width="49%">
+</p>
+<p align="center"><sub>Allure-отчёт последнего прогона — <a href="https://danilashkerdin.github.io/petstore-qa/">danilashkerdin.github.io/petstore-qa</a>: история трендов, suite по уровням пирамиды, известные дефекты (xfail) отдельно от новых падений.</sub></p>
+
 ## Почему так
 
 1. **Контракт — оракул.** Замороженный снимок с pinned sha256; ответы проверяются по схемам из контракта.

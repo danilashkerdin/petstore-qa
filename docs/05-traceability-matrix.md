@@ -6,87 +6,87 @@
 
 | `RQ` | Требование | Зона | L0 | L1 | L2 | L3 | Nightly | Дефекты |
 |------|------------|------|----|----|----|----|---------|---------|
-| `RQ-HTTP-SEM` | RFC 9110 semantics: 405 + Allow, 415, body matches Content-Type, XML well-formed | Z4 | — | 9 | — | — | — | [DEF-016](defects/DEF-016-plain-text-bodies-labelled-json.md), [DEF-017](defects/DEF-017-405-without-allow-header.md), [DEF-018](defects/DEF-018-xml-plain-text-bodies-not-well-formed.md), [DEF-033](defects/DEF-033-contract-undeclared-405-415.md) |
-| `RQ-INV-GET` | GET /store/inventory — Returns pet inventories by status | Z1 | 1 | 1 | — | — | — | [DEF-003](defects/DEF-003-security-schemes-not-enforced.md), [DEF-004](defects/DEF-004-inventory-poison-statusless-order.md), [DEF-007](defects/DEF-007-order-status-enum-not-validated.md), [DEF-014](defects/DEF-014-order-quantity-not-validated.md), [DEF-031](defects/DEF-031-contract-inventory-semantics.md) |
-| `RQ-ORD-DEL` | DELETE /store/order/{orderId} — Delete purchase order by ID | Z1 | — | 1 | — | — | — | [DEF-011](defects/DEF-011-delete-nonexistent-returns-200.md), [DEF-032](defects/DEF-032-contract-missing-success-and-error-responses.md), [DEF-034](defects/DEF-034-contract-stale-order-id-constraints.md) |
-| `RQ-ORD-GET` | GET /store/order/{orderId} — Find purchase order by ID | Z1 | — | 1 | — | — | — | [DEF-034](defects/DEF-034-contract-stale-order-id-constraints.md) |
-| `RQ-ORD-PLC` | POST /store/order — Place an order for a pet | Z1 | 1 | 5 | — | — | — | [DEF-004](defects/DEF-004-inventory-poison-statusless-order.md), [DEF-007](defects/DEF-007-order-status-enum-not-validated.md), [DEF-012](defects/DEF-012-unhandled-500-missing-body.md), [DEF-014](defects/DEF-014-order-quantity-not-validated.md), [DEF-027](defects/DEF-027-order-without-id-collides-at-zero.md), [DEF-028](defects/DEF-028-place-order-form-ignores-ship-date.md) |
-| `RQ-PET-ADD` | POST /pet — Add a new pet to the store | Z3 | 2 | 5 | — | — | — | [DEF-003](defects/DEF-003-security-schemes-not-enforced.md), [DEF-005](defects/DEF-005-pet-required-fields-not-validated.md), [DEF-006](defects/DEF-006-pet-status-enum-not-validated.md), [DEF-008](defects/DEF-008-add-pet-without-id-500.md), [DEF-009](defects/DEF-009-pet-id-coercion-overwrites-existing.md) |
-| `RQ-PET-DEL` | DELETE /pet/{petId} — Deletes a pet | Z3 | — | 3 | — | — | — | [DEF-003](defects/DEF-003-security-schemes-not-enforced.md), [DEF-011](defects/DEF-011-delete-nonexistent-returns-200.md), [DEF-032](defects/DEF-032-contract-missing-success-and-error-responses.md) |
-| `RQ-PET-FBS` | GET /pet/findByStatus — Finds Pets by status | Z3 | — | 1 | — | — | — | [DEF-013](defects/DEF-013-find-by-status-ignores-additional-values.md), [DEF-026](defects/DEF-026-find-by-status-default-ignored.md), [DEF-030](defects/DEF-030-contract-multi-value-serialization-contradiction.md) |
-| `RQ-PET-FBT` | GET /pet/findByTags — Finds Pets by tags | Z3 | — | 1 | — | — | — | [DEF-024](defects/DEF-024-find-by-tags-duplicates.md), [DEF-030](defects/DEF-030-contract-multi-value-serialization-contradiction.md) |
-| `RQ-PET-FRM` | POST /pet/{petId} — Updates a pet in the store with form data | Z3 | — | 1 | — | — | — | [DEF-006](defects/DEF-006-pet-status-enum-not-validated.md), [DEF-010](defects/DEF-010-form-update-name-only-clears-status.md), [DEF-023](defects/DEF-023-form-update-requires-name.md), [DEF-032](defects/DEF-032-contract-missing-success-and-error-responses.md) |
-| `RQ-PET-GET` | GET /pet/{petId} — Find pet by ID | Z3 | 1 | 1 | — | — | — | — |
-| `RQ-PET-UPD` | PUT /pet — Update an existing pet | Z3 | — | 5 | — | — | — | [DEF-005](defects/DEF-005-pet-required-fields-not-validated.md), [DEF-006](defects/DEF-006-pet-status-enum-not-validated.md), [DEF-008](defects/DEF-008-add-pet-without-id-500.md) |
-| `RQ-PET-UPL` | POST /pet/{petId}/uploadImage — uploads an image | Z3 | 1 | 4 | — | — | — | [DEF-012](defects/DEF-012-unhandled-500-missing-body.md), [DEF-022](defects/DEF-022-upload-image-wrong-response-and-temp-path.md) |
-| `RQ-ROB-5XX` | No client input causes a 5xx | Z5 | — | 2 | — | — | — | [DEF-008](defects/DEF-008-add-pet-without-id-500.md), [DEF-012](defects/DEF-012-unhandled-500-missing-body.md) |
-| `RQ-SEC-AUTHN` | login rejects invalid credentials with 400 | Z2 | — | — | — | — | — | [DEF-002](defects/DEF-002-login-no-credential-check.md) |
-| `RQ-SEC-AUTHZ` | Declared security schemes are enforced (401/403 without valid credentials) | Z2 | — | — | — | — | — | [DEF-003](defects/DEF-003-security-schemes-not-enforced.md) |
-| `RQ-SEC-DATA` | Responses expose no secrets or internals (passwords, Java classes, temp paths, versions) | Z2 | — | — | — | — | — | [DEF-015](defects/DEF-015-password-returned-in-responses.md), [DEF-019](defects/DEF-019-version-and-internals-disclosure.md), [DEF-022](defects/DEF-022-upload-image-wrong-response-and-temp-path.md) |
-| `RQ-SEC-HDR` | Security headers and restrictive CORS | Z4 | — | — | — | — | — | [DEF-020](defects/DEF-020-missing-security-headers.md), [DEF-021](defects/DEF-021-cors-wildcard-with-credential-headers.md) |
-| `RQ-SEC-INJ` | Resistance to XXE, SQL injection, stored XSS payloads | Z3 | — | — | — | — | — | — |
+| `RQ-HTTP-SEM` | RFC 9110 semantics: 405 + Allow, 415, body matches Content-Type, XML well-formed | Z4 | — | 10 | — | — | — | [DEF-016](defects/DEF-016-plain-text-bodies-labelled-json.md), [DEF-017](defects/DEF-017-405-without-allow-header.md), [DEF-018](defects/DEF-018-xml-plain-text-bodies-not-well-formed.md), [DEF-033](defects/DEF-033-contract-undeclared-405-415.md) |
+| `RQ-INV-GET` | GET /store/inventory — Returns pet inventories by status | Z1 | 1 | 1 | 7 | 2 | — | [DEF-003](defects/DEF-003-security-schemes-not-enforced.md), [DEF-004](defects/DEF-004-inventory-poison-statusless-order.md), [DEF-007](defects/DEF-007-order-status-enum-not-validated.md), [DEF-014](defects/DEF-014-order-quantity-not-validated.md), [DEF-031](defects/DEF-031-contract-inventory-semantics.md) |
+| `RQ-ORD-DEL` | DELETE /store/order/{orderId} — Delete purchase order by ID | Z1 | — | 1 | 3 | 1 | — | [DEF-011](defects/DEF-011-delete-nonexistent-returns-200.md), [DEF-032](defects/DEF-032-contract-missing-success-and-error-responses.md), [DEF-034](defects/DEF-034-contract-stale-order-id-constraints.md) |
+| `RQ-ORD-GET` | GET /store/order/{orderId} — Find purchase order by ID | Z1 | — | 1 | 3 | — | — | [DEF-034](defects/DEF-034-contract-stale-order-id-constraints.md) |
+| `RQ-ORD-PLC` | POST /store/order — Place an order for a pet | Z1 | 1 | 7 | 14 | — | — | [DEF-004](defects/DEF-004-inventory-poison-statusless-order.md), [DEF-007](defects/DEF-007-order-status-enum-not-validated.md), [DEF-012](defects/DEF-012-unhandled-500-missing-body.md), [DEF-014](defects/DEF-014-order-quantity-not-validated.md), [DEF-027](defects/DEF-027-order-without-id-collides-at-zero.md), [DEF-028](defects/DEF-028-place-order-form-ignores-ship-date.md) |
+| `RQ-PET-ADD` | POST /pet — Add a new pet to the store | Z3 | 2 | 7 | 16 | — | — | [DEF-003](defects/DEF-003-security-schemes-not-enforced.md), [DEF-005](defects/DEF-005-pet-required-fields-not-validated.md), [DEF-006](defects/DEF-006-pet-status-enum-not-validated.md), [DEF-008](defects/DEF-008-add-pet-without-id-500.md), [DEF-009](defects/DEF-009-pet-id-coercion-overwrites-existing.md) |
+| `RQ-PET-DEL` | DELETE /pet/{petId} — Deletes a pet | Z3 | — | 3 | 4 | — | — | [DEF-003](defects/DEF-003-security-schemes-not-enforced.md), [DEF-011](defects/DEF-011-delete-nonexistent-returns-200.md), [DEF-032](defects/DEF-032-contract-missing-success-and-error-responses.md) |
+| `RQ-PET-FBS` | GET /pet/findByStatus — Finds Pets by status | Z3 | — | 1 | 6 | 1 | — | [DEF-013](defects/DEF-013-find-by-status-ignores-additional-values.md), [DEF-026](defects/DEF-026-find-by-status-default-ignored.md), [DEF-030](defects/DEF-030-contract-multi-value-serialization-contradiction.md) |
+| `RQ-PET-FBT` | GET /pet/findByTags — Finds Pets by tags | Z3 | — | 1 | 8 | — | — | [DEF-024](defects/DEF-024-find-by-tags-duplicates.md), [DEF-030](defects/DEF-030-contract-multi-value-serialization-contradiction.md) |
+| `RQ-PET-FRM` | POST /pet/{petId} — Updates a pet in the store with form data | Z3 | — | 1 | 6 | — | — | [DEF-006](defects/DEF-006-pet-status-enum-not-validated.md), [DEF-010](defects/DEF-010-form-update-name-only-clears-status.md), [DEF-023](defects/DEF-023-form-update-requires-name.md), [DEF-032](defects/DEF-032-contract-missing-success-and-error-responses.md) |
+| `RQ-PET-GET` | GET /pet/{petId} — Find pet by ID | Z3 | 1 | 1 | 5 | — | — | — |
+| `RQ-PET-UPD` | PUT /pet — Update an existing pet | Z3 | — | 7 | 10 | 1 | — | [DEF-005](defects/DEF-005-pet-required-fields-not-validated.md), [DEF-006](defects/DEF-006-pet-status-enum-not-validated.md), [DEF-008](defects/DEF-008-add-pet-without-id-500.md) |
+| `RQ-PET-UPL` | POST /pet/{petId}/uploadImage — uploads an image | Z3 | 1 | 4 | 5 | — | — | [DEF-012](defects/DEF-012-unhandled-500-missing-body.md), [DEF-022](defects/DEF-022-upload-image-wrong-response-and-temp-path.md) |
+| `RQ-ROB-5XX` | No client input causes a 5xx | Z5 | — | 2 | 6 | — | — | [DEF-008](defects/DEF-008-add-pet-without-id-500.md), [DEF-012](defects/DEF-012-unhandled-500-missing-body.md) |
+| `RQ-SEC-AUTHN` | login rejects invalid credentials with 400 | Z2 | — | — | 4 | — | — | [DEF-002](defects/DEF-002-login-no-credential-check.md) |
+| `RQ-SEC-AUTHZ` | Declared security schemes are enforced (401/403 without valid credentials) | Z2 | — | — | 7 | — | — | [DEF-003](defects/DEF-003-security-schemes-not-enforced.md) |
+| `RQ-SEC-DATA` | Responses expose no secrets or internals (passwords, Java classes, temp paths, versions) | Z2 | — | 3 | 4 | — | — | [DEF-015](defects/DEF-015-password-returned-in-responses.md), [DEF-019](defects/DEF-019-version-and-internals-disclosure.md), [DEF-022](defects/DEF-022-upload-image-wrong-response-and-temp-path.md) |
+| `RQ-SEC-HDR` | Security headers and restrictive CORS | Z4 | — | 3 | — | — | — | [DEF-020](defects/DEF-020-missing-security-headers.md), [DEF-021](defects/DEF-021-cors-wildcard-with-credential-headers.md) |
+| `RQ-SEC-INJ` | Resistance to XXE, SQL injection, stored XSS payloads | Z3 | — | — | 7 | — | — | — |
 | `RQ-SPEC-DRIFT` | Deployed contract equals the frozen snapshot byte-for-byte | Z4 | 1 | 3 | — | — | — | — |
 | `RQ-SPEC-VALID` | Frozen contract is a valid OpenAPI 3.0 document | Z4 | — | 5 | — | — | — | — |
-| `RQ-STATE-INT` | No input makes the service unusable for other clients | Z1 | — | — | — | — | — | [DEF-001](defects/DEF-001-user-store-poison.md), [DEF-004](defects/DEF-004-inventory-poison-statusless-order.md), [DEF-009](defects/DEF-009-pet-id-coercion-overwrites-existing.md) |
-| `RQ-USR-CRT` | POST /user — Create user | Z2 | 1 | 5 | — | — | — | [DEF-001](defects/DEF-001-user-store-poison.md), [DEF-003](defects/DEF-003-security-schemes-not-enforced.md), [DEF-012](defects/DEF-012-unhandled-500-missing-body.md), [DEF-015](defects/DEF-015-password-returned-in-responses.md) |
-| `RQ-USR-DEL` | DELETE /user/{username} — Delete user | Z2 | — | 1 | — | — | — | [DEF-003](defects/DEF-003-security-schemes-not-enforced.md), [DEF-011](defects/DEF-011-delete-nonexistent-returns-200.md), [DEF-032](defects/DEF-032-contract-missing-success-and-error-responses.md) |
-| `RQ-USR-GET` | GET /user/{username} — Get user by user name | Z2 | — | 1 | — | — | — | [DEF-015](defects/DEF-015-password-returned-in-responses.md) |
-| `RQ-USR-LGO` | GET /user/logout — Logs out current logged in user session | Z2 | — | 1 | — | — | — | [DEF-032](defects/DEF-032-contract-missing-success-and-error-responses.md) |
-| `RQ-USR-LOG` | GET /user/login — Logs user into the system | Z2 | 1 | 2 | — | — | — | [DEF-002](defects/DEF-002-login-no-credential-check.md), [DEF-025](defects/DEF-025-login-x-expires-after-not-rfc3339.md) |
-| `RQ-USR-LST` | POST /user/createWithList — Creates list of users with given input array | Z2 | 1 | 5 | — | — | — | [DEF-001](defects/DEF-001-user-store-poison.md), [DEF-012](defects/DEF-012-unhandled-500-missing-body.md), [DEF-015](defects/DEF-015-password-returned-in-responses.md), [DEF-029](defects/DEF-029-contract-create-with-list-response-schema.md) |
-| `RQ-USR-UPD` | PUT /user/{username} — Update user | Z2 | — | 5 | — | — | — | [DEF-001](defects/DEF-001-user-store-poison.md), [DEF-003](defects/DEF-003-security-schemes-not-enforced.md), [DEF-012](defects/DEF-012-unhandled-500-missing-body.md), [DEF-015](defects/DEF-015-password-returned-in-responses.md) |
+| `RQ-STATE-INT` | No input makes the service unusable for other clients | Z1 | — | — | 8 | — | — | [DEF-001](defects/DEF-001-user-store-poison.md), [DEF-004](defects/DEF-004-inventory-poison-statusless-order.md), [DEF-009](defects/DEF-009-pet-id-coercion-overwrites-existing.md) |
+| `RQ-USR-CRT` | POST /user — Create user | Z2 | 1 | 7 | 7 | — | — | [DEF-001](defects/DEF-001-user-store-poison.md), [DEF-003](defects/DEF-003-security-schemes-not-enforced.md), [DEF-012](defects/DEF-012-unhandled-500-missing-body.md), [DEF-015](defects/DEF-015-password-returned-in-responses.md) |
+| `RQ-USR-DEL` | DELETE /user/{username} — Delete user | Z2 | — | 1 | 3 | — | — | [DEF-003](defects/DEF-003-security-schemes-not-enforced.md), [DEF-011](defects/DEF-011-delete-nonexistent-returns-200.md), [DEF-032](defects/DEF-032-contract-missing-success-and-error-responses.md) |
+| `RQ-USR-GET` | GET /user/{username} — Get user by user name | Z2 | — | 1 | 4 | — | — | [DEF-015](defects/DEF-015-password-returned-in-responses.md) |
+| `RQ-USR-LGO` | GET /user/logout — Logs out current logged in user session | Z2 | — | 1 | 2 | — | — | [DEF-032](defects/DEF-032-contract-missing-success-and-error-responses.md) |
+| `RQ-USR-LOG` | GET /user/login — Logs user into the system | Z2 | 1 | 2 | 1 | — | — | [DEF-002](defects/DEF-002-login-no-credential-check.md), [DEF-025](defects/DEF-025-login-x-expires-after-not-rfc3339.md) |
+| `RQ-USR-LST` | POST /user/createWithList — Creates list of users with given input array | Z2 | 1 | 5 | 4 | 1 | — | [DEF-001](defects/DEF-001-user-store-poison.md), [DEF-012](defects/DEF-012-unhandled-500-missing-body.md), [DEF-015](defects/DEF-015-password-returned-in-responses.md), [DEF-029](defects/DEF-029-contract-create-with-list-response-schema.md) |
+| `RQ-USR-UPD` | PUT /user/{username} — Update user | Z2 | — | 7 | 6 | 2 | — | [DEF-001](defects/DEF-001-user-store-poison.md), [DEF-003](defects/DEF-003-security-schemes-not-enforced.md), [DEF-012](defects/DEF-012-unhandled-500-missing-body.md), [DEF-015](defects/DEF-015-password-returned-in-responses.md) |
 
 ## 2. Риски → тесты
 
 | `R` | Риск | Тесты | Кол-во |
 |-----|------|-------|-------|
-| `R-01` | Пользователь без `username` ломает все `/user/*` до перезапуска | `TC-SMOKE-007`, `TC-SMOKE-009` | 2 |
-| `R-02` | Заказ без `status` / с не-enum `status` ломает/засоряет inventory | `TC-SMOKE-006` | 1 |
-| `R-03` | `login` принимает любые креды → обход аутентификации | `TC-SMOKE-008` | 1 |
-| `R-04` | Security-схемы не enforcing: запись/удаление без авторизации | — **не покрыт** | 0 |
-| `R-05` | Потеря данных при обновлении (form только `name` стирает `status`; PUT без required полей) | `TC-SMOKE-003` | 1 |
-| `R-06` | Невалидные данные сохраняются (required/enum) → «сломанный» каталог и ответы вне схемы | `TC-CON-010` | 1 |
-| `R-07` | 5xx на валидных по контракту входах (нет `id`, нет тела, form без `complete`) | `TC-CON-012`, `TC-CON-013` | 2 |
-| `R-08` | Молчаливое приведение идентификаторов (`1.5`→1, `"7"`→7) перезаписывает чужие записи | — **не покрыт** | 0 |
-| `R-09` | `DELETE` несуществующего → 200: клиент не отличает удаление от «не было» | `TC-SMOKE-003`, `TC-SMOKE-005`, `TC-SMOKE-007` | 3 |
+| `R-01` | Пользователь без `username` ломает все `/user/*` до перезапуска | `TC-INT-003`, `TC-PSN-001`, `TC-PSN-002`, `TC-PSN-003`, `TC-PSN-004`, `TC-PSN-005`, `TC-SMOKE-007`, `TC-SMOKE-009`, `TC-USR-CRT-001`, `TC-USR-GET-001`, `TC-USR-LST-001` | 11 |
+| `R-02` | Заказ без `status` / с не-enum `status` ломает/засоряет inventory | `TC-INT-001`, `TC-INT-007`, `TC-INV-001`, `TC-INV-002`, `TC-INV-003`, `TC-INV-004`, `TC-ORD-GET-001`, `TC-ORD-PLC-001`, `TC-PSN-006`, `TC-PSN-007`, `TC-PSN-014`, `TC-PSN-015`, `TC-SED-003`, `TC-SMOKE-006` | 14 |
+| `R-03` | `login` принимает любые креды → обход аутентификации | `TC-SEC-AUTHN-001`, `TC-SEC-AUTHN-002`, `TC-SMOKE-008`, `TC-USR-LGO-001`, `TC-USR-LGO-002`, `TC-USR-LOG-001`, `TC-USR-LOG-002`, `TC-USR-LOG-003`, `TC-USR-LOG-004` | 9 |
+| `R-04` | Security-схемы не enforcing: запись/удаление без авторизации | `TC-PET-DEL-004`, `TC-PET-GET-005`, `TC-SEC-AUTHZ-001`, `TC-SEC-AUTHZ-002`, `TC-SEC-AUTHZ-003`, `TC-SEC-AUTHZ-004`, `TC-SEC-AUTHZ-005`, `TC-SEC-AUTHZ-006`, `TC-SEC-AUTHZ-007` | 9 |
+| `R-05` | Потеря данных при обновлении (form только `name` стирает `status`; PUT без required полей) | `TC-INT-002`, `TC-INT-004`, `TC-PET-FRM-001`, `TC-PET-FRM-002`, `TC-PET-FRM-003`, `TC-PET-UPD-001`, `TC-PET-UPD-004`, `TC-PSN-011`, `TC-SMOKE-003`, `TC-USR-UPD-001` | 10 |
+| `R-06` | Невалидные данные сохраняются (required/enum) → «сломанный» каталог и ответы вне схемы | `TC-CON-010`, `TC-ORD-DEL-003`, `TC-ORD-PLC-004`, `TC-ORD-PLC-008`, `TC-PET-ADD-001`, `TC-PET-ADD-004`, `TC-PET-ADD-005`, `TC-PET-ADD-008`, `TC-PET-ADD-010`, `TC-PET-ADD-012`, `TC-PET-DEL-003`, `TC-PET-FBS-003`, `TC-PET-GET-001`, `TC-PSN-008`, `TC-PSN-009`, `TC-PSN-010`, `TC-PSN-011`, `TC-PSN-012`, `TC-PSN-013`, `TC-PSN-014`, `TC-USR-CRT-004`, `TC-USR-GET-005` | 22 |
+| `R-07` | 5xx на валидных по контракту входах (нет `id`, нет тела, form без `complete`) | `TC-CON-012`, `TC-CON-013`, `TC-ORD-PLC-010`, `TC-ORD-PLC-011`, `TC-PET-ADD-007`, `TC-PET-ADD-009`, `TC-PET-FRM-004`, `TC-PET-UPD-007`, `TC-PET-UPL-005`, `TC-SEC-ROB-001`, `TC-SEC-ROB-002`, `TC-SEC-ROB-003`, `TC-SEC-ROB-004`, `TC-USR-CRT-003`, `TC-USR-CRT-006`, `TC-USR-LST-002`, `TC-USR-LST-003`, `TC-USR-LST-004`, `TC-USR-UPD-004`, `TC-USR-UPD-006` | 20 |
+| `R-08` | Молчаливое приведение идентификаторов (`1.5`→1, `"7"`→7) перезаписывает чужие записи | `TC-PET-ADD-011`, `TC-PET-FRM-005`, `TC-PET-GET-004`, `TC-PET-UPD-005`, `TC-PET-UPL-003`, `TC-SED-001`, `TC-SED-002`, `TC-SED-004`, `TC-USR-DEL-003`, `TC-USR-GET-002`, `TC-USR-UPD-002` | 11 |
+| `R-09` | `DELETE` несуществующего → 200: клиент не отличает удаление от «не было» | `TC-INT-003`, `TC-INT-005`, `TC-ORD-DEL-001`, `TC-ORD-DEL-002`, `TC-ORD-GET-003`, `TC-PET-DEL-001`, `TC-PET-DEL-002`, `TC-PET-GET-003`, `TC-SMOKE-003`, `TC-SMOKE-005`, `TC-SMOKE-007`, `TC-USR-DEL-001`, `TC-USR-DEL-002`, `TC-USR-GET-003` | 14 |
 | `R-10` | Дрейф контракта при re-deploy | `TC-CON-001`, `TC-CON-002`, `TC-CON-003`, `TC-CON-005`, `TC-SMOKE-001`, `TC-SMOKE-002` | 6 |
-| `R-11` | Дефекты контракта (нет 200/404/415, противоречия) ломают SDK | `TC-CON-010`, `TC-CON-015`, `TC-CON-020` | 3 |
-| `R-12` | Раскрытие информации: версии, Java-классы, temp-пути, пароли в ответах | — **не покрыт** | 0 |
-| `R-13` | CORS `*` + credential-заголовки; UI без CSP/XFO | — **не покрыт** | 0 |
-| `R-14` | Фильтры возвращают неверный результат (только первый `status`, дубликаты по тегам) | — **не покрыт** | 0 |
-| `R-15` | Числовые границы: переполнение int32 в агрегатах, отрицательный `quantity` | — **не покрыт** | 0 |
-| `R-16` | Media types: XML-тела невалидны, form → 500 на user-эндпоинтах | `TC-CON-004`, `TC-CON-010`, `TC-CON-014`, `TC-CON-015`, `TC-CON-018`, `TC-CON-021`, `TC-CON-022`, `TC-CON-023`, `TC-CON-024`, `TC-SMOKE-004` | 10 |
+| `R-11` | Дефекты контракта (нет 200/404/415, противоречия) ломают SDK | `TC-CON-010`, `TC-CON-015`, `TC-CON-020`, `TC-ORD-GET-002`, `TC-PET-FBS-006`, `TC-PET-FBT-007` | 6 |
+| `R-12` | Раскрытие информации: версии, Java-классы, temp-пути, пароли в ответах | `TC-PET-UPL-002`, `TC-SEC-DISC-001`, `TC-SEC-DISC-002`, `TC-SEC-DISC-003`, `TC-USR-CRT-008`, `TC-USR-GET-004`, `TC-USR-LST-005`, `TC-USR-UPD-007` | 8 |
+| `R-13` | CORS `*` + credential-заголовки; UI без CSP/XFO | `TC-SEC-HDR-001`, `TC-SEC-HDR-002`, `TC-SEC-HDR-003`, `TC-SEC-HDR-004` | 4 |
+| `R-14` | Фильтры возвращают неверный результат (только первый `status`, дубликаты по тегам) | `TC-INT-006`, `TC-PET-FBS-001`, `TC-PET-FBS-002`, `TC-PET-FBS-004`, `TC-PET-FBS-005`, `TC-PET-FBT-001`, `TC-PET-FBT-002`, `TC-PET-FBT-003`, `TC-PET-FBT-004`, `TC-PET-FBT-005`, `TC-PET-FBT-006`, `TC-SED-005` | 12 |
+| `R-15` | Числовые границы: переполнение int32 в агрегатах, отрицательный `quantity` | `TC-INT-001`, `TC-INT-007`, `TC-INV-002`, `TC-INV-004`, `TC-ORD-GET-002`, `TC-ORD-PLC-005`, `TC-ORD-PLC-006`, `TC-ORD-PLC-007`, `TC-PET-ADD-006`, `TC-PET-GET-002`, `TC-PET-UPD-006` | 11 |
+| `R-16` | Media types: XML-тела невалидны, form → 500 на user-эндпоинтах | `TC-CON-004`, `TC-CON-010`, `TC-CON-014`, `TC-CON-015`, `TC-CON-018`, `TC-CON-021`, `TC-CON-022`, `TC-CON-023`, `TC-CON-024`, `TC-INT-002`, `TC-ORD-PLC-002`, `TC-ORD-PLC-003`, `TC-ORD-PLC-011`, `TC-PET-ADD-002`, `TC-PET-ADD-003`, `TC-PET-ADD-013`, `TC-PET-UPD-002`, `TC-PET-UPD-003`, `TC-SEC-ROB-002`, `TC-SMOKE-004`, `TC-USR-CRT-002`, `TC-USR-CRT-003`, `TC-USR-UPD-003`, `TC-USR-UPD-004` | 24 |
 | `R-17` | HTTP-семантика: 405 без `Allow` | `TC-CON-016`, `TC-CON-019` | 2 |
-| `R-18` | Нет ограничений на размер запроса (5 МБ принято) | — **не покрыт** | 0 |
-| `R-19` | Инъекции: XXE заблокирован, SQLi-строки не интерпретируются, XSS-строки хранятся как данные (JSON) | `TC-CON-017` | 1 |
-| `R-20` | Заказы без `id` сталкиваются в `id = 0` и перезаписывают друг друга | — **не покрыт** | 0 |
+| `R-18` | Нет ограничений на размер запроса (5 МБ принято) | `TC-SEC-ROB-005`, `TC-SEC-ROB-006`, `TC-USR-CRT-005` | 3 |
+| `R-19` | Инъекции: XXE заблокирован, SQLi-строки не интерпретируются, XSS-строки хранятся как данные (JSON) | `TC-CON-017`, `TC-SEC-AUTHN-001`, `TC-SEC-INJ-001`, `TC-SEC-INJ-002`, `TC-SEC-INJ-003`, `TC-SEC-INJ-004`, `TC-SEC-INJ-005`, `TC-SEC-INJ-006` | 8 |
+| `R-20` | Заказы без `id` сталкиваются в `id = 0` и перезаписывают друг друга | `TC-INT-008`, `TC-ORD-PLC-009`, `TC-ORD-PLC-013`, `TC-USR-CRT-007`, `TC-USR-UPD-005` | 5 |
 | `R-21` | Заголовки ответа `login` не соответствуют объявленному формату (`X-Expires-After`) | `TC-CON-010`, `TC-CON-011` | 2 |
-| `R-22` | `uploadImage` возвращает не `ApiResponse`, а `Pet` с путём к temp-файлу | `TC-CON-010`, `TC-SMOKE-010` | 2 |
-| `R-23` | Форма заказа игнорирует `shipDate` | — **не покрыт** | 0 |
+| `R-22` | `uploadImage` возвращает не `ApiResponse`, а `Pet` с путём к temp-файлу | `TC-CON-010`, `TC-PET-UPL-001`, `TC-PET-UPL-002`, `TC-PET-UPL-004`, `TC-SMOKE-010` | 5 |
+| `R-23` | Форма заказа игнорирует `shipDate` | `TC-ORD-PLC-012` | 1 |
 | `R-24` | `findByStatus` без параметра не использует `default: available` | — **не покрыт** | 0 |
 
-⚠ Риски без тестов: R-04, R-08, R-12, R-13, R-14, R-15, R-18, R-20, R-23, R-24
+⚠ Риски без тестов: R-24
 
 ## 3. Покрытие операций контракта
 
 | Операция | `RQ` | L1 | L2 |
 |----------|-----|----|----|
-| `PUT /pet` | `RQ-PET-UPD` | 5 | 0 |
-| `POST /pet` | `RQ-PET-ADD` | 5 | 0 |
-| `GET /pet/findByStatus` | `RQ-PET-FBS` | 1 | 0 |
-| `GET /pet/findByTags` | `RQ-PET-FBT` | 1 | 0 |
-| `GET /pet/{petId}` | `RQ-PET-GET` | 1 | 0 |
-| `POST /pet/{petId}` | `RQ-PET-FRM` | 1 | 0 |
-| `DELETE /pet/{petId}` | `RQ-PET-DEL` | 3 | 0 |
-| `POST /pet/{petId}/uploadImage` | `RQ-PET-UPL` | 4 | 0 |
-| `GET /store/inventory` | `RQ-INV-GET` | 1 | 0 |
-| `POST /store/order` | `RQ-ORD-PLC` | 5 | 0 |
-| `GET /store/order/{orderId}` | `RQ-ORD-GET` | 1 | 0 |
-| `DELETE /store/order/{orderId}` | `RQ-ORD-DEL` | 1 | 0 |
-| `POST /user` | `RQ-USR-CRT` | 5 | 0 |
-| `POST /user/createWithList` | `RQ-USR-LST` | 5 | 0 |
-| `GET /user/login` | `RQ-USR-LOG` | 2 | 0 |
-| `GET /user/logout` | `RQ-USR-LGO` | 1 | 0 |
-| `GET /user/{username}` | `RQ-USR-GET` | 1 | 0 |
-| `PUT /user/{username}` | `RQ-USR-UPD` | 5 | 0 |
-| `DELETE /user/{username}` | `RQ-USR-DEL` | 1 | 0 |
+| `PUT /pet` | `RQ-PET-UPD` | 7 | 10 |
+| `POST /pet` | `RQ-PET-ADD` | 7 | 16 |
+| `GET /pet/findByStatus` | `RQ-PET-FBS` | 1 | 6 |
+| `GET /pet/findByTags` | `RQ-PET-FBT` | 1 | 8 |
+| `GET /pet/{petId}` | `RQ-PET-GET` | 1 | 5 |
+| `POST /pet/{petId}` | `RQ-PET-FRM` | 1 | 6 |
+| `DELETE /pet/{petId}` | `RQ-PET-DEL` | 3 | 4 |
+| `POST /pet/{petId}/uploadImage` | `RQ-PET-UPL` | 4 | 5 |
+| `GET /store/inventory` | `RQ-INV-GET` | 1 | 7 |
+| `POST /store/order` | `RQ-ORD-PLC` | 7 | 14 |
+| `GET /store/order/{orderId}` | `RQ-ORD-GET` | 1 | 3 |
+| `DELETE /store/order/{orderId}` | `RQ-ORD-DEL` | 1 | 3 |
+| `POST /user` | `RQ-USR-CRT` | 7 | 7 |
+| `POST /user/createWithList` | `RQ-USR-LST` | 5 | 4 |
+| `GET /user/login` | `RQ-USR-LOG` | 2 | 1 |
+| `GET /user/logout` | `RQ-USR-LGO` | 1 | 2 |
+| `GET /user/{username}` | `RQ-USR-GET` | 1 | 4 |
+| `PUT /user/{username}` | `RQ-USR-UPD` | 7 | 6 |
+| `DELETE /user/{username}` | `RQ-USR-DEL` | 1 | 3 |

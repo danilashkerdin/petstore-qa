@@ -7,7 +7,7 @@ type: contract
 status: open
 zone: Z3
 requirements: [RQ-PET-FBS, RQ-PET-FBT]
-found_by: [TC-PET-FBT-007, TC-PET-FBS-009]
+found_by: [TC-PET-FBT-007, TC-PET-FBS-006]
 issue: 0
 ---
 

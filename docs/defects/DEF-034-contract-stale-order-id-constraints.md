@@ -7,7 +7,7 @@ type: contract
 status: open
 zone: Z1
 requirements: [RQ-ORD-GET, RQ-ORD-DEL]
-found_by: [TC-ORD-GET-004, TC-ORD-DEL-001]
+found_by: [TC-ORD-GET-002, TC-ORD-DEL-001]
 issue: 0
 ---
 

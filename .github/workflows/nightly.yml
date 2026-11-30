@@ -159,11 +159,13 @@ jobs:
           echo "$RUNNER_TEMP/allure-${ALLURE_VERSION}/bin" >> "$GITHUB_PATH"
       - name: Generate (report at /nightly/, load artefacts at /nightly/load/)
         run: |
-          mkdir -p alluredir publish/load downloaded
+          mkdir -p alluredir downloaded
           find downloaded -type d -name 'allure-results*' -exec sh -c 'cp -r "$1"/* alluredir/ 2>/dev/null || true' _ {} \;
           allure generate alluredir -o publish --clean || true
-          cp downloaded/nightly-load/reports/load-summary.* downloaded/nightly-load/reports/k6-summary.json publish/load/ 2>/dev/null || true
-          cp downloaded/nightly-load/reports-k6.log publish/load/ 2>/dev/null || true
+          # after `allure generate --clean`: it wipes publish/, including anything created there before
+          mkdir -p publish/load
+          cp downloaded/nightly-load/reports/load-summary.* downloaded/nightly-load/reports/k6-summary.json publish/load/
+          cp downloaded/nightly-load/reports-k6.log publish/load/
       - name: Job summary (runs + load)
         run: |
           {

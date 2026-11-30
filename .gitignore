@@ -25,3 +25,6 @@ load/reports/
 .idea/
 .vscode/
 .DS_Store
+
+# ---- Schemathesis
+.schemathesis/

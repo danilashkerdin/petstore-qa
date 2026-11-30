@@ -1,0 +1,480 @@
+{
+  "seed": 20261130,
+  "schemathesis": "4.34.4",
+  "max_examples": 25,
+  "checks": "all",
+  "_comment": "Known Schemathesis findings on the pinned image (ADR-008). Nightly fails only on findings NOT listed here. Every entry names its defect card(s) or the fixed interpretation (note) that explains it. Regenerate with `make fuzz-baseline`, then annotate new entries before committing.",
+  "findings": [
+    {
+      "code": "ST101",
+      "title": "Server error",
+      "operation": "POST /pet",
+      "defects": [
+        "DEF-008"
+      ],
+      "note": "body without `id` → 500"
+    },
+    {
+      "code": "ST101",
+      "title": "Server error",
+      "operation": "POST /pet/{petId}/uploadImage",
+      "defects": [
+        "DEF-012"
+      ],
+      "note": "missing body → 500"
+    },
+    {
+      "code": "ST101",
+      "title": "Server error",
+      "operation": "POST /store/order",
+      "defects": [
+        "DEF-012"
+      ],
+      "note": "null/missing body → 500"
+    },
+    {
+      "code": "ST101",
+      "title": "Server error",
+      "operation": "POST /user",
+      "defects": [
+        "DEF-012"
+      ],
+      "note": "null/missing body, form → 500"
+    },
+    {
+      "code": "ST101",
+      "title": "Server error",
+      "operation": "POST /user/createWithList",
+      "defects": [
+        "DEF-012",
+        "DEF-001"
+      ],
+      "note": "null body → 500; cascade after user-store poison"
+    },
+    {
+      "code": "ST101",
+      "title": "Server error",
+      "operation": "PUT /pet",
+      "defects": [
+        "DEF-008"
+      ],
+      "note": "body without `id` → 500"
+    },
+    {
+      "code": "ST101",
+      "title": "Server error",
+      "operation": "PUT /user/{username}",
+      "defects": [
+        "DEF-012",
+        "DEF-001"
+      ],
+      "note": "missing body → 500; cascade after poison"
+    },
+    {
+      "code": "ST101",
+      "title": "Server error",
+      "operation": "Stateful tests",
+      "defects": [
+        "DEF-001",
+        "DEF-012"
+      ],
+      "note": "stateful scenarios hit the poisoned user store"
+    },
+    {
+      "code": "ST103",
+      "title": "Undocumented status code",
+      "operation": "DELETE /pet/{petId}",
+      "defects": [
+        "DEF-032",
+        "DEF-033"
+      ],
+      "note": "200 not declared; 405 undeclared"
+    },
+    {
+      "code": "ST103",
+      "title": "Undocumented status code",
+      "operation": "DELETE /store/order/{orderId}",
+      "defects": [
+        "DEF-032",
+        "DEF-033"
+      ],
+      "note": "200 not declared"
+    },
+    {
+      "code": "ST103",
+      "title": "Undocumented status code",
+      "operation": "DELETE /user/{username}",
+      "defects": [
+        "DEF-032",
+        "DEF-033"
+      ],
+      "note": "200 not declared"
+    },
+    {
+      "code": "ST103",
+      "title": "Undocumented status code",
+      "operation": "POST /pet",
+      "defects": [
+        "DEF-033"
+      ],
+      "note": "400 for bad types / 415 not declared (contract declares 405 only)"
+    },
+    {
+      "code": "ST103",
+      "title": "Undocumented status code",
+      "operation": "POST /pet/{petId}",
+      "defects": [
+        "DEF-023"
+      ],
+      "note": "200 and 400 not declared"
+    },
+    {
+      "code": "ST103",
+      "title": "Undocumented status code",
+      "operation": "POST /pet/{petId}/uploadImage",
+      "defects": [
+        "DEF-033"
+      ],
+      "note": "404 for unknown pet not declared"
+    },
+    {
+      "code": "ST103",
+      "title": "Undocumented status code",
+      "operation": "POST /store/order",
+      "defects": [
+        "DEF-033"
+      ],
+      "note": "400 / 415 not declared"
+    },
+    {
+      "code": "ST103",
+      "title": "Undocumented status code",
+      "operation": "PUT /pet",
+      "defects": [
+        "DEF-033"
+      ],
+      "note": "415 not declared"
+    },
+    {
+      "code": "ST103",
+      "title": "Undocumented status code",
+      "operation": "Stateful tests",
+      "defects": [
+        "DEF-032"
+      ],
+      "note": "DELETE success not declared"
+    },
+    {
+      "code": "ST108",
+      "title": "Response violates schema",
+      "operation": "GET /pet/{petId}",
+      "defects": [
+        "DEF-005",
+        "DEF-006"
+      ],
+      "note": "broken pets persisted earlier are returned"
+    },
+    {
+      "code": "ST108",
+      "title": "Response violates schema",
+      "operation": "GET /user/login",
+      "defects": [
+        "DEF-016"
+      ],
+      "note": "plain text served as JSON string"
+    },
+    {
+      "code": "ST108",
+      "title": "Response violates schema",
+      "operation": "POST /pet",
+      "defects": [
+        "DEF-005",
+        "DEF-006"
+      ],
+      "note": "required fields / enum not validated"
+    },
+    {
+      "code": "ST108",
+      "title": "Response violates schema",
+      "operation": "POST /store/order",
+      "defects": [
+        "DEF-007"
+      ],
+      "note": "status enum not validated"
+    },
+    {
+      "code": "ST108",
+      "title": "Response violates schema",
+      "operation": "POST /user/createWithList",
+      "defects": [
+        "DEF-029"
+      ],
+      "note": "array instead of User"
+    },
+    {
+      "code": "ST108",
+      "title": "Response violates schema",
+      "operation": "PUT /pet",
+      "defects": [
+        "DEF-005",
+        "DEF-006"
+      ],
+      "note": "required fields / enum not validated"
+    },
+    {
+      "code": "ST108",
+      "title": "Response violates schema",
+      "operation": "Stateful tests",
+      "defects": [
+        "DEF-005",
+        "DEF-006",
+        "DEF-007"
+      ],
+      "note": "broken records returned in flows"
+    },
+    {
+      "code": "ST109",
+      "title": "JSON deserialization error",
+      "operation": "GET /user/login",
+      "defects": [
+        "DEF-016"
+      ],
+      "note": "body is not JSON"
+    },
+    {
+      "code": "ST201",
+      "title": "Schema-violating request accepted",
+      "operation": "GET /store/inventory",
+      "defects": [
+        "DEF-003"
+      ],
+      "note": "missing api_key accepted"
+    },
+    {
+      "code": "ST201",
+      "title": "Schema-violating request accepted",
+      "operation": "POST /pet",
+      "defects": [
+        "DEF-005",
+        "DEF-006"
+      ],
+      "note": "invalid required fields / enum accepted"
+    },
+    {
+      "code": "ST201",
+      "title": "Schema-violating request accepted",
+      "operation": "POST /store/order",
+      "defects": [
+        "DEF-007"
+      ],
+      "note": "invalid status accepted"
+    },
+    {
+      "code": "ST201",
+      "title": "Schema-violating request accepted",
+      "operation": "PUT /pet",
+      "defects": [
+        "DEF-005",
+        "DEF-006"
+      ],
+      "note": "invalid required fields / enum accepted"
+    },
+    {
+      "code": "ST202",
+      "title": "Schema-valid request rejected",
+      "operation": "GET /pet/findByStatus",
+      "defects": [
+        "DEF-026",
+        "DEF-030"
+      ],
+      "note": "no status (default) / repeated values rejected"
+    },
+    {
+      "code": "ST202",
+      "title": "Schema-valid request rejected",
+      "operation": "GET /pet/findByTags",
+      "defects": [],
+      "note": "I-3: missing `tags` → 400 accepted by interpretation"
+    },
+    {
+      "code": "ST202",
+      "title": "Schema-valid request rejected",
+      "operation": "POST /pet",
+      "defects": [
+        "DEF-008"
+      ],
+      "note": "valid body without id → 500"
+    },
+    {
+      "code": "ST202",
+      "title": "Schema-valid request rejected",
+      "operation": "POST /pet/{petId}",
+      "defects": [
+        "DEF-023"
+      ],
+      "note": "status-only form update → 400"
+    },
+    {
+      "code": "ST202",
+      "title": "Schema-valid request rejected",
+      "operation": "POST /store/order",
+      "defects": [
+        "DEF-012"
+      ],
+      "note": "form without `complete` → 500"
+    },
+    {
+      "code": "ST202",
+      "title": "Schema-valid request rejected",
+      "operation": "POST /user",
+      "defects": [
+        "DEF-012"
+      ],
+      "note": "form body (declared) → 500"
+    },
+    {
+      "code": "ST202",
+      "title": "Schema-valid request rejected",
+      "operation": "POST /user/createWithList",
+      "defects": [
+        "DEF-001",
+        "DEF-012"
+      ],
+      "note": "cascade after poison / 500"
+    },
+    {
+      "code": "ST202",
+      "title": "Schema-valid request rejected",
+      "operation": "PUT /pet",
+      "defects": [
+        "DEF-008"
+      ],
+      "note": "valid body without id → 500"
+    },
+    {
+      "code": "ST202",
+      "title": "Schema-valid request rejected",
+      "operation": "PUT /user/{username}",
+      "defects": [
+        "DEF-012"
+      ],
+      "note": "form body (declared) → 500"
+    },
+    {
+      "code": "ST204",
+      "title": "Wrong response to undeclared method",
+      "operation": "TRACE /store/order",
+      "defects": [],
+      "note": "TRACE is disabled by design (hardening): 403 instead of 405"
+    },
+    {
+      "code": "ST204",
+      "title": "Wrong response to undeclared method",
+      "operation": "TRACE /store/order/{orderId}",
+      "defects": [],
+      "note": "TRACE is disabled by design (hardening): 403 instead of 405"
+    },
+    {
+      "code": "ST204",
+      "title": "Wrong response to undeclared method",
+      "operation": "TRACE /user",
+      "defects": [],
+      "note": "TRACE is disabled by design (hardening): 403 instead of 405"
+    },
+    {
+      "code": "ST204",
+      "title": "Wrong response to undeclared method",
+      "operation": "TRACE /user/logout",
+      "defects": [],
+      "note": "TRACE is disabled by design (hardening): 403 instead of 405"
+    },
+    {
+      "code": "ST204",
+      "title": "Wrong response to undeclared method",
+      "operation": "TRACE /user/{username}",
+      "defects": [],
+      "note": "TRACE is disabled by design (hardening): 403 instead of 405"
+    },
+    {
+      "code": "ST401",
+      "title": "API accepts requests without authentication",
+      "operation": "DELETE /pet/{petId}",
+      "defects": [
+        "DEF-003"
+      ],
+      "note": "security schemes not enforced"
+    },
+    {
+      "code": "ST401",
+      "title": "API accepts requests without authentication",
+      "operation": "GET /pet/findByStatus",
+      "defects": [
+        "DEF-003"
+      ],
+      "note": "security schemes not enforced"
+    },
+    {
+      "code": "ST401",
+      "title": "API accepts requests without authentication",
+      "operation": "GET /pet/findByTags",
+      "defects": [
+        "DEF-003"
+      ],
+      "note": "security schemes not enforced"
+    },
+    {
+      "code": "ST401",
+      "title": "API accepts requests without authentication",
+      "operation": "GET /pet/{petId}",
+      "defects": [
+        "DEF-003"
+      ],
+      "note": "security schemes not enforced"
+    },
+    {
+      "code": "ST401",
+      "title": "API accepts requests without authentication",
+      "operation": "GET /store/inventory",
+      "defects": [
+        "DEF-003"
+      ],
+      "note": "security schemes not enforced"
+    },
+    {
+      "code": "ST401",
+      "title": "API accepts requests without authentication",
+      "operation": "POST /pet",
+      "defects": [
+        "DEF-003"
+      ],
+      "note": "security schemes not enforced"
+    },
+    {
+      "code": "ST401",
+      "title": "API accepts requests without authentication",
+      "operation": "POST /pet/{petId}",
+      "defects": [
+        "DEF-003"
+      ],
+      "note": "security schemes not enforced"
+    },
+    {
+      "code": "ST401",
+      "title": "API accepts requests without authentication",
+      "operation": "POST /pet/{petId}/uploadImage",
+      "defects": [
+        "DEF-003"
+      ],
+      "note": "security schemes not enforced"
+    },
+    {
+      "code": "ST401",
+      "title": "API accepts requests without authentication",
+      "operation": "PUT /pet",
+      "defects": [
+        "DEF-003"
+      ],
+      "note": "security schemes not enforced"
+    }
+  ]
+}

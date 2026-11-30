@@ -1,0 +1,131 @@
+name: Nightly
+
+on:
+  schedule:
+    - cron: "0 3 * * *" # 03:00 UTC
+  workflow_dispatch:
+
+concurrency:
+  group: nightly
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  PETSTORE_BASE_URL: http://localhost:8080
+  PETSTORE_IMAGE: swaggerapi/petstore3@sha256:7013040e865d642be5ddafd113116710acdb16addb0c4c59d29f0a6d68d2aa93
+  ALLURE_VERSION: 2.46.2
+
+jobs:
+  # ------------------------------------------------------------------ property-based fuzzing
+  fuzz:
+    name: fuzz (Schemathesis vs baseline)
+    runs-on: ubuntu-latest
+    services:
+      petstore:
+        image: swaggerapi/petstore3@sha256:7013040e865d642be5ddafd113116710acdb16addb0c4c59d29f0a6d68d2aa93
+        ports:
+          - 8080:8080
+        options: >-
+          --health-cmd "wget -qO- http://localhost:8080/api/v3/pet/1 >/dev/null || exit 1"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - run: uv sync --frozen --all-groups
+      - name: pytest tests/nightly (TC-FZZ-001)
+        run: uv run --frozen pytest tests/nightly --alluredir=allure-results-nightly --clean-alluredir --junitxml=reports/junit-nightly.xml
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: nightly-results
+          path: |
+            allure-results-nightly/
+            reports/
+          retention-days: 30
+          if-no-files-found: warn
+
+  # ------------------------------------------------------------------ load smoke
+  load:
+    name: load (Locust, thresholds)
+    runs-on: ubuntu-latest
+    services:
+      petstore:
+        image: swaggerapi/petstore3@sha256:7013040e865d642be5ddafd113116710acdb16addb0c4c59d29f0a6d68d2aa93
+        ports:
+          - 8080:8080
+        options: >-
+          --health-cmd "wget -qO- http://localhost:8080/api/v3/pet/1 >/dev/null || exit 1"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - run: uv sync --frozen --all-groups
+      - name: Locust — 20 users, 2 minutes
+        run: |
+          mkdir -p load/reports
+          uv run --frozen --group load locust -f load/locustfile.py --headless \
+            --host "$PETSTORE_BASE_URL" --users 20 --spawn-rate 10 --run-time 2m \
+            --only-summary --csv load/reports/load --csv-full-history \
+            --html load/reports/locust.html || true
+      - name: Thresholds
+        run: uv run --frozen python scripts/check_load_thresholds.py load/reports
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: nightly-load
+          path: load/reports/
+          retention-days: 30
+          if-no-files-found: warn
+
+  # ------------------------------------------------------------------ publish
+  report:
+    name: Nightly report → GitHub Pages /nightly
+    needs: [fuzz, load]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: "nightly-*"
+          path: downloaded
+        continue-on-error: true
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Install Allure
+        run: |
+          curl -fsSL "https://github.com/allure-framework/allure2/releases/download/${ALLURE_VERSION}/allure-${ALLURE_VERSION}.tgz" | tar -xz -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/allure-${ALLURE_VERSION}/bin" >> "$GITHUB_PATH"
+      - name: Generate
+        run: |
+          mkdir -p alluredir publish
+          cp -r downloaded/nightly-results/allure-results-nightly/* alluredir/ 2>/dev/null || true
+          allure generate alluredir -o publish/allure --clean || true
+          cp -r downloaded/nightly-load/* publish/ 2>/dev/null || true
+          cat downloaded/nightly-results/reports/api-coverage.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+      - uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./publish
+          destination_dir: nightly
+          keep_files: true
+          commit_message: "nightly: ${{ github.run_number }} (${{ github.sha }})"

@@ -2,7 +2,7 @@
 
 # 06. Каталог тест-кейсов
 
-Всего кейсов: **343** (с учётом параметризации).
+Всего кейсов: **344** (с учётом параметризации).
 
 ## L0 — 10
 
@@ -399,4 +399,12 @@
 | `TC-INT-006` | Search stays consistent with updates: new status finds the pet, old status does not | P1 | `RQ-PET-FBS` | R-14 | — | — |
 | `TC-INT-007` | Inventory after five mixed orders equals the sum of the deltas | P1 | `RQ-INV-GET` | R-02, R-15 | — | — |
 | `TC-INT-008` | Renaming a user keeps the data attached to the new name (I-2) | P3 | `RQ-USR-UPD` | R-20 | — | — |
+
+## Nightly — 1
+
+### Nightly
+
+| ID | Заголовок | P | `RQ` | Риски | Параметр | Известный дефект |
+|---|-----------|---|-----|-------|---------|------------------|
+| `TC-FZZ-001` | Schemathesis finds nothing new compared to the reviewed baseline | P1 | `RQ-ROB-5XX` | R-06, R-07 | — | — |
 

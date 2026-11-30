@@ -17,7 +17,7 @@ from typing import Any
 
 import httpx
 
-from petstore_qa import codec, reporting
+from petstore_qa import codec, coverage, reporting
 from petstore_qa.codec import Payload
 from petstore_qa.config import Settings
 from petstore_qa.config import settings as default_settings
@@ -91,6 +91,7 @@ class PetstoreClient:
             headers=hdrs,
             content=payload.data if payload is not None else None,
         )
+        coverage.COVERAGE.record(response.request.method, response.request.url.path)
         self._reporter.exchange(response)
         return response
 

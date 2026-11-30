@@ -12,7 +12,12 @@ Public surface (kept stable for the tests):
 
 from __future__ import annotations
 
-from petstore_qa.contract.http import error_schema_errors, http_semantics_violations
+from petstore_qa.contract.http import (
+    body_violations,
+    error_schema_errors,
+    http_semantics_violations,
+    method_violations,
+)
 from petstore_qa.contract.oracle import assert_conforms, header_violations, violations
 from petstore_qa.contract.schemas import schema_errors, xml_violations
 from petstore_qa.contract.spec import (
@@ -43,12 +48,14 @@ __all__ = [
     "XML",
     "Operation",
     "assert_conforms",
+    "body_violations",
     "error_schema_errors",
     "header_violations",
     "http_semantics_violations",
     "iter_operations",
     "load_spec",
     "media_type",
+    "method_violations",
     "operation",
     "operations",
     "schema_errors",

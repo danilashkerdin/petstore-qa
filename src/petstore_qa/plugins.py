@@ -1,14 +1,19 @@
 """pytest plugin (entry point ``petstore_qa`` in pyproject) — wiring only.
 
-Rules live in :mod:`petstore_qa.rules`, Allure labels in :mod:`petstore_qa.reporting`.
+Rules live in :mod:`petstore_qa.rules`, Allure labels in :mod:`petstore_qa.reporting`,
+endpoint coverage in :mod:`petstore_qa.coverage`.
 """
 
 from __future__ import annotations
 
+import os
+from pathlib import Path
+
 import pytest
+from _pytest.terminal import TerminalReporter
 
 from petstore_qa import config as petstore_config
-from petstore_qa import contract, reporting, rules
+from petstore_qa import contract, coverage, reporting, rules
 
 
 def pytest_report_header(config: pytest.Config) -> list[str]:
@@ -21,8 +26,31 @@ def pytest_report_header(config: pytest.Config) -> list[str]:
 
 
 def pytest_sessionstart(session: pytest.Session) -> None:
+    coverage.COVERAGE.reset()
     if reporting.allure_enabled(session.config):
         reporting.REPORTER.session_started(session.config)
+
+
+def pytest_sessionfinish(session: pytest.Session, exitstatus: int) -> None:
+    if session.config.getoption("collectonly"):
+        return
+    report = coverage.COVERAGE.report()
+    if not report.calls:
+        return
+    directory = Path(os.environ.get("PETSTORE_COVERAGE_DIR", "reports"))
+    _, md_path = coverage.COVERAGE.write(directory)
+    summary = (
+        f"API coverage: {len(report.covered)}/{report.total_operations} contract operations "
+        f"exercised ({report.percent:.0f} %) → {md_path}"
+    )
+    if report.uncovered:
+        summary += "\n  not exercised: " + ", ".join(report.uncovered)
+    reporter: TerminalReporter | None = session.config.pluginmanager.getplugin("terminalreporter")
+    if reporter is not None:
+        reporter.write_sep("-", "petstore-qa coverage")
+        reporter.write_line(summary)
+    if os.environ.get("PETSTORE_REQUIRE_API_COVERAGE") == "1" and report.uncovered:
+        session.exitstatus = int(pytest.ExitCode.TESTS_FAILED)
 
 
 def pytest_collection_modifyitems(

@@ -114,6 +114,7 @@ Staging/production нет: все выводы привязаны к digest'у �
 | Покрытие рисков | каждый `R-…` имеет ≥ 1 тест | [матрица](05-traceability-matrix.md) |
 | Открытые blocker/critical | 0 к «релизу» | [07-defects.md](07-defects.md), Issues |
 | Стабильность | 0 flaky, 0 ретраев | история Allure |
+| Mutation score | 8/8 мутаций убито, контроль зелёный | `reports/mutation.md` (CI job `mutation`, [ADR-009](adr/ADR-009-mutation-control.md)) |
 | Время PR-гейта | < 5 мин | Actions |
 | p95 / error rate под нагрузкой | в порогах `load/thresholds.json` | nightly |
 

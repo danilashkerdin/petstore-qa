@@ -1,0 +1,20 @@
+→ REQUEST
+GET http://localhost:8080/api/v3/pet/findByTags?tags=qa-tag-56607340-495 HTTP/1.1 · 0 bytes
+host: localhost:8080
+accept-encoding: gzip, deflate, br
+connection: keep-alive
+user-agent: python-httpx/0.29.0
+accept: application/json
+
+← RESPONSE (1 ms)
+HTTP/HTTP/1.1 200 · 173 bytes
+date: Mon, 30 Nov 2026 10:57:19 GMT
+access-control-allow-origin: *
+access-control-allow-methods: GET, POST, DELETE, PUT
+access-control-allow-headers: Content-Type, api_key, Authorization
+access-control-expose-headers: Content-Disposition
+content-type: application/json
+content-length: 173
+server: Jetty(9.4.9.v20180320)
+
+[{"id":566073400497,"name":"pet-56607340-498","photoUrls":["https://example.com/doggie.jpg"],"tags":[{"id":566073400496,"name":"qa-tag-56607340-495"}],"status":"available"}]

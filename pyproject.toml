@@ -71,6 +71,7 @@ markers = [
     "poison: leaves shared in-memory state that breaks other tests; isolated container only",
     "destructive_to_seed: mutates pre-seeded records (pets 1-10, orders 1-3); isolated container only",
     "nightly_only: long-running (fuzz/load); excluded from the PR gate",
+    "known_bug(defect_id): fails because of a filed defect; the plugin turns it into xfail(strict=True)",
 ]
 
 # ---------------------------------------------------------------- ruff

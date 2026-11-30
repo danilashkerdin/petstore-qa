@@ -1,0 +1,21 @@
+→ GET http://localhost:8080/api/v3/store/order/936921770641
+access-control-allow-headers: Content-Type, api_key, Authorization
+access-control-allow-methods: GET, POST, DELETE, PUT
+access-control-allow-origin: *
+access-control-expose-headers: Content-Disposition
+content-length: 15
+content-type: application/json
+date: Mon, 30 Nov 2026 15:43:40 GMT
+server: Jetty(9.4.9.v20180320)
+
+← 404 · 15 bytes
+access-control-allow-headers: Content-Type, api_key, Authorization
+access-control-allow-methods: GET, POST, DELETE, PUT
+access-control-allow-origin: *
+access-control-expose-headers: Content-Disposition
+content-length: 15
+content-type: application/json
+date: Mon, 30 Nov 2026 15:43:40 GMT
+server: Jetty(9.4.9.v20180320)
+
+Order not found

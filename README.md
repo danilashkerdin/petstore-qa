@@ -3,21 +3,37 @@
 [![CI](https://github.com/danilashkerdin/petstore-qa/actions/workflows/ci.yml/badge.svg)](https://github.com/danilashkerdin/petstore-qa/actions/workflows/ci.yml)
 [![Allure Report](https://img.shields.io/badge/Allure-report-brightgreen?logo=allure)](https://danilashkerdin.github.io/petstore-qa/)
 [![Nightly](https://github.com/danilashkerdin/petstore-qa/actions/workflows/nightly.yml/badge.svg)](https://github.com/danilashkerdin/petstore-qa/actions/workflows/nightly.yml)
-[![defects](<https://img.shields.io/badge/defects-34%20(1%20blocker%20·%203%20critical)-B60205>)](https://github.com/danilashkerdin/petstore-qa/issues?q=is%3Aissue+label%3Adefect)
+[![defects](<https://img.shields.io/badge/defects-36%20(1%20blocker%20·%203%20critical)-B60205>)](https://github.com/danilashkerdin/petstore-qa/issues?q=is%3Aissue+label%3Adefect)
 [![release gate](https://img.shields.io/endpoint?url=https://danilashkerdin.github.io/petstore-qa/release-gate.json)](https://github.com/danilashkerdin/petstore-qa/actions/workflows/ci.yml)
 
 > Объект: `swaggerapi/petstore3@sha256:7013040e…2aa93` · OpenAPI 3.0.2, API 1.0.17 ·
 > Оракул: [`contract/openapi.json`](contract/openapi.json) (sha256 `db117c37…183dd`)
 
-**Что это.** 326 тест-кейсов на четырёх уровнях пирамиды плюс изолированные «отравляющие» сценарии,
-property-based фаззинг и нагрузка. Каждый PR прогоняется на GitHub Actions против реального контейнера
-с измерением покрытия по эндпоинтам; Allure-отчёт с историей публикуется на GitHub Pages; дефекты — как код.
+**Что это.** 328 тест-кейсов на четырёх уровнях пирамиды плюс изолированные «отравляющие» сценарии,
+property-based фаззинг, залпы конкурентности и нагрузка — на TypeScript + Playwright. Каждый PR
+прогоняется на GitHub Actions против реального контейнера с измерением покрытия по эндпоинтам;
+Allure-отчёт с историей публикуется на GitHub Pages; дефекты — как код.
 
 <p align="center">
   <img src="docs/assets/allure-overview.jpeg" alt="Allure Overview" width="49%">
   <img src="docs/assets/allure-suites.png" alt="Allure Suites" width="49%">
 </p>
-<p align="center"><sub>Allure-отчёт последнего прогона — <a href="https://danilashkerdin.github.io/petstore-qa/">danilashkerdin.github.io/petstore-qa</a>: история трендов, suite по уровням пирамиды, известные дефекты (xfail) отдельно от новых падений.</sub></p>
+<p align="center"><sub>Allure-отчёт последнего прогона — <a href="https://danilashkerdin.github.io/petstore-qa/">danilashkerdin.github.io/petstore-qa</a>: история трендов, suite по уровням пирамиды, известные дефекты (skipped) отдельно от новых падений.</sub></p>
+
+## Метрики
+
+| Метрика        | Значение                                                                                                     |
+| -------------- | ------------------------------------------------------------------------------------------------------------ |
+| Покрытие API   | **19/19** операций контракта за прогон гейта; меньше — CI красный (`PETSTORE_REQUIRE_API_COVERAGE=1`)        |
+| Тест-кейсы     | 328: L0 10 · L1 125 · L2 181 · L3 9 · Nightly 3                                                              |
+| Дефекты        | 36 → Issues: blocker 1 · critical 3 · major 14 · minor 18                                                    |
+| Mutation score | **8/8** мутаций убиты, прозрачный контроль зелёный                                                           |
+| Фаззинг        | 450 сгенерированных примеров за прогон; 20 находок в baseline, каждая — со ссылкой на карточку или трактовку |
+| Нагрузка       | 20 VU × 2 мин: p95 < 500 мс · ошибки < 1 % · ≥ 50 rps — пороги; локально (Docker) 6 мс · 0.1 % · 65 rps      |
+| Стабильность   | гейт ×3 на одном контейнере с перемешанным порядком — 305/305 в каждом                                       |
+
+Отчёты: [Allure](https://danilashkerdin.github.io/petstore-qa/) · [покрытие по операциям](docs/05-traceability-matrix.md) ·
+[каталог кейсов](docs/06-test-catalog.md) · [дефекты](docs/07-defects.md) (05–07 генерируются из кода).
 
 ## Почему так
 
@@ -26,41 +42,46 @@ property-based фаззинг и нагрузка. Каждый PR прогон�
 2. **Состояние общее — тесты изолированы.** Хранилище in-memory не сбрасывается и «отравляется»
    некоторыми входами; уникальные ID на прогон, никаких опор на seed, «ядовитые» сценарии — в отдельном job
    ([ADR-003](docs/adr/ADR-003-test-data-isolation.md)).
-3. **Честный отчёт.** 34 дефекта заведены как `DEF-…`; тесты известных дефектов — `@known_bug` → `xfail(strict)`
-   со ссылкой на Issue; исправление даёт `XPASS` ([ADR-002](docs/adr/ADR-002-defects-as-code.md)).
+3. **Честный отчёт.** 36 дефектов заведены как `DEF-…`; кейсы известных дефектов описаны с `known: [...]`
+   → expected failure (strict) со ссылкой на Issue; исправление роняет прогон ([ADR-002](docs/adr/ADR-002-defects-as-code.md)).
 
 ## Что найдено — главное
 
-| ID                                                                     | Дефект                                                                      | Severity |
+| ID                                                                     | Суть                                                                        | Severity |
 | ---------------------------------------------------------------------- | --------------------------------------------------------------------------- | -------- |
 | [DEF-001](docs/defects/DEF-001-user-store-poison.md)                   | Один запрос `POST /user` без `username` ломает все `/user/*` до перезапуска | blocker  |
 | [DEF-002](docs/defects/DEF-002-login-no-credential-check.md)           | `login` выдаёт сессию любому — с неверным паролем или без параметров        | critical |
 | [DEF-003](docs/defects/DEF-003-security-schemes-not-enforced.md)       | `petstore_auth` / `api_key` не enforcing                                    | critical |
 | [DEF-004](docs/defects/DEF-004-inventory-poison-statusless-order.md)   | Заказ без `status` → `GET /store/inventory` отдаёт 500 всем                 | critical |
 | [DEF-009](docs/defects/DEF-009-pet-id-coercion-overwrites-existing.md) | `id: 1.5` молча обрезается до 1 и перезаписывает чужого питомца             | major    |
-| [DEF-016](docs/defects/DEF-016-plain-text-bodies-labelled-json.md)     | `Pet not found` и др. отдаются как `application/json`, не будучи JSON       | major    |
+| [DEF-035](docs/defects/DEF-035-concurrent-place-order-race.md)         | Параллельные `POST /store/order`: гонка в хранилище → спорадические 500     | major    |
+| [DEF-036](docs/defects/DEF-036-pet-list-race-under-writes.md)          | `findByStatus`/`findByTags` при параллельной записи → 500 на чтении         | major    |
+
+DEF-035/036 нашёл нагрузочный профиль; обе гонки воспроизводятся ночными залпами.
 
 Весь реестр — [docs/07-defects.md](docs/07-defects.md), Issues — по метке [`defect`](https://github.com/danilashkerdin/petstore-qa/issues?q=is%3Aissue+label%3Adefect).
 
 ## Уровни и наборы
 
-| Уровень  | Кейсов   | Набор                                                                      | Известные дефекты (`xfail`)                  |
-| -------- | -------- | -------------------------------------------------------------------------- | -------------------------------------------- |
-| L0       | 10       | Smoke: критический путь + drift                                            | —                                            |
-| L1       | 125      | Контракт: спека, ответы 19 операций × media types, запросы, HTTP-семантика | DEF-012, 016–018, 023, 025, 029, 032         |
-| L2       | 182      | Функциональные по операциям + security                                     | DEF-002, 003, 005…015, 019–024, 026–028, 034 |
-| L3       | 8        | Сквозные сценарии; inventory (I-1)                                         | —                                            |
-| Isolated | 20       | «Отравляющие» и деструктивные — свой контейнер                             | DEF-001, 004…007, 009                        |
-| Nightly  | 1 + load | Schemathesis (baseline) · Locust (пороги)                                  | —                                            |
+| Уровень | Кейсов   | Набор                                                                            | Известные дефекты (`known`)          |
+| ------- | -------- | -------------------------------------------------------------------------------- | ------------------------------------ |
+| L0      | 10       | Smoke: критический путь + drift                                                  | —                                    |
+| L1      | 125      | Контракт: спека, ответы 19 операций × media types, запросы, HTTP-семантика       | DEF-012, 016–021, 023, 025, 029, 032 |
+| L2      | 181      | Функциональные по операциям + security; из них 20 изолированных — свой контейнер | DEF-001–015, 022–024, 026–028        |
+| L3      | 9        | Сквозные сценарии; инвариант inventory (fast-check)                              | —                                    |
+| Nightly | 3 + load | fast-check (baseline) · залпы конкурентности · k6 (пороги)                       | DEF-035, 036                         |
 
 Числа генерируются из кода: [каталог](docs/06-test-catalog.md) · [матрица трассировки](docs/05-traceability-matrix.md).
 
 ## CI
 
-`static` (ruff, mypy strict, docs-check, pin контракта) → `api-tests` (service container по digest, L0–L3 + security,
-**покрытие API = 19/19 обязательно**) + `isolated-tests` (свой контейнер) → `allure-report` (история из gh-pages,
-latest + `runs/<n>`). Для PR — `contract-diff` (oasdiff). Nightly: fuzz и load на отдельных контейнерах → `/nightly`.
-**Mutation control** ([ADR-009](docs/adr/ADR-009-mutation-control.md)): прокси ломает ответы сервиса (8 мутаций) — suite обязан упасть на каждой, score 8/8. Branch protection: обязательные checks + ветка актуальна с `main`. Схемы — в [02-architecture](docs/02-architecture.md).
+`static` (eslint, prettier, tsc, docs-check, pin контракта) → `api-tests` (service container по digest, L0–L3 + security,
+**покрытие API = 19/19 обязательно**) · `stability` (гейт ×3, `--shuffle`) · `mutation` · `isolated-tests` (свой
+контейнер) → `release-gate` (вердикт + бейдж) и `allure-report` (история из gh-pages, latest + `runs/<n>`).
+Для PR — `contract-diff` (oasdiff). Nightly: фаззинг, залпы конкурентности и нагрузка — каждый на своём
+контейнере → `/nightly`. **Mutation control** ([ADR-009](docs/adr/ADR-009-mutation-control.md)): прокси ломает
+ответы сервиса (8 мутаций) — suite обязан упасть на каждой. Branch protection: обязательные checks + ветка
+актуальна с `main`. Схемы — в [02-architecture](docs/02-architecture.md).
 
 ## Структура
 
@@ -68,27 +89,30 @@ latest + `runs/<n>`). Для PR — `contract-diff` (oasdiff). Nightly: fuzz и 
 contract/openapi.json     замороженный оракул
 docs/                     01 стратегия · 02 архитектура · 03 риски/зоны · 04 тест-план
                           05 матрица · 06 каталог · 07 дефекты (генерируются) · adr/ · defects/
-src/petstore_qa/          config · ids · models · media · codec · xml_codec · client · contract/
-                          coverage · reporting · rules · plugins · case_meta · defects · traceability · fuzz · testing
+src/qa/                   config · ids · models · client · contract/ · coverage · fixtures · test
+                          reporter · defects · traceability · mutation · fuzz · cli
 tests/                    l0_smoke · l1_contract · l2_functional/{pet,store,user}
-                          l3_integration · security · isolated · nightly
-load/  fuzz/              Locust-профиль и пороги · Schemathesis baseline
-scripts/                  generate_docs · sync_defects · fuzz_diff · check_load_thresholds · ci_summary
+                          l3_integration · security · isolated · nightly · nightly/poison
+load/  fuzz/              k6-профиль и пороги · baseline фаззера
+scripts/                  generate-docs · release-gate · mutation-check · sync-defects · ci-summary
+                          fuzz · check-load · check-contract
 .github/workflows/        ci.yml · nightly.yml · defects.yml
 ```
 
 ## Быстрый старт
 
 ```bash
-make install     # uv sync
+make install     # npm ci
 make up          # docker compose: сервис по digest
 make test        # PR-гейт + сводка покрытия API
 make isolated    # poison/destructive (перезапускает контейнер)
-make nightly     # фаззинг + нагрузка
+make nightly     # фаззинг + нагрузка; nightly-poison — залпы конкурентности
 make report      # Allure HTML (нужен allure CLI)
 make docs        # перегенерировать 05/06/07
-make ci-local    # lint · mypy · docs-check · test
+make ci-local    # lint · typecheck · docs-check · coverage
 ```
+
+Нужны Node ≥ 22 и Docker. Python-версия проекта — в ветке `archive/python-implementation` (тег `python-v1.0`).
 
 ## Документация
 

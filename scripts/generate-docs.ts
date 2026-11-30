@@ -262,13 +262,19 @@ export function render(items: Collected[]): Record<string, string> {
   };
 }
 
-/** Traceability rules (ADR-006): every reference resolves, every operation has L1 and L2, every risk has a test. */
+/** Traceability rules (ADR-006): case ids are unique, references resolve, every operation has L1 and L2, every risk has a test. */
 export function referenceProblems(items: Collected[]): string[] {
   const problems: string[] = [];
-  const caseIds = new Set(items.map((i) => i.id));
+  const keys = new Set<string>();
+  for (const it of items) {
+    // a case id is unique up to its parameter (`TC-CON-010 [getPetById:json]`)
+    const key = `${it.id} [${it.param ?? ''}]`;
+    if (keys.has(key)) problems.push(`duplicate case id ${key}`);
+    keys.add(key);
+  }
   for (const card of loadDefects().values())
     for (const t of card.foundBy)
-      if (!caseIds.has(t)) problems.push(`${card.id}: found_by ${t} (no such test case)`);
+      if (!items.some((i) => i.id === t)) problems.push(`${card.id}: found_by ${t} (no such test case)`);
   const cov = coverage(items);
   for (const op of operations()) {
     const rq = OPERATION_REQUIREMENTS[op.operationId]!;

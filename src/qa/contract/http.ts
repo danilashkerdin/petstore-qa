@@ -29,10 +29,6 @@ export function methodViolations(method: string, r: HttpResponse): string[] {
   return out;
 }
 
-export function httpSemanticsViolations(method: string, r: HttpResponse): string[] {
-  return [...bodyViolations(r), ...methodViolations(method, r)];
-}
-
 /** The service's de-facto error envelope ``{code: int, message: string}`` (not in the contract). */
 export function errorSchemaErrors(body: string): string[] {
   let data: unknown;

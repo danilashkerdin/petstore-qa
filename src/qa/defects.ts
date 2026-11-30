@@ -81,7 +81,6 @@ export function loadDefects(): Map<string, Defect> {
 }
 
 export const defect = (id: string): Defect | undefined => loadDefects().get(id);
-export const isOpen = (d: Defect): boolean => d.status === 'open' || d.status === 'in-progress';
 
 export function issueUrl(d: Defect, github: string): string {
   return d.issue ? `${github}/issues/${d.issue}` : `${github}/blob/main/docs/defects/${d.file}`;

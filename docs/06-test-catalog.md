@@ -9,7 +9,7 @@
 ### Smoke
 
 | ID | Заголовок | P | `RQ` | Риски | Параметр | Известный дефект |
-|---|-----------|---|-----|-------|---------|------------------|
+| --- | --- | --- | --- | --- | --- | --- |
 | `TC-SMOKE-001` | Service is up and answers GET /pet/{id} | 0 | `RQ-PET-ADD` | R-05 | — | — |
 | `TC-SMOKE-002` | Deployed contract equals the frozen snapshot (no drift) | 0 | `RQ-SPEC-DRIFT` | R-10 | — | — |
 | `TC-SMOKE-003` | Pet lifecycle: add → get → update → find → delete | 0 | `RQ-PET-ADD` | R-05 | — | — |
@@ -26,7 +26,7 @@
 ### Contract
 
 | ID | Заголовок | P | `RQ` | Риски | Параметр | Известный дефект |
-|---|-----------|---|-----|-------|---------|------------------|
+| --- | --- | --- | --- | --- | --- | --- |
 | `TC-CON-001` | Frozen contract is a valid OpenAPI 3.0 document | 0 | `RQ-SPEC-VALID` | R-10 | — | — |
 | `TC-CON-002` | Frozen contract sha256 matches the pin | 0 | `RQ-SPEC-VALID` | R-10 | — | — |
 | `TC-CON-003` | Deployed contract is byte-identical to the frozen snapshot | 0 | `RQ-SPEC-DRIFT` | R-10 | — | — |
@@ -149,7 +149,7 @@
 ### Security
 
 | ID | Заголовок | P | `RQ` | Риски | Параметр | Известный дефект |
-|---|-----------|---|-----|-------|---------|------------------|
+| --- | --- | --- | --- | --- | --- | --- |
 | `TC-SEC-DISC-001` | Server header does not disclose the server version | 2 | `RQ-SEC-DATA` | R-12 | — | DEF-019 |
 | `TC-SEC-DISC-002` | OPTIONS does not publish a generated WADL | 2 | `RQ-SEC-DATA` | R-12 | — | DEF-019 |
 | `TC-SEC-DISC-003` | Error messages leak no Java classes or object dumps | 2 | `RQ-SEC-DATA` | R-12 | — | DEF-019 |
@@ -163,7 +163,7 @@
 ### Isolated
 
 | ID | Заголовок | P | `RQ` | Риски | Параметр | Известный дефект |
-|---|-----------|---|-----|-------|---------|------------------|
+| --- | --- | --- | --- | --- | --- | --- |
 | `TC-PSN-001` | createUser without username is rejected (4xx) | 0 | `RQ-STATE-INT` | R-01 | — | DEF-001 |
 | `TC-PSN-002` | Nameless user must not break other users (no cascade) | 0 | `RQ-STATE-INT` | R-01 | — | DEF-001 |
 | `TC-PSN-003` | createWithList with an element without username is rejected | 0 | `RQ-STATE-INT` | R-01 | — | DEF-001 |
@@ -188,7 +188,7 @@
 ### Pet
 
 | ID | Заголовок | P | `RQ` | Риски | Параметр | Известный дефект |
-|---|-----------|---|-----|-------|---------|------------------|
+| --- | --- | --- | --- | --- | --- | --- |
 | `TC-PET-ADD-001` | Add a valid pet: 200, body conforms, retrievable | 0 | `RQ-PET-ADD` | R-06 | — | — |
 | `TC-PET-ADD-002` | Add a pet with an XML body | 1 | `RQ-PET-ADD` | R-16 | — | — |
 | `TC-PET-ADD-003` | Add a pet with a form body (declared media type) | 1 | `RQ-PET-ADD` | R-16 | — | — |
@@ -253,7 +253,7 @@
 ### Security
 
 | ID | Заголовок | P | `RQ` | Риски | Параметр | Известный дефект |
-|---|-----------|---|-----|-------|---------|------------------|
+| --- | --- | --- | --- | --- | --- | --- |
 | `TC-SEC-AUTHN-001` | login with SQL-injection payloads → 400, no session | 0 | `RQ-SEC-INJ` | R-03, R-19 | comment | DEF-002 |
 | `TC-SEC-AUTHN-001` | login with SQL-injection payloads → 400, no session | 0 | `RQ-SEC-INJ` | R-03, R-19 | numeric-or | DEF-002 |
 | `TC-SEC-AUTHN-001` | login with SQL-injection payloads → 400, no session | 0 | `RQ-SEC-INJ` | R-03, R-19 | or-1-equals-1 | DEF-002 |
@@ -296,7 +296,7 @@
 ### Store
 
 | ID | Заголовок | P | `RQ` | Риски | Параметр | Известный дефект |
-|---|-----------|---|-----|-------|---------|------------------|
+| --- | --- | --- | --- | --- | --- | --- |
 | `TC-INV-001` | Inventory: map status → integer with the enum keys | 0 | `RQ-INV-GET` | R-02 | — | — |
 | `TC-INV-002` | Placing an order adds its quantity to the status (I-1) | 0 | `RQ-INV-GET` | R-02, R-15 | — | — |
 | `TC-INV-003` | Deleting the order subtracts its quantity (I-1) | 1 | `RQ-INV-GET` | R-02 | — | — |
@@ -329,7 +329,7 @@
 ### User
 
 | ID | Заголовок | P | `RQ` | Риски | Параметр | Известный дефект |
-|---|-----------|---|-----|-------|---------|------------------|
+| --- | --- | --- | --- | --- | --- | --- |
 | `TC-USR-CRT-001` | Create a valid user: 200, conforms, retrievable | 0 | `RQ-USR-CRT` | R-01 | — | — |
 | `TC-USR-CRT-002` | Create a user with an XML body | 1 | `RQ-USR-CRT` | R-16 | — | — |
 | `TC-USR-CRT-003` | Usernames with unicode, spaces, slashes, quotes work | 2 | `RQ-USR-CRT` | R-01 | quotes | — |
@@ -371,7 +371,7 @@
 ### Integration
 
 | ID | Заголовок | P | `RQ` | Риски | Параметр | Известный дефект |
-|---|-----------|---|-----|-------|---------|------------------|
+| --- | --- | --- | --- | --- | --- | --- |
 | `TC-INT-001` | Order placement/deletion moves inventory by quantity (I-1) | 0 | `RQ-INV-GET` | R-02, R-15 | — | — |
 | `TC-INT-002` | Pet lifecycle across media types, then search and delete | 1 | `RQ-PET-UPD` | R-05, R-16 | — | — |
 | `TC-INT-003` | User lifecycle: create → login → update → delete → 404 | 0 | `RQ-USR-UPD` | R-01, R-09 | — | — |
@@ -387,7 +387,7 @@
 ### Nightly
 
 | ID | Заголовок | P | `RQ` | Риски | Параметр | Известный дефект |
-|---|-----------|---|-----|-------|---------|------------------|
+| --- | --- | --- | --- | --- | --- | --- |
 | `TC-FZZ-001` | Fuzzing finds nothing new vs the baseline | 1 | `RQ-ROB-5XX` | R-06, R-07 | — | — |
 | `TC-PRF-001` | Concurrent placeOrder with unique ids: every request is answered 2xx | 1 | `RQ-ORD-PLC` | R-25 | — | DEF-035 |
 | `TC-PRF-002` | findByStatus / findByTags while pets are added: every request is answered 2xx | 1 | `RQ-PET-FBS` | R-26 | — | DEF-036 |

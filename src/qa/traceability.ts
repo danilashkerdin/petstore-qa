@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { operations, REPO_ROOT, type Operation } from './contract/spec.js';
+import { operations, REPO_ROOT } from './contract/spec.js';
 
 /** operationId → requirement id (docs/03-risk-assessment.md §3). */
 export const OPERATION_REQUIREMENTS: Record<string, string> = {
@@ -72,13 +72,6 @@ export function requirements(): Map<string, Requirement> {
   for (const [rq, [title, zone, source]] of Object.entries(QUALITY_REQUIREMENTS))
     out.set(rq, { id: rq, title, zone, source });
   return new Map([...out].sort(([a], [b]) => a.localeCompare(b)));
-}
-
-export function requirementFor(op: Operation | string): string {
-  const id = typeof op === 'string' ? op : op.operationId;
-  const rq = OPERATION_REQUIREMENTS[id];
-  if (!rq) throw new Error(`unknown operationId ${id}`);
-  return rq;
 }
 
 export function riskIds(): string[] {

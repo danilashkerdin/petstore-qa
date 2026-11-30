@@ -5,7 +5,7 @@
 Всего: **36** · blocker: 1 · critical: 3 · major: 14 · minor: 18
 
 | ID | Заголовок | Severity | P | Тип | Статус | Issue | Найдено тестами |
-|---|-----------|----------|---|-----|--------|-------|-----------------|
+| --- | --- | --- | --- | --- | --- | --- | --- |
 | `DEF-001` | User store is permanently broken by a user without username | `blocker` | P0 | `implementation` | open | [#7](https://github.com/danilashkerdin/petstore-qa/issues/7) | `TC-PSN-001`, `TC-PSN-002`, `TC-PSN-003`, `TC-PSN-004`, `TC-PSN-005` |
 | `DEF-002` | login issues a session for any credentials, including none | `critical` | P0 | `implementation` | open | [#8](https://github.com/danilashkerdin/petstore-qa/issues/8) | `TC-USR-LOG-002`, `TC-USR-LOG-003`, `TC-USR-LOG-004`, `TC-SEC-AUTHN-001`, `TC-SEC-AUTHN-002` |
 | `DEF-003` | Declared security schemes (petstore_auth, api_key) are not enforced | `critical` | P0 | `implementation` | open | [#9](https://github.com/danilashkerdin/petstore-qa/issues/9) | `TC-SEC-AUTHZ-001`, `TC-SEC-AUTHZ-002`, `TC-SEC-AUTHZ-003`, `TC-SEC-AUTHZ-004`, `TC-SEC-AUTHZ-005`, `TC-SEC-AUTHZ-006`, `TC-SEC-AUTHZ-007` |

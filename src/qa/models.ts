@@ -1,6 +1,5 @@
 /** Payload builders mirroring the contract schemas (docs/03 §3). Builders return plain objects so a
  * negative test can *delete* a field instead of sending ``null``. */
-export const PET_STATUSES = ['available', 'pending', 'sold'] as const;
 export const ORDER_STATUSES = ['placed', 'approved', 'delivered'] as const;
 
 export type Dict = Record<string, unknown>;

@@ -5,7 +5,7 @@
 ## 1. Требования → тесты
 
 | `RQ` | Требование | Зона | L0 | L1 | L2 | L3 | Nightly | Дефекты |
-|------|------------|------|----|----|----|----|---------|---------|
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `RQ-HTTP-SEM` | RFC 9110: 405 + Allow, 415, body matches Content-Type, XML well-formed | Z4 | 0 | 9 | 0 | 0 | 0 | [DEF-016](defects/DEF-016-plain-text-bodies-labelled-json.md), [DEF-017](defects/DEF-017-405-without-allow-header.md), [DEF-018](defects/DEF-018-xml-plain-text-bodies-not-well-formed.md), [DEF-033](defects/DEF-033-contract-undeclared-405-415.md) |
 | `RQ-INV-GET` | GET /store/inventory — Returns pet inventories by status | Z1 | 1 | 1 | 5 | 3 | 0 | [DEF-003](defects/DEF-003-security-schemes-not-enforced.md), [DEF-004](defects/DEF-004-inventory-poison-statusless-order.md), [DEF-007](defects/DEF-007-order-status-enum-not-validated.md), [DEF-014](defects/DEF-014-order-quantity-not-validated.md), [DEF-031](defects/DEF-031-contract-inventory-semantics.md) |
 | `RQ-ORD-DEL` | DELETE /store/order/{orderId} — Delete purchase order by ID | Z1 | 0 | 1 | 3 | 1 | 0 | [DEF-011](defects/DEF-011-delete-nonexistent-returns-200.md), [DEF-032](defects/DEF-032-contract-missing-success-and-error-responses.md), [DEF-034](defects/DEF-034-contract-stale-order-id-constraints.md) |
@@ -39,7 +39,7 @@
 ## 2. Риски → тесты
 
 | `R` | Риск | Тесты | Кол-во |
-|-----|------|-------|-------|
+| --- | --- | --- | --- |
 | `R-01` | Пользователь без `username` ломает все `/user/*` до перезапуска | `TC-INT-003`, `TC-PSN-001`, `TC-PSN-002`, `TC-PSN-003`, `TC-PSN-004`, `TC-PSN-005`, `TC-SMOKE-007`, `TC-SMOKE-009`, `TC-USR-CRT-001`, `TC-USR-CRT-003`, `TC-USR-CRT-004`, `TC-USR-CRT-005`, `TC-USR-LST-001` | 13 |
 | `R-02` | Заказ без `status` / с не-enum `status` ломает/засоряет inventory | `TC-INT-001`, `TC-INT-007`, `TC-INT-009`, `TC-INV-001`, `TC-INV-002`, `TC-INV-003`, `TC-INV-004`, `TC-ORD-GET-001`, `TC-PSN-006`, `TC-PSN-007`, `TC-PSN-014`, `TC-PSN-015`, `TC-SED-003`, `TC-SMOKE-006` | 14 |
 | `R-03` | `login` принимает любые креды → обход аутентификации | `TC-SEC-AUTHN-001`, `TC-SEC-AUTHN-002`, `TC-SMOKE-008`, `TC-USR-LGO-001`, `TC-USR-LGO-002`, `TC-USR-LOG-001`, `TC-USR-LOG-002`, `TC-USR-LOG-003`, `TC-USR-LOG-004` | 9 |
@@ -70,7 +70,7 @@
 ## 3. Покрытие операций контракта
 
 | Операция | `RQ` | L1 | L2 |
-|----------|-----|----|----|
+| --- | --- | --- | --- |
 | `PUT /pet` | `RQ-PET-UPD` | 5 | 10 |
 | `POST /pet` | `RQ-PET-ADD` | 5 | 15 |
 | `GET /pet/findByStatus` | `RQ-PET-FBS` | 1 | 6 |

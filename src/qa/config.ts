@@ -33,5 +33,3 @@ export function runSeed(): number {
   cachedSeed ??= settings.runSeed ?? randomInt(10_000_000, 100_000_000);
   return cachedSeed;
 }
-
-export const api_url = (): string => settings.baseUrl.replace(/\/$/, '') + settings.apiPrefix;

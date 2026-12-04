@@ -1,4 +1,4 @@
 "DESCRIPTION","DURATION IN MS","NAME","PARENT SUITE","START TIME","STATUS","STOP TIME","SUB SUITE","SUITE","TEST CLASS","TEST METHOD"
-"","13597","TC-PRF-002 · findByStatus / findByTags while pets are added: every request is answered 2xx","Nightly","2026-12-03","skipped","2026-12-03","concurrency","Nightly","",""
-"","8734","TC-PRF-001 · Concurrent placeOrder with unique ids: every request is answered 2xx","Nightly","2026-12-03","skipped","2026-12-03","concurrency","Nightly","",""
-"","1163","TC-FZZ-001 · Fuzzing finds nothing new vs the baseline","Nightly","2026-12-03","passed","2026-12-03","fuzz","Nightly","",""
+"","15002","TC-PRF-002 · findByStatus / findByTags while pets are added: every request is answered 2xx","Nightly","2026-12-04","skipped","2026-12-04","concurrency","Nightly","",""
+"","1001","TC-FZZ-001 · Fuzzing finds nothing new vs the baseline","Nightly","2026-12-04","passed","2026-12-04","fuzz","Nightly","",""
+"","9847","TC-PRF-001 · Concurrent placeOrder with unique ids: every request is answered 2xx","Nightly","2026-12-04","skipped","2026-12-04","concurrency","Nightly","",""

@@ -1,0 +1,21 @@
+→ POST http://localhost:8080/api/v3/store/order
+access-control-allow-headers: Content-Type, api_key, Authorization
+access-control-allow-methods: GET, POST, DELETE, PUT
+access-control-allow-origin: *
+access-control-expose-headers: Content-Disposition
+content-length: 110
+content-type: application/json
+date: Sun, 06 Dec 2026 11:38:33 GMT
+server: Jetty(9.4.9.v20180320)
+
+← 500 · 110 bytes
+access-control-allow-headers: Content-Type, api_key, Authorization
+access-control-allow-methods: GET, POST, DELETE, PUT
+access-control-allow-origin: *
+access-control-expose-headers: Content-Disposition
+content-length: 110
+content-type: application/json
+date: Sun, 06 Dec 2026 11:38:33 GMT
+server: Jetty(9.4.9.v20180320)
+
+{"code":500,"message":"There was an error processing your request. It has been logged (ID: 6b0676f5b291209b)"}

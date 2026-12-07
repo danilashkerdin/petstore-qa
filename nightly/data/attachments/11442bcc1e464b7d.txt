@@ -1,0 +1,21 @@
+→ POST http://localhost:8080/api/v3/pet
+access-control-allow-headers: Content-Type, api_key, Authorization
+access-control-allow-methods: GET, POST, DELETE, PUT
+access-control-allow-origin: *
+access-control-expose-headers: Content-Disposition
+content-length: 79
+content-type: application/json
+date: Mon, 07 Dec 2026 12:57:24 GMT
+server: Jetty(9.4.9.v20180320)
+
+← 200 · 79 bytes
+access-control-allow-headers: Content-Type, api_key, Authorization
+access-control-allow-methods: GET, POST, DELETE, PUT
+access-control-allow-origin: *
+access-control-expose-headers: Content-Disposition
+content-length: 79
+content-type: application/json
+date: Mon, 07 Dec 2026 12:57:24 GMT
+server: Jetty(9.4.9.v20180320)
+
+{"id":490876915076,"name":"race","photoUrls":[],"tags":[],"status":"available"}

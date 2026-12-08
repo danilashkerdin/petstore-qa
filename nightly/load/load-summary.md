@@ -1,7 +1,7 @@
-### Load smoke — 20 VUs × 2m, 7988 requests
+### Load smoke — 20 VUs × 2m, 7932 requests
 
 | Metric | Value | Threshold | Verdict |
 |--------|------:|-----------|---------|
-| p95 latency | 0.9 ms | ≤ 500 ms | 🟢 |
+| p95 latency | 1.6 ms | ≤ 500 ms | 🟢 |
 | error rate | 0.0 % | ≤ 1 % | 🟢 |
-| throughput | 66.3 req/s | ≥ 50 req/s | 🟢 |
+| throughput | 65.8 req/s | ≥ 50 req/s | 🟢 |

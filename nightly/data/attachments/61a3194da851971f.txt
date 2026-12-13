@@ -1,0 +1,5 @@
+20 parallel placeOrder per round · 200 rounds; not answered with 200: placeOrder 4/4000
+round 2 placeOrder: 500 {"code":500,"message":"There was an error processing your request. It has been logged (ID: 60140ce2a7735c44)"}
+round 2 placeOrder: 500 {"code":500,"message":"There was an error processing your request. It has been logged (ID: 318c2311fc56b52f)"}
+round 2 placeOrder: 500 {"code":500,"message":"There was an error processing your request. It has been logged (ID: b1e1f88906030ab2)"}
+round 18 placeOrder: 500 {"code":500,"message":"There was an error processing your request. It has been logged (ID: 3406955129871f30)"}

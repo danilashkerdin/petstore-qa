@@ -1,18 +1,18 @@
 {
-  "requests": 7913,
+  "requests": 7981,
   "thresholds": {
     "p95_ms": {
-      "value": 1.4848751999999998,
+      "value": 1.256864,
       "limit": 500,
       "ok": true
     },
     "error_rate_pct": {
-      "value": 0.012637432073802603,
+      "value": 0,
       "limit": 1,
       "ok": true
     },
     "min_rps": {
-      "value": 65.66772412857595,
+      "value": 66.28768079998514,
       "limit": 50,
       "ok": true
     }
